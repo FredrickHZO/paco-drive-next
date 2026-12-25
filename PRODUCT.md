@@ -10,7 +10,7 @@ A native mobile app is the planned next step. The web app should stay compatible
 
 ## Stack
 
-React / Next.js (user's choice). Backend: full rewrite, technology still open.
+React / Next.js (user's choice). Backend: Java + Quarkus with PostgreSQL (see `docs/implementation/backend-architecture.md`).
 
 ## Users
 
@@ -50,7 +50,7 @@ The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is t
 - **Dropping a folder** whose name already exists creates a new one (`Vacanze (1)`); folders are never merged.
 - **Download links that require login** work for any enabled account, whatever its own permissions. If the link's creator is disabled or loses `read`, their links pause and resume when it is restored.
 - **Names:** every name must work on Windows, macOS and Linux. Names that differ only in case count as the same.
-- **First admin:** created by hand by the owner. There is no API for it.
+- **First admin:** created once by the owner with a setup script run from the server shell; a forgotten admin password is reset the same way. There is no API for either, ever.
 - **Files:** addressed by stable IDs. Name collisions are auto-renamed (`file (1).jpg`). Uploads are resumable (tus). Downloads are resumable and support streaming (HTTP Range). Folders download as ZIP.
 - **Trash:** deleted items can be restored and are purged after 30 days (admin-configurable).
 - **Download links:** to a file or folder. Login is required by default, and public only if the creator chooses so when creating the link. Expiry and password are optional, and links can be revoked.
@@ -65,7 +65,7 @@ The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is t
 - **API conventions:** every JSON response uses one envelope (`code` `PD-S-xxxx`/`PD-E-xxxx`, `reason`, `message`, `requestId`, plus `data` on success or `errors`/`details` on errors; `BATCH_FAILED` also carries `data`). The code catalog lives in the contract (`x-paco-codes`).
 - **Reliability** is the top priority, ahead of features.
 - **Monorepo:** `/docs` (contract and documentation), backend, frontend and future apps.
-- **Open decisions:** backend stack, storage layout on disk, migration from the old app, how exactly the first admin is created (that it is by hand, with no API, is decided; the mechanism is open), the limits (file size, archive temp space, upload expiry) and native deep links (full list in `docs/implementation/backend.md`). Phone backup is not in scope yet.
+- **Open decisions:** storage layout on disk, migration from the old app, how the setup scripts are written (that they run only from the server shell, with no API, is decided), the limits (file size, archive temp space, upload expiry) and native deep links (full list in `docs/implementation/backend.md`). Phone backup is not in scope yet.
 
 ## Brand Commitments
 

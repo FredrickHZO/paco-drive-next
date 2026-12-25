@@ -12,12 +12,12 @@ client and the domain logic free of browser-only assumptions, ideally in a share
 
 ## Ground rules
 
-- **Generate the types; never hand-write them.**
-  - API types come from the contract, for example with `openapi-typescript`; `openapi-fetch` is a good client.
+- **No code generators, ever.** API types and the client are written by hand from the contract.
   - Nodes are `FileNode | FolderNode` (by `type`) and archives `ArchivePending | ArchiveReady | ArchiveFailed`
-    (by `status`): narrow on those fields instead of checking for optional properties.
-  - Response code constants come from `x-paco-codes`.
-  - Regenerate whenever the contract changes.
+    (by `status`): write them as discriminated unions and narrow on those fields instead of checking for optional
+    properties.
+  - Response code constants are written by hand from `x-paco-codes` and kept in sync with the contract.
+  - Update the types in the same change whenever the contract changes.
 - **Reliability over features.** Upload and download state must survive reloads and flaky connections,
   and the UI must never claim something succeeded when it did not.
 - **Phases** (`x-phase`): build only what the backend has implemented. Do not mock past it in production code.

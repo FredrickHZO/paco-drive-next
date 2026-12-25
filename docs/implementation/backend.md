@@ -7,7 +7,9 @@ Read these first:
 This file covers what the contract cannot say: why things are the way they are, non-obvious behaviour,
 and traps. If this file and the contract disagree, the contract wins; fix this file.
 
-The backend stack is not decided yet. Nothing below assumes a language or framework.
+The backend is Java + Quarkus with PostgreSQL; how the code is organised is in `backend-architecture.md`. If this
+file and `backend-architecture.md` disagree on structure, `backend-architecture.md` wins; on behaviour, the contract
+wins.
 
 ## Ground rules
 
@@ -25,7 +27,8 @@ The backend stack is not decided yet. Nothing below assumes a language or framew
   `throw ApiError(reason, { details?, errors?, data? })`. `data` on an error is used only by `BATCH_FAILED`.
   The helper looks up `code` and the HTTP status from the catalog by `reason`.
   - Never write a code string or a status number by hand at a call site.
-  - Generate the catalog constants from `x-paco-codes`; do not copy them by hand.
+  - Write the catalog enum by hand from `x-paco-codes` (no code generators) and keep it in sync with the
+    contract in the same change.
 - `message` is English and meant for developers. Never put user data or secrets in it.
 - An unexpected exception becomes `INTERNAL_ERROR` (500). Never leak stack traces or internals in the body;
   log them under the `requestId`.
@@ -67,8 +70,7 @@ The backend stack is not decided yet. Nothing below assumes a language or framew
   trimmed, then hashed and compared.
 - **CORS:** send no CORS headers. `/s/*` is served by the web app, not the API.
 - **Usernames** of deleted accounts become free again; IDs never are.
-- **Names are validated after NFC normalisation** (pattern and byte length): normalise before running the
-  generated validators.
+- **Names are validated after NFC normalisation** (pattern and byte length): normalise before validating.
 - **Concurrency:** check access when a request starts and let an already-streaming download finish. Serialise folder
   moves within a space (a per-space lock or SERIALIZABLE transactions), so two concurrent moves can never create a cycle.
 - **`GET /server`** reports `apiVersion`, `phase` (the highest phase implemented), `maxFileSizeBytes`,
@@ -81,8 +83,8 @@ The backend stack is not decided yet. Nothing below assumes a language or framew
   3. A body, query or header that breaks the contract (missing field, unknown field, wrong type, out of range,
      unknown enum value, invalid cursor, invalid name, a rule an operation states) → 400 `VALIDATION_FAILED`,
      with one `errors[]` entry per invalid input, all reported in one response.
-  - Validate against the contract's schemas (generated validators or the OpenAPI document itself), not
-    hand-written checks. Request bodies have `additionalProperties: false`: unknown body fields are errors
+  - Validation is written by hand from the contract's schemas (no generated validators): Bean Validation on the
+    request DTOs, plus custom validators for rules annotations cannot express (see `backend-architecture.md`). Request bodies have `additionalProperties: false`: unknown body fields are errors
     (unknown query parameters and headers are not; see above).
   - Exception: tus's `Tus-Resumable` header. Missing or wrong → 412 `TUS_VERSION_UNSUPPORTED` with
     `Tus-Version`, never `VALIDATION_FAILED`.
@@ -275,7 +277,7 @@ The backend stack is not decided yet. Nothing below assumes a language or framew
 
 ## Uploads (tus)
 
-- Prefer a mature tus server library or `tusd` with hooks over a hand-written implementation. Hooks needed:
+- tus is implemented by hand (no Java library fits the contract's extensions). The steps the protocol needs:
   - on create: validate metadata, check `write` and that the destination is an accessible folder, reserve quota;
   - on finish: check the size, compute `sha256`, create the node, release the reservation;
   - on terminate or expire: release the reservation.
@@ -498,10 +500,11 @@ The backend stack is not decided yet. Nothing below assumes a language or framew
 
 ## Open decisions (ask the owner; do not invent)
 
-- Backend language and framework, database, where content lives on disk.
-- **How exactly the first admin account is created.** Decided: the owner creates it by hand, and there is no
-  API endpoint for it on purpose. The mechanism (a CLI command, a seed script, ...) is still open. The same mechanism
-  must also reset a forgotten admin password: it ends all the admin's sessions and clears the admin's login rate limit.
+- Where content lives on disk (layout). Decided: Java + Quarkus, PostgreSQL.
+- **How the first admin account is created.** Decided: the owner creates it by hand, and there is no
+  API endpoint for it on purpose. Decided: setup scripts run by the owner from the server shell, never exposed over the
+  network (see `backend-architecture.md`); a reset script handles a forgotten admin password, ending all the admin's
+  sessions and clearing the admin's login rate limit. Still open: how the scripts are written.
 - **Native deep links (open: whether, when and how):** the web origin would serve `/.well-known/apple-app-site-association` and `assetlinks.json`
   claiming `/s/*`, so shared links open in the native app.
 - Maximum file size (`Tus-Max-Size`, also `maxFileSizeBytes` in `GET /server`), the archive temp-space limit, and the

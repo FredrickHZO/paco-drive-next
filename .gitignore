@@ -2,6 +2,7 @@
 node_modules/
 dist/
 build/
+target/
 .next/
 coverage/
 
@@ -9,6 +10,10 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Owner's private setup scripts (first admin, admin password reset, import): never committed
+/scripts/
+/backend/scripts/
 
 # Per-machine tool settings
 .impeccable/config.local.json
