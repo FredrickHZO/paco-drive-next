@@ -62,6 +62,14 @@ Root package: `com.paco.drive`. It has exactly four folders:
 | `features` | One folder per contract tag: the endpoints and their business logic. |
 | `jobs` | Every scheduled job, all in one place. |
 
+Where a class goes, decided by one question each:
+
+- Does it apply a rule of the contract or the application, shared by several features? → `common`.
+- Does it talk to something outside the program (disk, system clock, a library's engine)? → `infrastructure`.
+- Is it the business of one feature? → that feature.
+
+A class that answers none of them is rethought, never parked in a generic `utils` or `helpers` folder.
+
 ### `common`
 
 | Subfolder | Contents |
@@ -76,7 +84,7 @@ Root package: `com.paco.drive`. It has exactly four folders:
 | `ratelimit` | Rate-limit counters and keys. |
 | `pagination` | Keyset cursors and the page type. |
 | `naming` | `NodeName` rules, the collision key, auto-rename `(n)`. |
-| `time` | An injectable clock, used by services and jobs instead of reading the system time directly. |
+| `id` | Random IDs in the contract's format (a prefix per kind plus 22 base62 characters). |
 | `config` | Typed configuration (limits, durations, paths) and framework settings that need code (`NoTypeConversionJacksonCustomizer`). |
 | `validation` | Custom validators shared by several features (`@MaxCharacters`; later `@NodeName`, `@Username`). |
 
@@ -91,6 +99,8 @@ never decides a business rule.
 | `zip` | Stream a ZIP from a list of files and entry names. |
 | `thumbnail` | Turn an image or video into a thumbnail of a given size. |
 | `hashing` | Incremental sha256. |
+| `crypto` | Password verification (Argon2id). |
+| `clock` | The system clock as an injectable `java.time.Clock`: services and jobs read the time from it, never directly. |
 
 Example: the upload service decides whether a `PATCH` is allowed (upload exists, belongs to the caller, offset
 matches, quota, destination). Only then does it ask `storage` to write the bytes. `storage` checks none of that.
@@ -162,6 +172,11 @@ Rules between features:
 
 ## Transactions and long-running work
 
+- **Every write has its own visible save call.** A new row: `repository.persist(entity)`. A change to an existing
+  row: the service sets the fields, then calls `repository.persist(entity)` right after (`account.setLastLoginAt(now);
+  accountRepository.persist(account);`). On a loaded entity the call is redundant for Hibernate, which would save it at
+  commit anyway: it is there so every write is visible in the code. A setter on a loaded entity without its save call
+  is a bug. The SQL runs at commit, for every write alike.
 - **Default:** the facade method is the transaction boundary (`@Transactional`).
 - **Exception, for flows that cannot be one transaction:** tus `PATCH` (bytes kept when the connection drops), upload
   finishing (hash and move first, then a short final commit under the per-space lock), archive builds (hours long,

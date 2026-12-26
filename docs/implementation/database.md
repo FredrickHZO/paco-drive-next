@@ -83,8 +83,9 @@ The quota is read from the owning account, not duplicated here.
 | `account_id` | text, FK → `accounts`, cascade delete | |
 | `transport` | text, `COOKIE` or `BODY` | fixed at login |
 | `current_token_encrypted` | text, nullable | the current refresh token, encrypted, kept only for the 30-second grace |
+| `device_name` | text, nullable (V2) | the login's `deviceName`, to recognise the session in the logs |
 | `created_at` | timestamptz | |
-| `ended_at`, `end_cause` | nullable | the cause (`loggedOut`, `passwordReset`, ...) is kept 30 days after the end |
+| `ended_at`, `end_cause` | nullable | `end_cause` (check, V2): `LOGGED_OUT`, `PASSWORD_CHANGED`, `PASSWORD_RESET`, `ACCOUNT_DISABLED`, `ACCOUNT_DELETED`, `TOKEN_REUSED`; kept 30 days after the end |
 
 ### `refresh_tokens`
 
