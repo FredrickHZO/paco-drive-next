@@ -58,25 +58,24 @@ info:
     - **Permissions are checked on every request**, including requests made with signed URLs, so
       changes made by the admin apply immediately (except to content a browser
       already cached through a signed URL, until that URL expires).
-    - **Order of checks:** authentication (401; `SESSION_REVOKED` wins over `ACCESS_TOKEN_EXPIRED`) → rate limit (429) → permissions (403) → `Content-Type` (415) →
+    - **Order of checks:** authentication (401; `SESSION_REVOKED` wins over `ACCESS_TOKEN_EXPIRED`) → rate limit (429) → permissions (403) →
       malformed body (400) → validation (400) → resource lookup and state (404, 409, ...). Rules that need the body or the
       looked-up resources come after those steps: `INVALID_CREDENTIALS` and `ACCOUNT_DISABLED` at login, `CURRENT_PASSWORD_INVALID`,
-      the same-space and entry-path-length rules of archives, move targets. Exceptions: the HTTPS check comes before everything; on `/auth/refresh` and `/auth/logout` the body is checked
-      (415, 400) before the refresh token is resolved (401 on refresh); on tus requests (`POST /uploads`, and `HEAD`/`PATCH`/`DELETE /uploads/{uploadId}`) the `Tus-Resumable` check (412) comes first after HTTPS;
+      the same-space and entry-path-length rules of archives, move targets. A wrong `Content-Type` (415) is decided while the
+      request is routed, so it may come before any of these. Exceptions: the HTTPS check comes before everything; on `/auth/refresh` and `/auth/logout` the body is checked
+      (400) before the refresh token is resolved (401 on refresh); on tus requests (`POST /uploads`, and `HEAD`/`PATCH`/`DELETE /uploads/{uploadId}`) the `Tus-Resumable` check (412) comes first after HTTPS;
       `/public/links/*` endpoints first check the shared per-IP limit (429, for every token: a limited IP gets 429 even for a valid
-      token), then resolve the token (`NOT_FOUND`, then `LINK_GONE`), then the bearer and signature, then 415/400, then the link's
+      token), then resolve the token (`NOT_FOUND`, then `LINK_GONE`), then the bearer and signature, then the body and query (400), then the link's
       login, password, rate-limit and scope checks as each operation lists them.
       The per-username login limit is checked after the password (a wrong password for a limited username answers 429 instead
       of `INVALID_CREDENTIALS`). Unknown paths and methods, and operations above the live `phase`, answer `NOT_FOUND` right
       after the HTTPS check.
-    - **Unknown inputs:** unknown body fields are errors (`VALIDATION_FAILED`, rule `unknownField`). A zero-length body counts as no body, whatever
-      its `Content-Type`; operations without a request body ignore any body; a required body that is missing is
-      `VALIDATION_FAILED` (`field: ""`, rule `required`); a body with no properties where `minProperties` applies is
-      `VALIDATION_FAILED` (`field: ""`, rule `minProperties`). Media types compare case-insensitively without parameters, except
-      that a `charset` other than `utf-8` is 415. Operations whose security does not include `bearerAuth` ignore `Authorization`.
+    - **Unknown inputs:** unknown body fields are errors (`VALIDATION_FAILED`, rule `unknownField`). Operations without a
+      request body ignore any body; a required body that is missing is `VALIDATION_FAILED` (`field: ""`, rule `required`).
+      Operations whose security does not include `bearerAuth` ignore `Authorization`.
       Clients ignore unknown response fields (minor versions add fields). `If-None-Match`, `If-Modified-Since`,
       `If-Unmodified-Since` and `If-Match` are ignored on binary `GET`/`HEAD` (no 304). Unknown query parameters, headers and
-      `Upload-Metadata` keys are ignored; `exp` and `sig` are reserved: endpoints that accept signed URLs validate them (`SIGNED_URL_INVALID`), other endpoints ignore them. Unknown paths and methods are `NOT_FOUND`; `HEAD` exists only where this contract defines it. Exception: on
+      `Upload-Metadata` keys are ignored; `exp` and `sig` are reserved: endpoints that accept signed URLs validate them (`SIGNED_URL_INVALID`), other endpoints ignore them. Unknown paths and methods are `NOT_FOUND`. Exception: on
       `/uploads/{uploadId}`, a `POST` with `X-HTTP-Method-Override: PATCH|HEAD|DELETE` is handled as that method (tus 1.0.0).
     - **Names are checked after NFC normalisation,** on the server and the client, for the pattern and the byte length alike.
     - **Concurrency:** every operation that auto-renames retries with the next suffix on a name race and never fails because
@@ -252,7 +251,7 @@ info:
     | PD-E-4003 | UPLOAD_GONE | 410 | Upload completed, expired, cancelled or discarded (`details.uploadState`). `expired`: start a new upload if still wanted; `cancelled`: it was cancelled on purpose (for example a retried `DELETE` that succeeded), do not restart; `discarded`: the content did not match `sha256`; `completed`: see `details.nodeId`. |
     | PD-E-4004 | CHECKSUM_MISMATCH | 460 | Chunk corrupted in transit; nothing stored, resend it. |
     | PD-E-4005 | TUS_VERSION_UNSUPPORTED | 412 | Missing or unsupported `Tus-Resumable`. |
-    | PD-E-4006 | UPLOAD_METADATA_INVALID | 400 | `Upload-Metadata` is missing or malformed, lacks a required key, repeats a key, its `filename` breaks `NodeName`, its `sha256` is not 64 hex digits, or its `lastModified` is not an integer from 0 to 253402300799999; see `errors`. |
+    | PD-E-4006 | UPLOAD_METADATA_INVALID | 400 | `Upload-Metadata` is missing or malformed, lacks a required key, its `filename` breaks `NodeName`, its `sha256` is not 64 hex digits, or its `lastModified` is not an integer from 0 to 253402300799999; see `errors`. |
     | PD-E-4007 | UPLOAD_CONTENT_MISMATCH | 409 | The finished file's sha256 differs from the `sha256` declared in `Upload-Metadata`; the upload is discarded and no node is created. |
     | **5xxx Trash** | | | |
     | PD-S-5000 | NODE_RESTORED | 200 | Restored. |
@@ -645,7 +644,7 @@ paths:
       operationId: refreshSession
       x-phase: 1
       summary: Rotate the refresh token and get a new access token
-      description: "The refresh token comes from the cookie (cookie sessions) or the body (body sessions), as fixed at login. The body is optional: without one, `Content-Type` is not checked, and 415 applies only when a body is sent. A 401 clears the cookie."
+      description: "The refresh token comes from the cookie (cookie sessions) or the body (body sessions), as fixed at login. A 401 clears the cookie."
       security:
         - refreshCookie: []
         - {}
@@ -790,7 +789,7 @@ paths:
       operationId: logout
       x-phase: 1
       summary: Revoke the current session
-      description: "Returns `LOGGED_OUT` for any request that passes the 415/400 checks, even if the token is missing, unknown or expired, and clears the cookie. The body is optional: without one, `Content-Type` is not checked, and 415 applies only when a body is sent."
+      description: "Returns `LOGGED_OUT` for any request with a valid body (or none), even if the token is missing, unknown or expired, and clears the cookie."
       security:
         - refreshCookie: []
         - {}
@@ -1445,7 +1444,7 @@ paths:
       x-phase: 1
       summary: Change an account's display name, permissions, quota or disabled state
       description: |
-        Every field is optional, but the body must not be empty (`VALIDATION_FAILED`, `field: ""`, the whole body, rule `minProperties`). If the target is the admin and the body contains `permissions`, `quotaBytes` or `disabled`
+        Every field is optional; a body without fields changes nothing. If the target is the admin and the body contains `permissions`, `quotaBytes` or `disabled`
         (even with the current value), the response is `ADMIN_IMMUTABLE`; the admin's display name can be changed.
         Changing `displayName` also renames the account's root folder.
         A quota below current usage is allowed: the user keeps their files but cannot upload anything
@@ -1456,7 +1455,6 @@ paths:
           application/json:
             schema:
               type: object
-              minProperties: 1
               properties:
                 displayName:
                   allOf:
@@ -1937,7 +1935,6 @@ paths:
           application/json:
             schema:
               type: object
-              minProperties: 1
               properties:
                 trashRetentionDays:
                   $ref: "#/components/schemas/TrashRetentionDays"
@@ -3935,7 +3932,7 @@ paths:
               `header.Upload-Metadata.sha256`). The server compares it when the upload finishes (on the `POST` for `Upload-Length` 0); on a
               mismatch it creates no node, discards the upload and answers `UPLOAD_CONTENT_MISMATCH`.
 
-            Unknown keys are ignored; a duplicate key is `UPLOAD_METADATA_INVALID` (rule `duplicateKey`). A value that is not valid base64 or not valid UTF-8 is `UPLOAD_METADATA_INVALID` (rule `format`) on that key;
+            Unknown keys are ignored; a repeated key keeps its last value. A value that is not valid base64 or not valid UTF-8 is `UPLOAD_METADATA_INVALID` (rule `format`) on that key;
             an empty `filename` or `parentId` is rule `required`. A key without a value counts as an empty value.
           schema:
             type: string
@@ -6524,7 +6521,7 @@ paths:
       description: |-
         Returns an `access` value valid 12 hours (never past the link's own `expiresAt`), only on this link.
         Checks run in this order: the shared per-IP limit (429); unknown token → `NOT_FOUND`; link expired, its node in the trash, or link paused → `LINK_GONE`;
-        a sent bearer must be valid (`UNAUTHENTICATED`, `ACCESS_TOKEN_EXPIRED`, `SESSION_REVOKED`); `Content-Type`, body and query (415, 400); `requireLogin` without a bearer → `LINK_LOGIN_REQUIRED`;
+        a sent bearer must be valid (`UNAUTHENTICATED`, `ACCESS_TOKEN_EXPIRED`, `SESSION_REVOKED`); body and query (400); `requireLogin` without a bearer → `LINK_LOGIN_REQUIRED`;
         no password on the link → `LINK_PASSWORD_NOT_SET`; too many wrong passwords (per link and IP pair, per IP, or per link) → `RATE_LIMITED`; wrong password → `LINK_PASSWORD_INVALID`.
         On a link that requires login, the `access` value works only with the bearer of the account that unlocked it.
   /public/links/{token}/children:
@@ -6967,7 +6964,7 @@ paths:
         Link archives are kept while the link is paused or its node is in the trash, but are reachable only while the link works.
 
         Checks run in this order: the shared per-IP limit (429); unknown token → `NOT_FOUND`; link expired, its node in the trash, or link paused → `LINK_GONE`;
-        a sent bearer must be valid (`UNAUTHENTICATED`, `ACCESS_TOKEN_EXPIRED`, `SESSION_REVOKED`); `Content-Type`, body and query (415, 400); `requireLogin` without a bearer → `LINK_LOGIN_REQUIRED`;
+        a sent bearer must be valid (`UNAUTHENTICATED`, `ACCESS_TOKEN_EXPIRED`, `SESSION_REVOKED`); body and query (400); `requireLogin` without a bearer → `LINK_LOGIN_REQUIRED`;
         password not unlocked → `LINK_PASSWORD_REQUIRED`; a `nodeIds` entry that is not the shared node or inside it → `NOT_FOUND`; an identical reusable archive → 202 with it (not subject to the link and IP pair limit or to the link's archive
         limits; the shared per-IP limit still applies); too many archive requests from this IP on this link → `RATE_LIMITED`; the
         link's archive limits or temp space → `ARCHIVE_STORAGE_FULL`.
@@ -8330,8 +8327,6 @@ components:
             - invalidCursor
             - format
             - httpsRequired
-            - duplicateKey
-            - minProperties
             - unsupported
           description: Stable machine key for the broken rule. Clients translate by `field` + `rule`, never by `message`.
     ErrorDetails:
@@ -9023,7 +9018,6 @@ components:
       additionalProperties: false
     NodeUpdate:
       type: object
-      minProperties: 1
       properties:
         name:
           $ref: "#/components/schemas/NodeName"

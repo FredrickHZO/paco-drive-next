@@ -33,8 +33,6 @@ public enum FieldRule {
     INVALID_CURSOR("invalidCursor"),
     FORMAT("format"),
     HTTPS_REQUIRED("httpsRequired"),
-    DUPLICATE_KEY("duplicateKey"),
-    MIN_PROPERTIES("minProperties"),
     UNSUPPORTED("unsupported");
 
     /** The value written in JSON, as the contract spells it. */

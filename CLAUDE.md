@@ -19,6 +19,10 @@ Monorepo:
 
 - **Contract first:** change the contract before (or together with) any code that changes API behaviour.
 - **Reliability over features:** never trade data safety for convenience.
+- **Who can break it?** For every rule, check and edge case, first decide: can a **user** break it (through the app,
+  by mistake or on purpose), or only a **developer** writing a client? Developer-only mistakes get the framework's
+  default error and no extra code: the owner writes the clients and fixes them. Handle them only when ignoring the
+  mistake would silently save wrong data or open a security hole. Defending against developer mistakes is slop.
 - **Open decisions:** `docs/implementation/backend.md` and `PRODUCT.md` list them. Ask the owner; do not invent answers.
 - **The owner reviews every slice personally:** stop at the end of each plan, show the result, and do not commit
   until the owner says so. No tests until the owner asks; no code generators (Lombok is the only exception).

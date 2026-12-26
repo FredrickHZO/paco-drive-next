@@ -17,6 +17,10 @@ wins.
   first, in the same change, and keep `x-paco-codes` and the catalog table in `info.description` in sync.
 - **Reliability beats features.** A smaller drive that never loses a file beats a bigger one that might.
   When a trade-off is unclear, pick the option that cannot lose or corrupt data.
+- **Users and attackers, not client developers.** The backend defends against what a user can break (through the app,
+  by mistake or on purpose) and against attacks. A request only a buggy client can send gets whatever error the
+  framework gives, with no code of ours, unless ignoring it would silently save wrong data (unknown fields, mismatched
+  JSON types) or weaken security (tokens, signatures, HTTPS). Before writing a check, ask who can trigger it.
 - **Phases** (`x-phase` on each operation): build phase 1 completely before starting phase 2.
 - **The contract lists every error per operation.** Each operation's responses name exactly the reasons it can
   return. Returning a reason that is not listed for that operation is a bug, in the code or in the contract.
@@ -49,13 +53,12 @@ wins.
   rate limit (429) → permissions (403) → the request checks below → resource lookup and state (404, 409, ...).
   Checks that need the body or the looked-up resources come last (`INVALID_CREDENTIALS`, `ACCOUNT_DISABLED`, `CURRENT_PASSWORD_INVALID`,
   the archive same-space and entry-path-length rules, move targets). Exceptions: on tus requests (`POST /uploads`, and `HEAD`/`PATCH`/`DELETE` on `/uploads/{uploadId}`) the `Tus-Resumable` check comes first (after HTTPS); on `/auth/refresh`
-  and `/auth/logout` the body is checked (415, 400) before the refresh token is resolved; public link endpoints resolve the
+  and `/auth/logout` the body is checked (400) before the refresh token is resolved; public link endpoints resolve the
   token (`NOT_FOUND`, `LINK_GONE`) before anything else except HTTPS and the shared per-IP limit, which every `/public/links/*` endpoint checks first. `SESSION_REVOKED` wins over
-  `ACCESS_TOKEN_EXPIRED`.
+  `ACCESS_TOKEN_EXPIRED`. A wrong `Content-Type` (415) is decided while routing and may come before all of these.
 - **Unknown inputs:** unknown body fields are `VALIDATION_FAILED`; unknown query parameters, headers and
   `Upload-Metadata` keys are ignored (`exp` and `sig` are reserved: endpoints that accept signed URLs validate them
-  (`SIGNED_URL_INVALID`), other endpoints ignore them). Unknown paths and methods → `NOT_FOUND`; `HEAD` exists only where the contract defines it (disable
-  frameworks' automatic `HEAD`). Honour tus's `X-HTTP-Method-Override` on `POST /uploads/{uploadId}`.
+  (`SIGNED_URL_INVALID`), other endpoints ignore them). Unknown paths and methods → `NOT_FOUND`. Honour tus's `X-HTTP-Method-Override` on `POST /uploads/{uploadId}`.
 - **IDs of every kind are random and never reused**, not even after deletion (signed URLs are bound to IDs); never sequential.
 - **`STORAGE_UNAVAILABLE`** only from operations that read or write file content (downloads, thumbnails and their
   `HEAD`, tus `POST`/`PATCH`, archive creation), always with `Retry-After`. Database-only operations never return it.
@@ -77,8 +80,7 @@ wins.
   `uploadChunkMaxBytes` (64 MiB by default) and `publicOrigin` (the configured origin for shared link URLs). Bump `phase` only when a phase is complete.
 - **Request checks, in this order, before any work is done:**
   1. A JSON endpoint called with a body whose `Content-Type` is not `application/json` → 415
-     `UNSUPPORTED_MEDIA_TYPE`. Where the body is optional (refresh, logout, link archives), a request without
-     a body is not checked for `Content-Type`.
+     `UNSUPPORTED_MEDIA_TYPE` (decided by the framework, `@Consumes`).
   2. A body that does not parse → 400 `MALFORMED_REQUEST`.
   3. A body, query or header that breaks the contract (missing field, unknown field, wrong type, out of range,
      unknown enum value, invalid cursor, invalid name, a rule an operation states) → 400 `VALIDATION_FAILED`,
@@ -307,8 +309,7 @@ wins.
   received before a dropped connection and advance the offset; with it, discard an incomplete chunk. A `PATCH` body larger than `uploadChunkMaxBytes` is accepted. The disk
   reservation of an upload is `Upload-Length − Upload-Offset`.
 - **Order on creation:** the full order is in the contract's `POST /uploads` (`FILE_TOO_LARGE` → parent lookup →
-  `NOT_A_FOLDER` → `QUOTA_EXCEEDED` → `STORAGE_UNAVAILABLE` → `STORAGE_FULL` → `UPLOAD_CONTENT_MISMATCH` for length 0). Unknown metadata keys are ignored; a duplicate key
-  is `UPLOAD_METADATA_INVALID`.
+  `NOT_A_FOLDER` → `QUOTA_EXCEEDED` → `STORAGE_UNAVAILABLE` → `STORAGE_FULL` → `UPLOAD_CONTENT_MISMATCH` for length 0). Unknown metadata keys are ignored; a repeated key keeps its last value.
 - **Upload states:** an incomplete upload that expired or was cancelled answers 410 on every method for 24 hours,
   then 404 (uploads cancelled by deleting the creator's account, or the destination space's account, are 404 at once). A completed upload answers `HEAD` 200,
   `PATCH` 409 and `DELETE` 410 for 24 hours, then 404.
@@ -476,7 +477,7 @@ wins.
   a link an `access` parameter is ignored.
 - **Check order** on public endpoints (each operation in the contract lists its own): the shared per-IP limit (429); unknown token → `NOT_FOUND`;
   expired, node in the trash, or paused → `LINK_GONE`; a sent bearer must be valid; then `exp`/`sig`, if present,
-  must be valid; `Content-Type`, body and query (415, 400); `requireLogin` → `LINK_LOGIN_REQUIRED`;
+  must be valid; body and query (400); `requireLogin` → `LINK_LOGIN_REQUIRED`;
   password → `LINK_PASSWORD_REQUIRED`; `folderId`/`nodeId`/`nodeIds` outside the shared node → `NOT_FOUND` (checked at
   request time: a node moved out stops being reachable); a file where a folder is expected (as `folderId`, or a file link
   without `folderId`) → `NOT_A_FOLDER`; link archive creation: an identical reusable archive → 202 with it, then too many
@@ -520,8 +521,7 @@ wins.
 
 - **Routes and phases:** unknown paths and methods, and operations above the live `phase`, answer `NOT_FOUND` right after
   the HTTPS check. A `POST /uploads/{uploadId}` without `X-HTTP-Method-Override` is `NOT_FOUND`.
-- **Inputs:** a zero-length body counts as no body; a body sent to an operation without one is ignored; compare media types
-  case-insensitively without parameters (a `charset` other than `utf-8` is 415); ignore `Authorization` on `security: []`
+- **Inputs:** a body sent to an operation without one is ignored; ignore `Authorization` on `security: []`
   and refresh-cookie-only operations. A trusted proxy that sends no `X-Forwarded-Proto` means plain HTTP: refuse it.
 - **Rate-limit keys:** IPv6 by /64 prefix; the username key is the ASCII-lowercased username.
 - **Sessions:** store the grace pair (encrypted) in the database so it survives restarts; keep rotated token hashes until
