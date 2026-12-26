@@ -82,7 +82,9 @@ wins.
   2. A body that does not parse → 400 `MALFORMED_REQUEST`.
   3. A body, query or header that breaks the contract (missing field, unknown field, wrong type, out of range,
      unknown enum value, invalid cursor, invalid name, a rule an operation states) → 400 `VALIDATION_FAILED`,
-     with one `errors[]` entry per invalid input, all reported in one response.
+     with one `errors[]` entry per invalid input, all reported in one response (so a form can mark every wrong field
+     at once). Exception: an unknown body field is reported alone, at the first one found while reading the body; it
+     is a client bug, never user input.
   - Validation is written by hand from the contract's schemas (no generated validators): Bean Validation on the
     request DTOs, plus custom validators for rules annotations cannot express (see `backend-architecture.md`). Request bodies have `additionalProperties: false`: unknown body fields are errors
     (unknown query parameters and headers are not; see above).

@@ -183,10 +183,11 @@ If a flow fits neither the default nor this exception, stop and ask the owner in
 - **Request validation:** Bean Validation annotations on the request DTOs (`@NotNull`, `@Size(max = 255)`,
   `@Pattern(regexp = "...")`, ...) taken from the contract's constraints. Where they are not enough (NFC
   normalisation before the name rules, byte lengths, cross-field rules), a hand-written custom validator in a
-  `validation` folder (the feature's, or `common/validation` when shared). Unknown body fields are collected during deserialisation (not
-  thrown as a parse error) so that every invalid input is reported in one `VALIDATION_FAILED` response with the
-  contract's `field` and `rule` names. No runtime schema validator reads the OpenAPI file: the contract guides the
-  code, the code does not load the contract.
+  `validation` folder (the feature's, or `common/validation` when shared). Field violations are all reported in one
+  `VALIDATION_FAILED` response with the contract's `field` and `rule` names. Unknown body fields are refused by
+  Jackson (`quarkus.jackson.fail-on-unknown-properties=true`) and reported alone, at the first one: they are client
+  bugs, never user input, so collecting them with the other errors would buy nothing. No runtime schema validator
+  reads the OpenAPI file: the contract guides the code, the code does not load the contract.
 
 ## Setup scripts (first admin, admin password reset, import)
 

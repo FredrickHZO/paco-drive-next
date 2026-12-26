@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
@@ -77,6 +78,15 @@ public class GlobalExceptionHandler {
         return render(fieldError(pointerOf(exception), FieldRule.TYPE, "wrong type"));
     }
 
+    /**
+     * A field the DTO does not declare (contract: {@code additionalProperties: false}). Jackson stops at the first
+     * one, so it is reported alone: it is a client bug, never something a user typed.
+     */
+    @ServerExceptionMapper(UnrecognizedPropertyException.class)
+    public Response onUnknownField(UnrecognizedPropertyException exception) {
+        return render(fieldError(pointerOf(exception), FieldRule.UNKNOWN_FIELD, "unknown field"));
+    }
+
     /** A value of the wrong JSON type: a number for a string, an array for an object, ... */
     @ServerExceptionMapper(MismatchedInputException.class)
     public Response onWrongType(MismatchedInputException exception) {
@@ -88,6 +98,7 @@ public class GlobalExceptionHandler {
     public Response onWrappedError(WebApplicationException exception) {
         return switch (exception.getCause()) {
             case InvalidFormatException invalidValue -> onInvalidValue(invalidValue);
+            case UnrecognizedPropertyException unknownField -> onUnknownField(unknownField);
             case MismatchedInputException wrongType -> onWrongType(wrongType);
             case JsonProcessingException malformed -> render(new PacoException(ErrorCode.MALFORMED_REQUEST));
             case null, default -> onUnexpected(exception);
