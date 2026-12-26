@@ -225,10 +225,10 @@ This document only fixes those rules; the scripts themselves are written by the 
   inline (`ApiResult.of(SuccessCode.OK, response)`).
   ```java
   DtoServerInfoResponse response = serverFacade.getServerInfo();
-
   return ApiResult.of(SuccessCode.OK, response);
   ```
-- Builders put `.builder()` on its own line, one call per line, indented by 4 spaces; a blank line before `return`.
+- Builders put `.builder()` on its own line, one call per line, indented by 4 spaces.
+- **Blank lines:** one after each block (`if`, loop) and between groups of statements; none before `return`.
 
 ## Objects passed between layers
 
@@ -263,8 +263,9 @@ same fields as another just to pass it one layer further.
 
 Interfaces only where there is a real reason:
 
-- **`infrastructure`:** interface + implementation. A replacement is realistic (local disk → NAS, another thumbnail
-  library).
+- **`infrastructure`:** an interface only where a second implementation is realistic (storage: local disk → NAS;
+  the thumbnail library). Everything else is a plain class (`Argon2idPasswordHasher`): an interface with one
+  implementation buys nothing, and can be extracted later with an IDE refactoring.
 - **Controllers, facades, services, jobs:** plain classes. When a second implementation is really needed, extract
   the interface then (an IDE refactoring).
 
