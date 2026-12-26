@@ -1,20 +1,38 @@
 package com.paco.drive.common.error;
 
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.FieldRule;
 import com.paco.drive.common.logging.RequestContext;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ElementKind;
+import jakarta.validation.Path;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.ws.rs.NotAllowedException;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotSupportedException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.lang.annotation.Annotation;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
 /**
- * The single place that turns exceptions into error responses. No other code builds an error response.
+ * The single place that turns exceptions into error responses. Each method handles the exception named above it,
+ * turns it into a {@link PacoException}, and {@link #render} writes the contract's envelope.
  */
 @JBossLog
 @RequiredArgsConstructor
@@ -22,46 +40,92 @@ public class GlobalExceptionHandler {
 
     private final RequestContext requestContext;
 
-    /** A rule failed in a service. */
-    @ServerExceptionMapper
-    public Response onPacoException(PacoException exception) {
-        log.infof("Rejected %s: %s", exception.getCode().name(), exception.getMessage());
-
-        return error(exception.getCode(), exception.getMessage(), exception.getErrors());
+    @ServerExceptionMapper(PacoException.class)
+    public Response onRuleFailed(PacoException exception) {
+        return render(exception);
     }
 
-    /** Unknown path: the contract answers NOT_FOUND. */
-    @ServerExceptionMapper
-    public Response onNotFound(NotFoundException exception) {
-        log.info("Rejected NOT_FOUND: unknown path");
-
-        return error(ErrorCode.NOT_FOUND, null, null);
+    @ServerExceptionMapper(NotFoundException.class)
+    public Response onUnknownPath(NotFoundException exception) {
+        return render(new PacoException(ErrorCode.NOT_FOUND));
     }
 
-    /** Known path, unknown method: the contract answers NOT_FOUND too, never 405. */
-    @ServerExceptionMapper
-    public Response onNotAllowed(NotAllowedException exception) {
-        log.info("Rejected NOT_FOUND: unknown method");
-
-        return error(ErrorCode.NOT_FOUND, null, null);
+    @ServerExceptionMapper(NotAllowedException.class)
+    public Response onUnknownMethod(NotAllowedException exception) {
+        return render(new PacoException(ErrorCode.NOT_FOUND));
     }
 
-    /** Anything unexpected: INTERNAL_ERROR, with the stack trace only in the log. */
-    @ServerExceptionMapper
+    @ServerExceptionMapper(NotSupportedException.class)
+    public Response onUnsupportedMediaType(NotSupportedException exception) {
+        return render(new PacoException(ErrorCode.UNSUPPORTED_MEDIA_TYPE));
+    }
+
+    /** The body is not JSON at all. */
+    @ServerExceptionMapper(JsonParseException.class)
+    public Response onMalformedJson(JsonParseException exception) {
+        return render(new PacoException(ErrorCode.MALFORMED_REQUEST));
+    }
+
+    /** A value that cannot become its field's type: for an enum field, a value outside the enum. */
+    @ServerExceptionMapper(InvalidFormatException.class)
+    public Response onInvalidValue(InvalidFormatException exception) {
+        boolean enumField = exception.getTargetType() != null && exception.getTargetType().isEnum();
+        if (enumField) {
+            return render(fieldError(pointerOf(exception), FieldRule.ENUM, "unknown value"));
+        }
+
+        return render(fieldError(pointerOf(exception), FieldRule.TYPE, "wrong type"));
+    }
+
+    /** A value of the wrong JSON type: a number for a string, an array for an object, ... */
+    @ServerExceptionMapper(MismatchedInputException.class)
+    public Response onWrongType(MismatchedInputException exception) {
+        return render(fieldError(pointerOf(exception), FieldRule.TYPE, "wrong type"));
+    }
+
+    /** The framework wraps some Jackson errors (invalid UTF-8, for example) in a 400: unwrap them. */
+    @ServerExceptionMapper(WebApplicationException.class)
+    public Response onWrappedError(WebApplicationException exception) {
+        return switch (exception.getCause()) {
+            case InvalidFormatException invalidValue -> onInvalidValue(invalidValue);
+            case MismatchedInputException wrongType -> onWrongType(wrongType);
+            case JsonProcessingException malformed -> render(new PacoException(ErrorCode.MALFORMED_REQUEST));
+            case null, default -> onUnexpected(exception);
+        };
+    }
+
+    /** Bean Validation on a request DTO: one entry per invalid field, all in one response. */
+    @ServerExceptionMapper(ConstraintViolationException.class)
+    public Response onInvalidFields(ConstraintViolationException exception) {
+        List<FieldError> errors = exception
+            .getConstraintViolations()
+            .stream()
+            .map(GlobalExceptionHandler::fieldErrorOf)
+            .toList();
+
+        return render(new PacoException(ErrorCode.VALIDATION_FAILED, errors));
+    }
+
+    /** INTERNAL_ERROR; the stack trace goes only to the log, under the requestId. */
+    @ServerExceptionMapper(Throwable.class)
     public Response onUnexpected(Throwable throwable) {
         log.error("Unexpected error", throwable);
 
-        return error(ErrorCode.INTERNAL_ERROR, null, null);
+        return render(new PacoException(ErrorCode.INTERNAL_ERROR));
     }
 
-    private Response error(ErrorCode code, String message, List<FieldError> errors) {
+    private Response render(PacoException error) {
+        ErrorCode code = error.getCode();
+        log.infof("Rejected %s", code.name());
+
         ErrorEnvelope body = ErrorEnvelope
             .builder()
             .code(code.getCode())
             .reason(code.name())
-            .message(message != null ? message : code.getDefaultMessage())
+            .message(error.getMessage())
             .requestId(requestContext.getRequestId())
-            .errors(errors == null || errors.isEmpty() ? null : errors)
+            .errors(error.getErrors().isEmpty() ? null : error.getErrors())
+            .details(error.getDetails())
             .build();
 
         return Response
@@ -69,5 +133,61 @@ public class GlobalExceptionHandler {
             .type(MediaType.APPLICATION_JSON_TYPE)
             .entity(body)
             .build();
+    }
+
+    private static PacoException fieldError(String field, FieldRule rule, String message) {
+        FieldError error = new FieldError(field, message, rule);
+
+        return new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
+    }
+
+    private static FieldError fieldErrorOf(ConstraintViolation<?> violation) {
+        String field = pointerOf(violation.getPropertyPath());
+        FieldRule rule = ruleOf(violation.getConstraintDescriptor().getAnnotation());
+
+        return new FieldError(field, violation.getMessage(), rule);
+    }
+
+    /** The contract's {@code FieldError.rule} for each validation annotation used on request DTOs. */
+    private static FieldRule ruleOf(Annotation constraint) {
+        return switch (constraint) {
+            case NotNull notNull -> FieldRule.REQUIRED;
+            case Pattern pattern -> FieldRule.PATTERN;
+            case Min min -> FieldRule.MINIMUM;
+            case Max max -> FieldRule.MAXIMUM;
+            default -> throw new IllegalStateException("No FieldRule for " + constraint.annotationType().getName());
+        };
+    }
+
+    /** JSON Pointer of the field Jackson failed on, for example {@code /operations/1/name}; the whole body is "". */
+    private static String pointerOf(JsonMappingException exception) {
+        StringBuilder pointer = new StringBuilder();
+        for (JsonMappingException.Reference reference : exception.getPath()) {
+            String segment = reference.getFieldName() != null  ? reference.getFieldName() : String.valueOf(reference.getIndex());
+            pointer.append('/').append(segment);
+        }
+
+        return pointer.toString();
+    }
+
+    /**
+     * JSON Pointer of the field Bean Validation failed on. The method and parameter names are skipped, so a violation
+     * on the body parameter itself (a missing body) points at the whole body, "".
+     */
+    private static String pointerOf(Path path) {
+        StringBuilder pointer = new StringBuilder();
+        for (Path.Node node : path) {
+            if (node.getKind() == ElementKind.METHOD || node.getKind() == ElementKind.PARAMETER) {
+                continue;
+            }
+            if (node.getIndex() != null) {
+                pointer.append('/').append(node.getIndex());
+            }
+            if (node.getName() != null) {
+                pointer.append('/').append(node.getName());
+            }
+        }
+
+        return pointer.toString();
     }
 }
