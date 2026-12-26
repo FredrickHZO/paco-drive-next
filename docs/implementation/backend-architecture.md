@@ -18,12 +18,16 @@ one obvious place for it.
 
 ## Stack (decided)
 
-- **Java + Quarkus**, Maven build, one module in `backend/` of the monorepo.
+- **Java 21 + Quarkus 3.40 LTS** (owner's decision on 2026-12-25: stay on the LTS stream, no move to Quarkus 4), Maven
+  build, one module in `backend/` of the monorepo.
 - **PostgreSQL.** The data is relational throughout: a folder tree with per-folder unique names, spaces, sessions,
   links, trash items and uploads that reference each other, multi-row operations that must be atomic, per-space
   locks, keyset pagination.
 - **Flyway** for schema migrations (`src/main/resources/db/migration`, numbered SQL files).
-- **Hibernate ORM** for persistence.
+- **Hibernate ORM with Panache**, repository pattern: each repository is an `@ApplicationScoped` class implementing
+  `PanacheRepositoryBase<XxxEntity, String>`; entities never run queries themselves (no active record). Relations
+  are `@ManyToOne(fetch = LAZY)` only, never `@OneToMany`; enums use `@Enumerated(EnumType.STRING)`. Details in
+  `database.md`.
 - **No code generators, ever.** No OpenAPI generators, no MapStruct. All code (controllers, DTOs, enums, mappers) is
   deduced from the contract and written by hand. The contract guides development; it is never a code-generation
   input. The one exception is **Lombok**, the owner's explicit choice, for boilerplate on classes (getters, setters,
@@ -45,8 +49,7 @@ one obvious place for it.
   (for example ffmpeg or libvips for HEIC and video thumbnails) are allowed; PostgreSQL is built with ICU so the
   natural name collation works.
 
-Left to the builder: the Java LTS version and the Quarkus version (the current LTS of each that work together), the
-logging output format details, the exact library for thumbnails.
+Left to the builder: the logging output format details, the exact library for thumbnails.
 
 ## Root package and top-level folders
 

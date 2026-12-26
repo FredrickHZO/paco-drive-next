@@ -1,0 +1,19 @@
+# Development database only. These credentials are for the dev machine; production never uses this file.
+# If port 5432 is taken, change the host port here and %dev.quarkus.datasource.jdbc.url with it.
+services:
+  postgres:
+    # 18, not 19: the newest major Flyway is verified with (owner's choice, 2026-12-26).
+    image: postgres:18
+    environment:
+      POSTGRES_DB: paco_drive
+      POSTGRES_USER: paco
+      POSTGRES_PASSWORD: paco
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18+ images keep their data under /var/lib/postgresql/<major>/docker
+      - paco-drive-db:/var/lib/postgresql
+    restart: unless-stopped
+
+volumes:
+  paco-drive-db:
