@@ -1,10 +1,9 @@
 package com.paco.drive.features.server.facade;
 
-import com.paco.drive.common.config.PacoConfig;
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.features.server.config.ServerConfig;
 import com.paco.drive.features.server.dto.response.DtoServerInfoResponse;
 import com.paco.drive.features.server.mapper.ServerMapper;
-import com.paco.drive.features.server.service.ServerInfoService;
 import jakarta.enterprise.context.ApplicationScoped;
 import lombok.RequiredArgsConstructor;
 
@@ -17,14 +16,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ServerFacade {
 
-    private final ServerInfoService serverInfoService;
+    private final ServerConfig serverConfig;
     private final ServerMapper serverMapper;
 
     /** {@code GET /server}. */
     public DtoServerInfoResponse getServerInfo() {
-        PacoConfig.Server settings = serverInfoService.getServerSettings();
-        DtoServerInfoResponse response = serverMapper.toServerInfoResponse(settings);
-
+        DtoServerInfoResponse response = serverMapper.toServerInfoResponse(serverConfig);
         return response;
     }
 }

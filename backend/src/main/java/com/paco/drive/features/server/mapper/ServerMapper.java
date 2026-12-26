@@ -1,7 +1,7 @@
 package com.paco.drive.features.server.mapper;
 
 import com.paco.drive.common.api.ApiVersion;
-import com.paco.drive.common.config.PacoConfig;
+import com.paco.drive.features.server.config.ServerConfig;
 import com.paco.drive.features.server.dto.response.DtoServerInfoResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -11,14 +11,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class ServerMapper {
 
-    public DtoServerInfoResponse toServerInfoResponse(PacoConfig.Server settings) {
+    public DtoServerInfoResponse toServerInfoResponse(ServerConfig config) {
         DtoServerInfoResponse response = new DtoServerInfoResponse();
         response.setApiVersion(ApiVersion.CURRENT);
-        response.setPhase(settings.phase());
-        response.setMaxFileSizeBytes(settings.maxFileSizeBytes());
-        response.setUploadChunkMaxBytes(settings.uploadChunkMaxBytes());
-        response.setPublicOrigin(settings.publicOrigin());
-
+        response.setPhase(config.getPhase());
+        response.setMaxFileSizeBytes(config.getMaxFileSizeBytes());
+        response.setUploadChunkMaxBytes(config.getUploadChunkMaxBytes());
+        response.setPublicOrigin(config.getPublicOrigin());
         return response;
     }
 }

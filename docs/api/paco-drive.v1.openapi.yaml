@@ -511,7 +511,7 @@ paths:
                     message: Logged in.
                     requestId: req_1a01
                     data:
-                      accessToken: eyJhbGciOi...
+                      accessToken: ses_4kQ8mZp2Lr7Tn1Vx6Yb3Hc.1798193700.Xk3f9...
                       accessTokenExpiresAt: 2026-12-25T10:15:00Z
                       refreshTokenExpiresAt: 2027-01-24T10:00:00Z
                       account:
@@ -533,7 +533,7 @@ paths:
                     message: Logged in.
                     requestId: req_1a02
                     data:
-                      accessToken: eyJhbGciOi...
+                      accessToken: ses_4kQ8mZp2Lr7Tn1Vx6Yb3Hc.1798193700.Xk3f9...
                       accessTokenExpiresAt: 2026-12-25T10:15:00Z
                       refreshToken: rt_6f1c9e...
                       refreshTokenExpiresAt: 2027-01-24T10:00:00Z
@@ -678,7 +678,7 @@ paths:
                     message: New tokens issued.
                     requestId: req_1b01
                     data:
-                      accessToken: eyJhbGciOi...
+                      accessToken: ses_4kQ8mZp2Lr7Tn1Vx6Yb3Hc.1798194600.Xk3f9...
                       accessTokenExpiresAt: 2026-12-25T10:30:00Z
                       refreshTokenExpiresAt: 2027-01-24T10:15:00Z
                       account:
@@ -700,7 +700,7 @@ paths:
                     message: New tokens issued.
                     requestId: req_1b02
                     data:
-                      accessToken: eyJhbGciOi...
+                      accessToken: ses_4kQ8mZp2Lr7Tn1Vx6Yb3Hc.1798194600.Xk3f9...
                       accessTokenExpiresAt: 2026-12-25T10:30:00Z
                       refreshToken: rt_93ab47...
                       refreshTokenExpiresAt: 2027-01-24T10:15:00Z
@@ -8871,6 +8871,7 @@ components:
       properties:
         accessToken:
           type: string
+          description: Opaque; send it as `Authorization: Bearer <accessToken>`.
         accessTokenExpiresAt:
           type: string
           format: date-time

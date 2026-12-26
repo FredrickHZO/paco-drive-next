@@ -142,6 +142,9 @@ wins.
     and the refresh token is **absent** from the body. `/auth/refresh` and `/auth/logout` read only the cookie.
   - `body`: no cookie; the token is in the body and is sent back in the body.
   - Logout, and a refresh that fails with 401, clear the cookie (`Max-Age=0`).
+- **Access token format:** `<sessionId>.<expiry in epoch seconds>.<HMAC-SHA256 of the first two parts, base64url>`,
+  signed with `paco.auth.access-token-key`. Well-formed means it has that shape (a `ses_` ID, digits, 43 base64url
+  characters); anything else is malformed (`UNAUTHENTICATED`).
 - **Access token:** about 15 minutes. An expired token must return `ACCESS_TOKEN_EXPIRED`, not a generic
   `UNAUTHENTICATED`, because clients refresh on that specific reason.
 - **Passwords:** changing your own password ends all your **other** sessions; an admin reset ends all of them.
