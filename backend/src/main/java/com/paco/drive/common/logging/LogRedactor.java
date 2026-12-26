@@ -14,8 +14,7 @@ public final class LogRedactor {
     /** The value of an {@code access} or {@code sig} query parameter. */
     private static final Pattern SECRET_PARAMETER = Pattern.compile("([?&](?:access|sig)=)[^&]*");
 
-    private LogRedactor() {
-    }
+    private LogRedactor() {}
 
     public static String redactPath(String pathAndQuery) {
         if (pathAndQuery == null) {

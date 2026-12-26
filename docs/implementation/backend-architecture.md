@@ -66,18 +66,19 @@ Root package: `com.paco.drive`. It has exactly four folders:
 
 | Subfolder | Contents |
 |---|---|
-| `api` | `ApiResult` (the success envelope controllers return), `ErrorEnvelope`, `FieldError`, and the filter that fills in the requestId and status of an `ApiResult`. |
+| `api` | `ApiResult` (the success envelope controllers return), `ErrorEnvelope`, `FieldError`, `CurrentRequestId` (the requestId of the current request, for the envelopes). |
 | `enums` | Cross-cutting enums: `SuccessCode`, `ErrorCode` (the contract's `x-paco-codes`), `FieldRule` (the `FieldError.rule` values). |
 | `error` | `PacoException` and the single central exception mapper. |
-| `logging` | Request-id filter, request/response logging, redaction of secrets, and the `@Logged` interceptor. |
-| `security` | Bearer authentication filter, the current-user context, `read`/`write` permission checks. |
+| `filter` | **Every HTTP filter, and nothing else.** Their priorities live only in `FilterOrder`. |
+| `logging` | Redaction of secrets, and the `@Logged` interceptor (a CDI interceptor, not an HTTP filter). |
+| `security` | The current-user context and the `read`/`write` permission checks (the authentication filter itself is in `filter`). |
 | `signedurl` | Signing and verifying signed URLs. |
 | `ratelimit` | Rate-limit counters and keys. |
 | `pagination` | Keyset cursors and the page type. |
 | `naming` | `NodeName` rules, the collision key, auto-rename `(n)`. |
 | `time` | An injectable clock, used by services and jobs instead of reading the system time directly. |
-| `config` | Typed configuration (limits, durations, paths). |
-| `validation` | Custom validators shared by several features (for example `@NodeName`, `@Username`). |
+| `config` | Typed configuration (limits, durations, paths) and framework settings that need code (`NoTypeConversionJacksonCustomizer`). |
+| `validation` | Custom validators shared by several features (`@MaxCharacters`; later `@NodeName`, `@Username`). |
 
 ### `infrastructure`
 

@@ -8,7 +8,8 @@ import lombok.Setter;
 
 /**
  * The body of every successful JSON response (contract {@code SuccessEnvelope} plus {@code data}).
- * Controllers return it; {@link ApiResultFilter} fills in the requestId and sets the HTTP status from the code.
+ * Controllers return it; {@link com.paco.drive.common.filter.ApiResultFilter} fills in the requestId and sets the
+ * HTTP status from the code.
  *
  * @param <T> the type of {@code data}
  */

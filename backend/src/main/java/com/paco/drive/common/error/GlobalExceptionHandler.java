@@ -6,11 +6,11 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.paco.drive.common.api.CurrentRequestId;
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
-import com.paco.drive.common.logging.RequestContext;
 import com.paco.drive.common.validation.MaxCharacters;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -40,7 +40,7 @@ import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
-    private final RequestContext requestContext;
+    private final CurrentRequestId currentRequestId;
 
     @ServerExceptionMapper(PacoException.class)
     public Response onRuleFailed(PacoException exception) {
@@ -135,7 +135,7 @@ public class GlobalExceptionHandler {
             .code(code.getCode())
             .reason(code.name())
             .message(error.getMessage())
-            .requestId(requestContext.getRequestId())
+            .requestId(currentRequestId.getRequestId())
             .errors(error.getErrors().isEmpty() ? null : error.getErrors())
             .details(error.getDetails())
             .build();
