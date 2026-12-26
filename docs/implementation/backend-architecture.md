@@ -180,8 +180,9 @@ If a flow fits neither the default nor this exception, stop and ask the owner in
 
 - **Catalog:** `SuccessCode` and `ErrorCode` are hand-written enums, each value carrying its code, reason and HTTP
   status from `x-paco-codes`, kept in sync with the contract by hand in the same change.
-- **Request validation:** Bean Validation annotations on the request DTOs (`@NotNull`, `@Size(max = 255)`,
-  `@Pattern(regexp = "...")`, ...) taken from the contract's constraints. Where they are not enough (NFC
+- **Request validation:** Bean Validation annotations on the request DTOs (`@NotNull`, `@MaxCharacters(255)`,
+  `@Pattern(regexp = "...")`, ...) taken from the contract's constraints. String lengths use `@MaxCharacters`
+  (`common/validation`), never `@Size`: the contract counts characters as a person sees them (see the annotation). Where they are not enough (NFC
   normalisation before the name rules, byte lengths, cross-field rules), a hand-written custom validator in a
   `validation` folder (the feature's, or `common/validation` when shared). Field violations are all reported in one
   `VALIDATION_FAILED` response with the contract's `field` and `rule` names. Unknown body fields are refused by
