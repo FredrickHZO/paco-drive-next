@@ -11,8 +11,7 @@ import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
-import com.paco.drive.common.validation.MaxCharacters;
-import com.paco.drive.common.validation.MinCharacters;
+import com.paco.drive.common.validation.ViolationRules;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
@@ -29,6 +28,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.lang.annotation.Annotation;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
@@ -178,18 +178,22 @@ public class GlobalExceptionHandler {
 
     private static FieldError fieldErrorOf(ConstraintViolation<?> violation) {
         String field = pointerOf(violation.getPropertyPath());
-        FieldRule rule = ruleOf(violation.getConstraintDescriptor().getAnnotation());
+
+        // A validator that knows the exact rule (NodeName, feature validators) attaches it; otherwise the annotation says.
+        Optional<FieldRule> reported = ViolationRules.reportedBy(violation);
+        FieldRule rule = reported.orElseGet(() -> ruleOf(violation.getConstraintDescriptor().getAnnotation()));
 
         return new FieldError(field, violation.getMessage(), rule);
     }
 
-    /** The contract's {@code FieldError.rule} for each validation annotation used on request DTOs. */
+    /**
+     * The contract's {@code FieldError.rule} for Jakarta's own annotations only, whose validators are not ours. Every
+     * annotation of ours reports its rule from its validator ({@link ViolationRules}) and never goes here.
+     */
     private static FieldRule ruleOf(Annotation constraint) {
         return switch (constraint) {
             case NotNull notNull -> FieldRule.REQUIRED;
             case Pattern pattern -> FieldRule.PATTERN;
-            case MaxCharacters maxCharacters -> FieldRule.MAX_LENGTH;
-            case MinCharacters minCharacters -> FieldRule.MIN_LENGTH;
             case Min min -> FieldRule.MINIMUM;
             case Max max -> FieldRule.MAXIMUM;
             default -> throw new IllegalStateException("No FieldRule for " + constraint.annotationType().getName());

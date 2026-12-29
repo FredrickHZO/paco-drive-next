@@ -206,7 +206,11 @@ If a flow fits neither the default nor this exception, stop and ask the owner in
   (`common/validation`), never `@Size`: the contract counts characters as a person sees them (see the annotation). Where they are not enough (NFC
   normalisation before the name rules, byte lengths, cross-field rules), a hand-written custom validator in a
   `validation` folder (the feature's, or `common/validation` when shared). Field violations are all reported in one
-  `VALIDATION_FAILED` response with the contract's `field` and `rule` names. Unknown body fields are refused by
+  `VALIDATION_FAILED` response with the contract's `field` and `rule` names. **Which rule a violation reports:** an annotation
+  of ours always says it from its validator, `ViolationRules.report(context, rule, message)` (one annotation may break
+  several rules, as `@NodeName`, and common never imports a feature's annotation); only Jakarta's own annotations
+  (`@NotNull`, `@Pattern`, `@Min`, `@Max`), whose validators are not ours, are translated by the switch in
+  `GlobalExceptionHandler.ruleOf`. Never add an annotation of ours to that switch. Unknown body fields are refused by
   Jackson (`quarkus.jackson.fail-on-unknown-properties=true`) and reported alone, at the first one: they are client
   bugs, never user input, so collecting them with the other errors would buy nothing. No runtime schema validator
   reads the OpenAPI file: the contract guides the code, the code does not load the contract.

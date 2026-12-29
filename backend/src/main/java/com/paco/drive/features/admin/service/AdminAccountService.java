@@ -2,19 +2,30 @@ package com.paco.drive.features.admin.service;
 
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.error.PacoException;
+import com.paco.drive.common.id.IdGenerator;
+import com.paco.drive.common.id.Prefix;
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.common.naming.NodeNames;
 import com.paco.drive.common.pagination.Page;
 import com.paco.drive.common.pagination.PageCursorCodec;
+import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.entity.AccountEntity;
+import com.paco.drive.features.admin.mapper.AdminMapper;
 import com.paco.drive.features.admin.repository.AccountRepository;
+import com.paco.drive.infrastructure.crypto.Argon2idPasswordHasher;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.PersistenceException;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.jbosslog.JBossLog;
+import org.hibernate.exception.ConstraintViolationException;
 
 @Logged
+@JBossLog
 @ApplicationScoped
 @RequiredArgsConstructor
 public class AdminAccountService {
@@ -22,9 +33,13 @@ public class AdminAccountService {
     private static final String USERS_LIST = "admin.users";
     private static final Map<String, String> NO_FILTERS = Map.of();
     private static final String USERNAME_KEY = "username";
+    private static final String USERNAME_UNIQUE = "accounts_username_unique";
 
     private final AccountRepository accountRepository;
     private final PageCursorCodec pageCursorCodec;
+    private final Argon2idPasswordHasher passwordHasher;
+    private final IdGenerator idGenerator;
+    private final AdminMapper adminMapper;
 
     /** The account with this ID, or NOT_FOUND. */
     public AccountEntity requireExisting(String userId) {
@@ -66,5 +81,44 @@ public class AdminAccountService {
         Map<String, String> after = Map.of(USERNAME_KEY, last.getUsername());
         String cursor = pageCursorCodec.encode(USERS_LIST, NO_FILTERS, after, now);
         return cursor;
+    }
+
+    /** A new user account. The display name defaults to the username and is stored in NFC, like every name. */
+    public AccountEntity create(DtoCreateUserRequest request, Instant now) {
+        if (accountRepository.existsByUsername(request.getUsername())) {
+            throw new PacoException(ErrorCode.USERNAME_TAKEN);
+        }
+
+        String displayName = request.getUsername();
+        if (request.getDisplayName() != null) {
+            displayName = NodeNames.normalize(request.getDisplayName());
+        }
+
+        String normalizedPassword = Normalizer.normalize(request.getPassword(), Normalizer.Form.NFC);
+        String passwordHash = passwordHasher.hash(normalizedPassword);
+        String id = idGenerator.newId(Prefix.ACCOUNT);
+        DtoCreateUserRequest.Permissions permissions = request.getPermissions();
+
+        AccountEntity account = adminMapper.toAccountEntity(id, request.getUsername(), displayName, permissions.getRead(), permissions.getWrite(), request.getQuotaBytes(), passwordHash, now);
+        try {
+            accountRepository.persistNow(account);
+        } catch (PersistenceException failed) {
+            // Two requests for one username at once: the check above let both through, the unique constraint did not.
+            if (isUsernameTaken(failed)) {
+                throw new PacoException(ErrorCode.USERNAME_TAKEN);
+            }
+            throw failed;
+        }
+
+        log.infof("Account %s created: %s", id, request.getUsername());
+        return account;
+    }
+
+    // Hibernate's ConstraintViolationException is itself a PersistenceException: the failure, not its cause.
+    private static boolean isUsernameTaken(PersistenceException failed) {
+        if (!(failed instanceof ConstraintViolationException violation)) {
+            return false;
+        }
+        return USERNAME_UNIQUE.equals(violation.getConstraintName());
     }
 }

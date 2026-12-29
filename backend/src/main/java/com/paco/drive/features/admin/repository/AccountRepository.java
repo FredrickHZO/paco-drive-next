@@ -32,4 +32,14 @@ public class AccountRepository implements PanacheRepositoryBase<AccountEntity, S
         List<AccountEntity> accounts = find("username > ?1 order by username", afterUsername).range(0, size - 1).list();
         return accounts;
     }
+
+    public boolean existsByUsername(String username) {
+        long count = count("username", username);
+        return count > 0;
+    }
+
+    /** Inserts at once, so a username taken by a concurrent request fails here, on accounts_username_unique. */
+    public void persistNow(AccountEntity account) {
+        persistAndFlush(account);
+    }
 }

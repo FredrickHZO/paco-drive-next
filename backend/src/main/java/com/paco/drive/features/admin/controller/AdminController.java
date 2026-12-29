@@ -4,9 +4,14 @@ import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.enums.SuccessCode;
 import com.paco.drive.common.security.AdminOnly;
+import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.facade.AdminFacade;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -38,5 +43,13 @@ public class AdminController {
     public ApiResult<DtoPageResponse<DtoUserResponse>> listUsers(@RestQuery String cursor, @RestQuery Integer limit) {
         DtoPageResponse<DtoUserResponse> response = adminFacade.listUsers(cursor, limit);
         return ApiResult.of(SuccessCode.OK, response);
+    }
+
+    @POST
+    @Path("/users")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ApiResult<DtoUserResponse> createUser(@Valid @NotNull DtoCreateUserRequest request) {
+        DtoUserResponse response = adminFacade.createUser(request);
+        return ApiResult.of(SuccessCode.USER_CREATED, response);
     }
 }

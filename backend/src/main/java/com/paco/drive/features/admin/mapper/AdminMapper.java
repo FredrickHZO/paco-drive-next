@@ -4,9 +4,11 @@ import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.pagination.Page;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
+import com.paco.drive.features.admin.enums.AccountRole;
 import com.paco.drive.features.me.mapper.MeMapper;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -48,5 +50,31 @@ public class AdminMapper {
         response.setItems(items);
         response.setNextCursor(nextCursor);
         return response;
+    }
+
+    /** A new user account: never the admin (there is one, created by the setup script), never disabled. */
+    public AccountEntity toAccountEntity(
+        String id,
+        String username,
+        String displayName,
+        boolean canRead,
+        boolean canWrite,
+        long quotaBytes,
+        String passwordHash,
+        Instant createdAt
+    ) {
+        AccountEntity account = new AccountEntity();
+        account.setId(id);
+        account.setUsername(username);
+        account.setDisplayName(displayName);
+        account.setRole(AccountRole.USER);
+        account.setCanRead(canRead);
+        account.setCanWrite(canWrite);
+        account.setQuotaBytes(quotaBytes);
+        account.setDisabled(false);
+        account.setPasswordHash(passwordHash);
+        account.setSigningEpoch(0);
+        account.setCreatedAt(createdAt);
+        return account;
     }
 }

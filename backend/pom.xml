@@ -69,6 +69,12 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-validator</artifactId>
         </dependency>
+        <!-- Unicode full case folding for the name collision key (NodeNames): the JDK only lowercases. -->
+        <dependency>
+            <groupId>com.ibm.icu</groupId>
+            <artifactId>icu4j</artifactId>
+            <version>78.1</version>
+        </dependency>
         <!-- Periodic jobs (jobs/): token and session cleanup, later trash purge and upload expiry. -->
         <dependency>
             <groupId>io.quarkus</groupId>

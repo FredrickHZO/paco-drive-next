@@ -1,5 +1,6 @@
 package com.paco.drive.common.validation;
 
+import com.paco.drive.common.enums.FieldRule;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import java.text.Normalizer;
@@ -23,7 +24,12 @@ public class MaxCharactersValidator implements ConstraintValidator<MaxCharacters
         }
 
         long characters = countCharacters(value);
-        return characters <= maxCharacters;
+        if (characters <= maxCharacters) {
+            return true;
+        }
+
+        ViolationRules.report(context, FieldRule.MAX_LENGTH, "must be at most " + maxCharacters + " characters");
+        return false;
     }
 
     /** Characters as a person sees them: Unicode code points after NFC normalisation. */
