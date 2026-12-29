@@ -5,13 +5,20 @@ import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.pagination.Page;
 import com.paco.drive.common.pagination.PageLimit;
 import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
+import com.paco.drive.features.admin.dto.request.DtoResetPasswordRequest;
+import com.paco.drive.features.admin.dto.request.DtoUpdateUserRequest;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.mapper.AdminMapper;
+import com.paco.drive.features.admin.model.AccountUpdate;
+import com.paco.drive.features.admin.service.AdminAccountPasswordService;
 import com.paco.drive.features.admin.service.AdminAccountService;
+import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.service.AuthSessionService;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.service.SpacesCreationService;
 import com.paco.drive.features.spaces.service.SpacesQuotaService;
+import com.paco.drive.features.spaces.service.SpacesRootFolderService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
@@ -27,7 +34,10 @@ public class AdminFacade {
     private static final long NO_BYTES = 0;
 
     private final AdminAccountService adminAccountService;
+    private final AdminAccountPasswordService adminAccountPasswordService;
     private final SpacesCreationService spacesCreationService;
+    private final SpacesRootFolderService spacesRootFolderService;
+    private final AuthSessionService authSessionService;
     private final SpacesQuotaService spacesQuotaService;
     private final AdminMapper adminMapper;
     private final Clock clock;
@@ -67,5 +77,37 @@ public class AdminFacade {
         // A space created a moment ago holds no files.
         DtoUserResponse response = adminMapper.toUserResponse(account, space, NO_BYTES);
         return response;
+    }
+
+    /** The other features follow: the root folder takes the new display name; disabling ends every session. */
+    @Transactional
+    public DtoUserResponse updateUser(String userId, DtoUpdateUserRequest request) {
+        Instant now = clock.instant();
+        AccountEntity account = adminAccountService.lockExisting(userId);
+        adminAccountService.requireChangeable(account, request);
+        AccountUpdate update = adminAccountService.update(account, request);
+
+        if (update.displayNameChanged()) {
+            spacesRootFolderService.renameAfterOwner(account);
+        }
+
+        if (update.disabledNow()) {
+            authSessionService.endAll(account, SessionEndCause.ACCOUNT_DISABLED, now);
+        }
+
+        SpaceEntity space = spacesQuotaService.findOwnedBy(account);
+        long usedBytes = spacesQuotaService.usedBytes(space, now);
+        DtoUserResponse response = adminMapper.toUserResponse(account, space, usedBytes);
+        return response;
+    }
+
+    /** Every session of the account ends, the admin's own reset excluded (ADMIN_IMMUTABLE). */
+    @Transactional
+    public void resetPassword(String userId, DtoResetPasswordRequest request) {
+        Instant now = clock.instant();
+        AccountEntity account = adminAccountService.lockExisting(userId);
+        adminAccountPasswordService.requireResettable(account);
+        adminAccountPasswordService.setPassword(account, request.getNewPassword());
+        authSessionService.endAll(account, SessionEndCause.PASSWORD_RESET, now);
     }
 }

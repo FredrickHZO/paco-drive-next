@@ -5,13 +5,17 @@ import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.enums.SuccessCode;
 import com.paco.drive.common.security.AdminOnly;
 import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
+import com.paco.drive.features.admin.dto.request.DtoResetPasswordRequest;
+import com.paco.drive.features.admin.dto.request.DtoUpdateUserRequest;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.facade.AdminFacade;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -51,5 +55,21 @@ public class AdminController {
     public ApiResult<DtoUserResponse> createUser(@Valid @NotNull DtoCreateUserRequest request) {
         DtoUserResponse response = adminFacade.createUser(request);
         return ApiResult.of(SuccessCode.USER_CREATED, response);
+    }
+
+    @PATCH
+    @Path("/users/{userId}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ApiResult<DtoUserResponse> updateUser(@PathParam("userId") String userId, @Valid @NotNull DtoUpdateUserRequest request) {
+        DtoUserResponse response = adminFacade.updateUser(userId, request);
+        return ApiResult.of(SuccessCode.USER_UPDATED, response);
+    }
+
+    @PUT
+    @Path("/users/{userId}/password")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ApiResult<Void> resetPassword(@PathParam("userId") String userId, @Valid @NotNull DtoResetPasswordRequest request) {
+        adminFacade.resetPassword(userId, request);
+        return ApiResult.of(SuccessCode.USER_PASSWORD_RESET, null);
     }
 }

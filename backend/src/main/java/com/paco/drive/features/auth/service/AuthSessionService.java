@@ -18,6 +18,7 @@ import com.paco.drive.features.auth.repository.SessionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 
@@ -122,9 +123,19 @@ public class AuthSessionService {
 
     /** Ends every live session of the account except the kept one (a password change keeps the caller logged in). */
     public void endOthers(AccountEntity account, String keptSessionId, SessionEndCause cause, Instant now) {
+        endLiveSessions(account, Optional.of(keptSessionId), cause, now);
+    }
+
+    /** Ends every live session of the account: an admin reset, a disabled account. */
+    public void endAll(AccountEntity account, SessionEndCause cause, Instant now) {
+        endLiveSessions(account, Optional.empty(), cause, now);
+    }
+
+    private void endLiveSessions(AccountEntity account, Optional<String> keptSessionId, SessionEndCause cause, Instant now) {
         List<SessionEntity> sessions = sessionRepository.findLiveByAccount(account);
         for (SessionEntity session : sessions) {
-            if (session.getId().equals(keptSessionId)) {
+            boolean kept = keptSessionId.isPresent() && keptSessionId.get().equals(session.getId());
+            if (kept) {
                 continue;
             }
 

@@ -238,6 +238,9 @@ client and the domain logic free of browser-only assumptions, ideally in a share
   the server" and retry. On `/s/{token}`, a 401 means continue anonymously.
 - **A refresh whose response was lost:** retry it at once, and only within 30 seconds; never with a longer backoff.
 - **`UNAUTHENTICATED` on an ordinary call:** try one refresh; if that fails, show the login.
+- **New-password forms** (`/me/password`, the admin's reset, creating a user): ask for the new password twice and compare
+  the two before sending; the API takes one value. The check guards against a typo nobody can see under the dots, and
+  only the form can make it: the server would only compare two copies the client made.
 - **After `PASSWORD_CHANGED`:** refetch every listing, node and archive on screen (old signed URLs are invalid) and warn
   that downloads through old URLs stop.
 - **Logout:** clear in-memory state at once and retry `POST /auth/logout` until `LOGGED_OUT`; if it cannot be confirmed,

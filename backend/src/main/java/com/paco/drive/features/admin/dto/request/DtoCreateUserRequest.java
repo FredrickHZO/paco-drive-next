@@ -3,7 +3,6 @@ package com.paco.drive.features.admin.dto.request;
 import com.paco.drive.common.validation.MaxCharacters;
 import com.paco.drive.common.validation.MinCharacters;
 import com.paco.drive.common.validation.NodeName;
-import com.paco.drive.features.admin.validation.AtLeastOnePermission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -34,23 +33,9 @@ public class DtoCreateUserRequest {
 
     @NotNull
     @Valid
-    private Permissions permissions;
+    private DtoPermissionsRequest permissions;
 
     @NotNull
     @Min(0)
     private Long quotaBytes;
-
-    /**
-     * The contract's {@code Permissions}: both flags sent, at least one true.
-     */
-    @Data
-    @AtLeastOnePermission
-    public static class Permissions {
-
-        @NotNull
-        private Boolean read;
-
-        @NotNull
-        private Boolean write;
-    }
 }
