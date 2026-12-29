@@ -12,6 +12,7 @@ import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
 import com.paco.drive.common.validation.MaxCharacters;
+import com.paco.drive.common.validation.MinCharacters;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
@@ -188,6 +189,7 @@ public class GlobalExceptionHandler {
             case NotNull notNull -> FieldRule.REQUIRED;
             case Pattern pattern -> FieldRule.PATTERN;
             case MaxCharacters maxCharacters -> FieldRule.MAX_LENGTH;
+            case MinCharacters minCharacters -> FieldRule.MIN_LENGTH;
             case Min min -> FieldRule.MINIMUM;
             case Max max -> FieldRule.MAXIMUM;
             default -> throw new IllegalStateException("No FieldRule for " + constraint.annotationType().getName());

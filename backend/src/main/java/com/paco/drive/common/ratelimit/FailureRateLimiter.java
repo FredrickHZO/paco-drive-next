@@ -1,5 +1,6 @@
 package com.paco.drive.common.ratelimit;
 
+import com.paco.drive.common.error.RateLimitedPacoException;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -37,6 +38,16 @@ public class FailureRateLimiter {
             dropExpired(times, now);
             return times.size() >= maxFailures;
         }
+    }
+
+    /** RATE_LIMITED with its Retry-After when the key is limited; nothing otherwise. */
+    public void requireNotLimited(String key) {
+        if (!isLimited(key)) {
+            return;
+        }
+
+        Duration retryAfter = retryAfter(key);
+        throw new RateLimitedPacoException(retryAfter);
     }
 
     /** How long until the oldest failure leaves the window, so the key is no longer limited; at least one second. */

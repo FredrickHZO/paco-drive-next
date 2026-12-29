@@ -2,9 +2,14 @@ package com.paco.drive.features.me.controller;
 
 import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.features.me.dto.request.DtoChangePasswordRequest;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import com.paco.drive.features.me.facade.MeFacade;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
@@ -24,5 +29,13 @@ public class MeController {
     public ApiResult<DtoAccountResponse> getMe() {
         DtoAccountResponse response = meFacade.getMe();
         return ApiResult.of(SuccessCode.OK, response);
+    }
+
+    @PUT
+    @Path("/password")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ApiResult<Void> changePassword(@Valid @NotNull DtoChangePasswordRequest request) {
+        meFacade.changePassword(request);
+        return ApiResult.of(SuccessCode.PASSWORD_CHANGED, null);
     }
 }

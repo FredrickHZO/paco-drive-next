@@ -5,7 +5,7 @@ import jakarta.validation.ConstraintValidatorContext;
 import java.text.Normalizer;
 
 /**
- * Checks {@link MaxCharacters}.
+ * Checks {@link MaxCharacters}. Also owns how a character is counted, for {@link MinCharacters} too.
  */
 public class MaxCharactersValidator implements ConstraintValidator<MaxCharacters, String> {
 
@@ -21,9 +21,14 @@ public class MaxCharactersValidator implements ConstraintValidator<MaxCharacters
         if (value == null) {
             return true;
         }
-        String normalized = Normalizer.normalize(value, Normalizer.Form.NFC);
-        long characters = normalized.codePoints().count();
 
+        long characters = countCharacters(value);
         return characters <= maxCharacters;
+    }
+
+    /** Characters as a person sees them: Unicode code points after NFC normalisation. */
+    static long countCharacters(String value) {
+        String normalized = Normalizer.normalize(value, Normalizer.Form.NFC);
+        return normalized.codePoints().count();
     }
 }

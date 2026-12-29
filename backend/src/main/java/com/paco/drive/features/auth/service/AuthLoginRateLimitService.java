@@ -45,12 +45,7 @@ public class AuthLoginRateLimitService {
     /** Checked before the password, so a limited IP costs no password hashing. */
     public void requireIpNotLimited(InetAddress clientIp) {
         String ipKey = RateLimitKeys.ofIp(clientIp);
-        if (!byIp.isLimited(ipKey)) {
-            return;
-        }
-
-        Duration retryAfter = byIp.retryAfter(ipKey);
-        throw new RateLimitedPacoException(retryAfter);
+        byIp.requireNotLimited(ipKey);
     }
 
     /**

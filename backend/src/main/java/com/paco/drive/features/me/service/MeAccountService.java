@@ -18,4 +18,10 @@ public class MeAccountService {
         AccountEntity account = accountRepository.findById(accountId);
         return account;
     }
+
+    /** The caller's account, locked until the transaction ends. */
+    public AccountEntity lockCurrent(String accountId) {
+        AccountEntity account = accountRepository.findByIdForUpdate(accountId);
+        return account;
+    }
 }

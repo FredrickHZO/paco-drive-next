@@ -17,6 +17,7 @@ import com.paco.drive.features.auth.mapper.AuthMapper;
 import com.paco.drive.features.auth.repository.SessionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 
@@ -117,5 +118,17 @@ public class AuthSessionService {
     public void purgeAbandoned() {
         long deleted = sessionRepository.deleteLiveWithoutTokens();
         log.infof("Deleted %d live sessions without refresh tokens", deleted);
+    }
+
+    /** Ends every live session of the account except the kept one (a password change keeps the caller logged in). */
+    public void endOthers(AccountEntity account, String keptSessionId, SessionEndCause cause, Instant now) {
+        List<SessionEntity> sessions = sessionRepository.findLiveByAccount(account);
+        for (SessionEntity session : sessions) {
+            if (session.getId().equals(keptSessionId)) {
+                continue;
+            }
+
+            end(session, cause, now);
+        }
     }
 }

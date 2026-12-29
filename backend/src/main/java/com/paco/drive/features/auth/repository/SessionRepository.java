@@ -1,10 +1,12 @@
 package com.paco.drive.features.auth.repository;
 
+import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
 
 @ApplicationScoped
 public class SessionRepository implements PanacheRepositoryBase<SessionEntity, String> {
@@ -27,5 +29,10 @@ public class SessionRepository implements PanacheRepositoryBase<SessionEntity, S
             .createQuery("delete from SessionEntity session where session.endedAt is null and not exists (select token from RefreshTokenEntity token where token.session = session)")
             .executeUpdate();
         return deleted;
+    }
+
+    public List<SessionEntity> findLiveByAccount(AccountEntity account) {
+        List<SessionEntity> sessions = list("account = ?1 and endedAt is null", account);
+        return sessions;
     }
 }
