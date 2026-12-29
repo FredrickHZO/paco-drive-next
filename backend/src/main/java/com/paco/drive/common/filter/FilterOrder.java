@@ -25,6 +25,9 @@ public final class FilterOrder {
     /** 5th, after routing: authentication, so its 401s are logged too. */
     public static final int REQUEST_BEARER_AUTH = Priorities.USER + 20;
 
+    /** 6th: admin-only endpoints, once the caller is known; before the body is read (403 before 400). */
+    public static final int REQUEST_ADMIN_ONLY = Priorities.USER + 25;
+
     // Response filters: the HIGHER value runs FIRST (JAX-RS reverses the order on the way out).
 
     /** 1st: completes the success envelope and sets its status. */

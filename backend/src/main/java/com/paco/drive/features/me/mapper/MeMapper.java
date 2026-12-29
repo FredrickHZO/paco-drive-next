@@ -12,11 +12,17 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class MeMapper {
 
     public DtoAccountResponse toAccountResponse(AccountEntity account, SpaceEntity space, long usedBytes) {
+        DtoAccountResponse response = new DtoAccountResponse();
+        fillAccountFields(response, account, space, usedBytes);
+        return response;
+    }
+
+    /** The Account fields, also the first part of the admin's User response. */
+    public void fillAccountFields(DtoAccountResponse response, AccountEntity account, SpaceEntity space, long usedBytes) {
         DtoAccountResponse.Permissions permissions = new DtoAccountResponse.Permissions();
         permissions.setRead(account.getCanRead());
         permissions.setWrite(account.getCanWrite());
 
-        DtoAccountResponse response = new DtoAccountResponse();
         response.setId(account.getId());
         response.setUsername(account.getUsername());
         response.setDisplayName(account.getDisplayName());
@@ -25,6 +31,5 @@ public class MeMapper {
         response.setQuotaBytes(account.getQuotaBytes());
         response.setUsedBytes(usedBytes);
         response.setSpaceId(space.getId());
-        return response;
     }
 }
