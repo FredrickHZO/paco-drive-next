@@ -1,10 +1,12 @@
 package com.paco.drive.common.filter;
 
+import com.paco.drive.common.api.CurrentClient;
 import com.paco.drive.common.logging.LogRedactor;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.core.UriInfo;
 import java.time.Duration;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 import org.jboss.resteasy.reactive.server.ServerResponseFilter;
@@ -15,17 +17,21 @@ import org.jboss.resteasy.reactive.server.ServerResponseFilter;
  * {@link RequestIdFilter} puts it before this filter runs and removes it after.
  */
 @JBossLog
+@RequiredArgsConstructor
 public class AccessLogFilter {
 
     /** Where the arrival time waits on the request until the response goes out. */
     private static final String START_NANOS = AccessLogFilter.class.getName() + ".startNanos";
+
+    private final CurrentClient currentClient;
 
     @ServerRequestFilter(preMatching = true, priority = FilterOrder.REQUEST_ACCESS_LOG)
     public void logRequestIn(ContainerRequestContext request) {
         request.setProperty(START_NANOS, System.nanoTime());
 
         String path = pathOf(request.getUriInfo());
-        log.infof("--> %s %s", request.getMethod(), path);
+        String client = currentClient.getAddress().getHostAddress();
+        log.infof("--> %s %s from %s", request.getMethod(), path, client);
     }
 
     @ServerResponseFilter(priority = FilterOrder.RESPONSE_ACCESS_LOG)

@@ -13,10 +13,16 @@ public final class FilterOrder {
     /** 1st: every later log line and error carries the requestId. */
     public static final int REQUEST_ID = Priorities.USER;
 
-    /** 2nd: the line in, with the requestId already set. */
+    /** 2nd: who sent the request, for the log line and every later check. */
+    public static final int REQUEST_CLIENT_ADDRESS = Priorities.USER + 5;
+
+    /** 3rd: the line in, with the requestId and the client already set. */
     public static final int REQUEST_ACCESS_LOG = Priorities.USER + 10;
 
-    /** 3rd, after routing: authentication, so its 401s are logged too. */
+    /** 4th: plain HTTP is refused before anything else answers, 404 included; after the log, so refusals are logged. */
+    public static final int REQUEST_HTTPS_ONLY = Priorities.USER + 15;
+
+    /** 5th, after routing: authentication, so its 401s are logged too. */
     public static final int REQUEST_BEARER_AUTH = Priorities.USER + 20;
 
     // Response filters: the HIGHER value runs FIRST (JAX-RS reverses the order on the way out).

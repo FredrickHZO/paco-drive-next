@@ -162,6 +162,12 @@ wins.
     itself limited (the per-IP limit answers `RATE_LIMITED` before the password is checked; the per-username limit only after a wrong
     password, which then answers `RATE_LIMITED` instead of `INVALID_CREDENTIALS` and counts for the IP but not again for the username). With a single admin,
     anyone knowing its username could otherwise lock it out.
+- **Client IP, in practice** (`ClientAddressFilter`): Quarkus' proxy support stays off, because it takes the left-most
+  `X-Forwarded-For` entry, which the client writes. Trusted proxies come from `paco.http.trusted-proxies` (IPs or
+  networks; an invalid entry stops the app; empty trusts nobody, so behind a proxy everything is refused as plain
+  HTTP: a loud failure, not a silent one). Entries are parsed as IP literals only, never through DNS. An entry that is
+  not an IP literal stops the walk at the last trusted hop, so no client-written value ever becomes a rate-limit key.
+  `X-Forwarded-Proto` is read from its right-most value.
 - **Client IP and proxies:** the client IP is the socket peer unless the peer is a configured trusted proxy; then it is
   the right-most `X-Forwarded-For` entry not added by a trusted proxy. Rate limits and logs use it. Ignore forwarded
   headers from untrusted peers, or one wrong-password burst through the proxy would lock out the whole household.
