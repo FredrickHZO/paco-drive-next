@@ -1,7 +1,5 @@
 package com.paco.drive.common.filter;
 
-import com.paco.drive.common.enums.ErrorCodeEnum;
-import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.common.logging.LogContext;
 import com.paco.drive.common.security.CurrentSession;
