@@ -2,8 +2,10 @@ package com.paco.drive.features.admin.mapper;
 
 import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.pagination.Page;
+import com.paco.drive.features.admin.dto.response.DtoSettingsResponse;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
+import com.paco.drive.features.admin.entity.SettingsEntity;
 import com.paco.drive.features.admin.enums.AccountRole;
 import com.paco.drive.features.me.mapper.MeMapper;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
@@ -76,5 +78,11 @@ public class AdminMapper {
         account.setSigningEpoch(0);
         account.setCreatedAt(createdAt);
         return account;
+    }
+
+    public DtoSettingsResponse toSettingsResponse(SettingsEntity settings) {
+        DtoSettingsResponse response = new DtoSettingsResponse();
+        response.setTrashRetentionDays(settings.getTrashRetentionDays());
+        return response;
     }
 }

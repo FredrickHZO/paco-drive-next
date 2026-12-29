@@ -6,12 +6,16 @@ import com.paco.drive.common.pagination.Page;
 import com.paco.drive.common.pagination.PageLimit;
 import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.dto.request.DtoResetPasswordRequest;
+import com.paco.drive.features.admin.dto.request.DtoUpdateSettingsRequest;
 import com.paco.drive.features.admin.dto.request.DtoUpdateUserRequest;
+import com.paco.drive.features.admin.dto.response.DtoSettingsResponse;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
+import com.paco.drive.features.admin.entity.SettingsEntity;
 import com.paco.drive.features.admin.mapper.AdminMapper;
 import com.paco.drive.features.admin.model.AccountUpdate;
 import com.paco.drive.features.admin.service.AdminAccountPasswordService;
+import com.paco.drive.features.admin.service.AdminSettingsService;
 import com.paco.drive.features.admin.service.AdminAccountService;
 import com.paco.drive.features.auth.enums.SessionEndCause;
 import com.paco.drive.features.auth.service.AuthSessionService;
@@ -35,6 +39,7 @@ public class AdminFacade {
 
     private final AdminAccountService adminAccountService;
     private final AdminAccountPasswordService adminAccountPasswordService;
+    private final AdminSettingsService adminSettingsService;
     private final SpacesCreationService spacesCreationService;
     private final SpacesRootFolderService spacesRootFolderService;
     private final AuthSessionService authSessionService;
@@ -109,5 +114,19 @@ public class AdminFacade {
         adminAccountPasswordService.requireResettable(account);
         adminAccountPasswordService.setPassword(account, request.getNewPassword());
         authSessionService.endAll(account, SessionEndCause.PASSWORD_RESET, now);
+    }
+
+    @Transactional
+    public DtoSettingsResponse getSettings() {
+        SettingsEntity settings = adminSettingsService.current();
+        DtoSettingsResponse response = adminMapper.toSettingsResponse(settings);
+        return response;
+    }
+
+    @Transactional
+    public DtoSettingsResponse updateSettings(DtoUpdateSettingsRequest request) {
+        SettingsEntity settings = adminSettingsService.update(request);
+        DtoSettingsResponse response = adminMapper.toSettingsResponse(settings);
+        return response;
     }
 }

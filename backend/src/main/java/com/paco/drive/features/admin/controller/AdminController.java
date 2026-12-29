@@ -6,7 +6,9 @@ import com.paco.drive.common.enums.SuccessCode;
 import com.paco.drive.common.security.AdminOnly;
 import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.dto.request.DtoResetPasswordRequest;
+import com.paco.drive.features.admin.dto.request.DtoUpdateSettingsRequest;
 import com.paco.drive.features.admin.dto.request.DtoUpdateUserRequest;
+import com.paco.drive.features.admin.dto.response.DtoSettingsResponse;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.facade.AdminFacade;
 import jakarta.validation.Valid;
@@ -71,5 +73,20 @@ public class AdminController {
     public ApiResult<Void> resetPassword(@PathParam("userId") String userId, @Valid @NotNull DtoResetPasswordRequest request) {
         adminFacade.resetPassword(userId, request);
         return ApiResult.of(SuccessCode.USER_PASSWORD_RESET, null);
+    }
+
+    @GET
+    @Path("/settings")
+    public ApiResult<DtoSettingsResponse> getSettings() {
+        DtoSettingsResponse response = adminFacade.getSettings();
+        return ApiResult.of(SuccessCode.OK, response);
+    }
+
+    @PATCH
+    @Path("/settings")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ApiResult<DtoSettingsResponse> updateSettings(@Valid @NotNull DtoUpdateSettingsRequest request) {
+        DtoSettingsResponse response = adminFacade.updateSettings(request);
+        return ApiResult.of(SuccessCode.SETTINGS_UPDATED, response);
     }
 }
