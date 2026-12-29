@@ -110,7 +110,8 @@ public class PageCursorCodec {
         }
     }
 
-    private static PacoException invalidCursor() {
+    /** For a decoded cursor whose content its list does not accept. */
+    public static PacoException invalidCursor() {
         return PacoException.invalidField(FIELD, FieldRule.INVALID_CURSOR, "invalid cursor");
     }
 }

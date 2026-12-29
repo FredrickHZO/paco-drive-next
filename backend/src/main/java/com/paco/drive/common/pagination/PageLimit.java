@@ -32,6 +32,11 @@ public final class PageLimit {
         return limit;
     }
 
+    /** Rows to fetch for a page: one more than the limit, which tells whether another page follows. */
+    public static int fetchSize(int limit) {
+        return limit + 1;
+    }
+
     private static PacoException invalid(FieldRule rule, String message) {
         return PacoException.invalidField(FIELD, rule, message);
     }

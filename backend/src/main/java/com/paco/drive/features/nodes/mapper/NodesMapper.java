@@ -1,12 +1,16 @@
 package com.paco.drive.features.nodes.mapper;
 
+import com.paco.drive.common.api.DtoPageResponse;
+import com.paco.drive.common.pagination.Page;
 import com.paco.drive.features.nodes.dto.response.DtoNodeDetailResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
 import com.paco.drive.features.nodes.entity.NodeEntity;
 import com.paco.drive.features.nodes.model.ChainLink;
+import com.paco.drive.features.nodes.model.ListingPosition;
 import com.paco.drive.features.nodes.model.NodeChain;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Tuple;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -70,5 +74,52 @@ public class NodesMapper {
         response.setEtag(node.getEtag());
         response.setCreatedAt(node.getCreatedAt());
         response.setModifiedAt(node.getModifiedAt());
+    }
+
+    public DtoPageResponse<DtoNodeResponse> toNodePageResponse(Page<NodeEntity> page, String nextCursor) {
+        List<DtoNodeResponse> items = new ArrayList<>();
+        for (NodeEntity node : page.getItems()) {
+            DtoNodeResponse item = toNodeResponse(node);
+            items.add(item);
+        }
+
+        DtoPageResponse<DtoNodeResponse> response = new DtoPageResponse<>();
+        response.setItems(items);
+        response.setNextCursor(nextCursor);
+        return response;
+    }
+
+    /**
+     * The beginning of a group. The query skips the "after" condition, but every parameter is still bound and needs a
+     * typed value: these placeholders are never compared.
+     */
+    public ListingPosition toFirstPosition() {
+        ListingPosition position = new ListingPosition();
+        position.setFirst(true);
+        position.setId("");
+        position.setName("");
+        position.setSizeBytes(0L);
+        position.setModifiedAt(Instant.EPOCH);
+        position.setMimeType("");
+        return position;
+    }
+
+    public ListingPosition toFolderPosition(String id, String name) {
+        ListingPosition position = new ListingPosition();
+        position.setFirst(false);
+        position.setId(id);
+        position.setName(name);
+        return position;
+    }
+
+    public ListingPosition toFilePosition(String id, String name, long sizeBytes, Instant modifiedAt, String mimeType) {
+        ListingPosition position = new ListingPosition();
+        position.setFirst(false);
+        position.setId(id);
+        position.setName(name);
+        position.setSizeBytes(sizeBytes);
+        position.setModifiedAt(modifiedAt);
+        position.setMimeType(mimeType);
+        return position;
     }
 }

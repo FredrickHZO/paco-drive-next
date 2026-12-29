@@ -38,5 +38,8 @@ public class ErrorEnvelope {
 
         /** {@code SESSION_REVOKED}: why the session ended ({@code loggedOut}, {@code tokenReused}, ...). */
         private final String cause;
+
+        /** {@code NOT_FOUND} on node operations (the missing node), {@code NOT_A_FOLDER} when listing a file. */
+        private final String nodeId;
     }
 }

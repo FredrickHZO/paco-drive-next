@@ -240,6 +240,9 @@ wins.
 - **Listing order:** folders first, sorted by name, then files by the key; `order` applies within each group, so
   folders stay first with `desc`. `name`: natural order (Unicode root collation, case- and accent-insensitive, digit
   sequences by value). `type`: by `mimeType`, then name, both in the direction of `order`. Ties broken by node ID, in the same direction. The cursor encodes the same key.
+- **Listing, in practice** (`NodesListingService`): folders and files are two queries, folders first; a page takes
+  the folders after the cursor and, when they run out, the first files; the cursor records the group, the sort key and
+  the node ID. Names compare with the `PACO_NATURAL` collation (V4) in SQL, sort and keyset alike.
 - **Username:** the contract's pattern forbids Windows reserved names and a trailing dot, so a username is always a
   valid default `displayName` (and root folder name).
 - **Cursors:** opaque, encoding the sort key and node ID, and bound to the request they came from: path, filters

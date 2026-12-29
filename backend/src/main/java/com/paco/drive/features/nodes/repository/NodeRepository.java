@@ -1,8 +1,11 @@
 package com.paco.drive.features.nodes.repository;
 
+import com.paco.drive.common.pagination.SortOrderEnum;
 import com.paco.drive.features.nodes.entity.NodeEntity;
+import com.paco.drive.features.nodes.model.ListingPosition;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.Query;
 import jakarta.persistence.Tuple;
 import java.time.Instant;
 import java.util.Collection;
@@ -81,5 +84,104 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
             .setParameter("maxDepth", MAX_DEPTH)
             .getResultList();
         return rows;
+    }
+
+    // The listing queries, one per order of a folder's contents. {direction} is ASC or DESC and {after} is > or <, both
+    // from SortOrderEnum, never from the request. On a first page :first is true and switches the "after" condition off.
+
+    private static final String FOLDERS_BY_NAME = """
+        SELECT * FROM NODES
+        WHERE PARENT_ID = :parentId AND TRASHED_AT IS NULL AND TYPE = 'FOLDER'
+            AND (:first OR (NAME COLLATE PACO_NATURAL, ID) {after} (:afterName COLLATE PACO_NATURAL, :afterId))
+        ORDER BY NAME COLLATE PACO_NATURAL {direction}, ID {direction}
+        LIMIT :size
+        """;
+
+    private static final String FILES_BY_NAME = """
+        SELECT * FROM NODES
+        WHERE PARENT_ID = :parentId AND TRASHED_AT IS NULL AND TYPE = 'FILE'
+            AND (:first OR (NAME COLLATE PACO_NATURAL, ID) {after} (:afterName COLLATE PACO_NATURAL, :afterId))
+        ORDER BY NAME COLLATE PACO_NATURAL {direction}, ID {direction}
+        LIMIT :size
+        """;
+
+    private static final String FILES_BY_SIZE = """
+        SELECT * FROM NODES
+        WHERE PARENT_ID = :parentId AND TRASHED_AT IS NULL AND TYPE = 'FILE'
+            AND (:first OR (SIZE_BYTES, ID) {after} (:afterSize, :afterId))
+        ORDER BY SIZE_BYTES {direction}, ID {direction}
+        LIMIT :size
+        """;
+
+    private static final String FILES_BY_MODIFIED_AT = """
+        SELECT * FROM NODES
+        WHERE PARENT_ID = :parentId AND TRASHED_AT IS NULL AND TYPE = 'FILE'
+            AND (:first OR (MODIFIED_AT, ID) {after} (:afterModifiedAt, :afterId))
+        ORDER BY MODIFIED_AT {direction}, ID {direction}
+        LIMIT :size
+        """;
+
+    private static final String FILES_BY_TYPE = """
+        SELECT * FROM NODES
+        WHERE PARENT_ID = :parentId AND TRASHED_AT IS NULL AND TYPE = 'FILE'
+            AND (:first OR (MIME_TYPE, NAME COLLATE PACO_NATURAL, ID) {after} (:afterMimeType, :afterName COLLATE PACO_NATURAL, :afterId))
+        ORDER BY MIME_TYPE {direction}, NAME COLLATE PACO_NATURAL {direction}, ID {direction}
+        LIMIT :size
+        """;
+
+    /** Live subfolders in natural name order, then node ID. */
+    public List<NodeEntity> findFoldersByName(String parentId, SortOrderEnum order, ListingPosition after, int size) {
+        Query query = listingQuery(FOLDERS_BY_NAME, parentId, order, after, size);
+        query.setParameter("afterName", after.getName());
+        return resultsOf(query);
+    }
+
+    /** Live files in natural name order, then node ID. */
+    public List<NodeEntity> findFilesByName(String parentId, SortOrderEnum order, ListingPosition after, int size) {
+        Query query = listingQuery(FILES_BY_NAME, parentId, order, after, size);
+        query.setParameter("afterName", after.getName());
+        return resultsOf(query);
+    }
+
+    /** Live files by size, then node ID. */
+    public List<NodeEntity> findFilesBySize(String parentId, SortOrderEnum order, ListingPosition after, int size) {
+        Query query = listingQuery(FILES_BY_SIZE, parentId, order, after, size);
+        query.setParameter("afterSize", after.getSizeBytes());
+        return resultsOf(query);
+    }
+
+    /** Live files by modification time, then node ID. */
+    public List<NodeEntity> findFilesByModifiedAt(String parentId, SortOrderEnum order, ListingPosition after, int size) {
+        Query query = listingQuery(FILES_BY_MODIFIED_AT, parentId, order, after, size);
+        query.setParameter("afterModifiedAt", after.getModifiedAt());
+        return resultsOf(query);
+    }
+
+    /** Live files by MIME type, then natural name order, then node ID. */
+    public List<NodeEntity> findFilesByType(String parentId, SortOrderEnum order, ListingPosition after, int size) {
+        Query query = listingQuery(FILES_BY_TYPE, parentId, order, after, size);
+        query.setParameter("afterMimeType", after.getMimeType());
+        query.setParameter("afterName", after.getName());
+        return resultsOf(query);
+    }
+
+    // The query with its direction filled in, and the parameters every listing has.
+    private Query listingQuery(String template, String parentId, SortOrderEnum order, ListingPosition after, int size) {
+        String sql = template
+            .replace("{direction}", order.getSqlDirection())
+            .replace("{after}", order.getSqlAfter());
+
+        Query query = getEntityManager().createNativeQuery(sql, NodeEntity.class);
+        query.setParameter("parentId", parentId);
+        query.setParameter("first", after.isFirst());
+        query.setParameter("afterId", after.getId());
+        query.setParameter("size", size);
+        return query;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<NodeEntity> resultsOf(Query query) {
+        List<NodeEntity> nodes = query.getResultList();
+        return nodes;
     }
 }

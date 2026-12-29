@@ -114,6 +114,9 @@ One row: `trash_retention_days` integer, 1 to 365, initially 30.
 
 ## Later migrations
 
+- **V4** adds the `PACO_NATURAL` collation (ICU, `und-u-kn-true-ks-level1`: case- and accent-insensitive, digit
+  sequences by value) for the natural name order of listings, and `NODES_CHILDREN_BY_NAME` on
+  `(parent_id, name COLLATE PACO_NATURAL, id)` for live nodes.
 - **V3** drops `sessions.current_token_encrypted`: the refresh grace rotates again instead of returning a stored
   copy, so no recoverable token is kept.
 

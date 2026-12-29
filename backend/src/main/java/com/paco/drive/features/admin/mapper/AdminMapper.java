@@ -87,13 +87,6 @@ public class AdminMapper {
         return response;
     }
 
-    public Page<AccountEntity> toAccountPage(List<AccountEntity> items, boolean more) {
-        Page<AccountEntity> page = new Page<>();
-        page.setItems(items);
-        page.setMore(more);
-        return page;
-    }
-
     public AccountUpdate toAccountUpdate(boolean displayNameChanged, boolean disabledNow) {
         AccountUpdate update = new AccountUpdate();
         update.setDisplayNameChanged(displayNameChanged);

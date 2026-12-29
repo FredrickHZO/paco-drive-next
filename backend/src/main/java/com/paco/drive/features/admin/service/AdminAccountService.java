@@ -8,6 +8,8 @@ import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.naming.NodeNames;
 import com.paco.drive.common.pagination.Page;
 import com.paco.drive.common.pagination.PageCursorCodec;
+import com.paco.drive.common.pagination.PageLimit;
+import com.paco.drive.common.pagination.PageMapper;
 import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.dto.request.DtoPermissionsRequest;
 import com.paco.drive.features.admin.dto.request.DtoUpdateUserRequest;
@@ -43,6 +45,7 @@ public class AdminAccountService {
     private final Argon2idPasswordHasher passwordHasher;
     private final IdGenerator idGenerator;
     private final AdminMapper adminMapper;
+    private final PageMapper pageMapper;
 
     /** The account with this ID, or NOT_FOUND. */
     public AccountEntity requireExisting(String userId) {
@@ -119,8 +122,7 @@ public class AdminAccountService {
     public Page<AccountEntity> listPage(String cursor, int limit, Instant now) {
         Optional<Map<String, String>> position = pageCursorCodec.decode(cursor, USERS_LIST, NO_FILTERS, now);
 
-        // One more than asked tells whether another page follows.
-        int size = limit + 1;
+        int size = PageLimit.fetchSize(limit);
         List<AccountEntity> accounts;
         if (position.isEmpty()) {
             accounts = accountRepository.findFirstPage(size);
@@ -129,9 +131,7 @@ public class AdminAccountService {
             accounts = accountRepository.findPageAfter(afterUsername, size);
         }
 
-        boolean hasMore = accounts.size() > limit;
-        List<AccountEntity> items = hasMore ? accounts.subList(0, limit) : accounts;
-        Page<AccountEntity> page = adminMapper.toAccountPage(items, hasMore);
+        Page<AccountEntity> page = pageMapper.toPage(accounts, limit);
         return page;
     }
 

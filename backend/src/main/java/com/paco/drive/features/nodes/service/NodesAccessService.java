@@ -1,10 +1,11 @@
 package com.paco.drive.features.nodes.service;
 
-import com.paco.drive.common.enums.ErrorCode;
-import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.nodes.entity.NodeEntity;
+import com.paco.drive.features.nodes.enums.NodeType;
+import com.paco.drive.features.nodes.error.NodeNotFoundPacoException;
+import com.paco.drive.features.nodes.error.NotAFolderPacoException;
 import com.paco.drive.features.nodes.mapper.NodesMapper;
 import com.paco.drive.features.nodes.model.ChainLink;
 import com.paco.drive.features.nodes.model.NodeChain;
@@ -33,17 +34,19 @@ public class NodesAccessService {
     public NodeChain requireVisible(String nodeId, VerifiedSession caller) {
         NodeEntity node = nodeRepository.findById(nodeId);
         if (node == null) {
-            throw new PacoException(ErrorCode.NOT_FOUND);
+            throw new NodeNotFoundPacoException(nodeId);
         }
 
-        String spaceId = node.getSpace().getId();
-        spacesAccessService.requireAccessible(spaceId, caller);
+        // A node in another space answers like a missing one.
+        if (!spacesAccessService.isOwnSpace(node.getSpace(), caller)) {
+            throw new NodeNotFoundPacoException(nodeId);
+        }
 
         List<Tuple> rows = nodeRepository.findChain(nodeId);
         List<ChainLink> chain = nodesMapper.toChainLinks(rows);
         for (ChainLink link : chain) {
             if (link.isTrashed()) {
-                throw new PacoException(ErrorCode.NOT_FOUND);
+                throw new NodeNotFoundPacoException(nodeId);
             }
         }
 
@@ -52,5 +55,16 @@ public class NodesAccessService {
         Collections.reverse(ancestors);
         NodeChain visible = nodesMapper.toNodeChain(node, ancestors);
         return visible;
+    }
+
+    /** A visible node that must be a folder: a file is NOT_A_FOLDER. */
+    public NodeEntity requireVisibleFolder(String nodeId, VerifiedSession caller) {
+        NodeChain chain = requireVisible(nodeId, caller);
+        NodeEntity folder = chain.getNode();
+        if (folder.getType() != NodeType.FOLDER) {
+            throw new NotAFolderPacoException(nodeId);
+        }
+
+        return folder;
     }
 }

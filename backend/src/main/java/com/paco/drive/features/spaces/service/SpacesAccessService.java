@@ -29,14 +29,15 @@ public class SpacesAccessService {
     /** The space, if it is the caller's; any other space, and one that does not exist, is NOT_FOUND alike. */
     public SpaceEntity requireAccessible(String spaceId, VerifiedSession caller) {
         SpaceEntity space = spaceRepository.findById(spaceId);
-        if (space == null || !isOwnedBy(space, caller)) {
+        if (space == null || !isOwnSpace(space, caller)) {
             throw new PacoException(ErrorCode.NOT_FOUND);
         }
 
         return space;
     }
 
-    private static boolean isOwnedBy(SpaceEntity space, VerifiedSession caller) {
+    /** Whether the space is the caller's: the only space a caller can reach. */
+    public boolean isOwnSpace(SpaceEntity space, VerifiedSession caller) {
         String ownerId = space.getOwner().getId();
         return ownerId.equals(caller.getAccountId());
     }
