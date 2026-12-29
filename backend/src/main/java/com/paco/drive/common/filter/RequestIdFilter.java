@@ -3,12 +3,12 @@ package com.paco.drive.common.filter;
 import com.paco.drive.common.api.CurrentRequestId;
 import com.paco.drive.common.api.HeaderNames;
 import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.logging.LogContext;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 import lombok.RequiredArgsConstructor;
-import org.jboss.logging.MDC;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 import org.jboss.resteasy.reactive.server.ServerResponseFilter;
 
@@ -19,7 +19,6 @@ import org.jboss.resteasy.reactive.server.ServerResponseFilter;
 @RequiredArgsConstructor
 public class RequestIdFilter {
 
-    public static final String MDC_REQUEST_ID = "requestId";
 
     /** 128 random bits */
     private static final int REQUEST_ID_BYTES = 16;
@@ -32,13 +31,13 @@ public class RequestIdFilter {
     public void assignRequestId(ContainerRequestContext request) {
         String requestId = newRequestId();
         currentRequestId.setRequestId(requestId);
-        MDC.put(MDC_REQUEST_ID, requestId);
+        LogContext.putRequestId(requestId);
     }
 
     @ServerResponseFilter(priority = FilterOrder.RESPONSE_REQUEST_ID)
     public void returnRequestId(ContainerResponseContext response) {
         response.getHeaders().putSingle(HeaderNames.X_REQUEST_ID, currentRequestId.getRequestId());
-        MDC.remove(MDC_REQUEST_ID);
+        LogContext.clear();
     }
 
     private static String newRequestId() {

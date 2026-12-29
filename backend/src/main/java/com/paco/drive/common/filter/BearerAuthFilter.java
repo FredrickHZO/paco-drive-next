@@ -2,6 +2,7 @@ package com.paco.drive.common.filter;
 
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.error.PacoException;
+import com.paco.drive.common.logging.LogContext;
 import com.paco.drive.common.security.CurrentSession;
 import com.paco.drive.common.security.ISessionVerifier;
 import com.paco.drive.common.security.PublicEndpoint;
@@ -45,5 +46,6 @@ public class BearerAuthFilter {
 
         VerifiedSession verifiedSession = sessionVerifier.verify(matcher.group("token"));
         currentSession.setVerifiedSession(verifiedSession);
+        LogContext.putSession(verifiedSession.accountId(), verifiedSession.sessionId(), verifiedSession.deviceName());
     }
 }

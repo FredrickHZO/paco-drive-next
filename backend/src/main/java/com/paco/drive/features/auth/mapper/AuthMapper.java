@@ -66,7 +66,7 @@ public class AuthMapper {
     }
 
     public VerifiedSession toVerifiedSession(SessionEntity session) {
-        VerifiedSession verifiedSession = new VerifiedSession(session.getAccount().getId(), session.getId());
+        VerifiedSession verifiedSession = new VerifiedSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
         return verifiedSession;
     }
 

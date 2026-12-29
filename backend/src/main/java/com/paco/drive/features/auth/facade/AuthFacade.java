@@ -1,6 +1,7 @@
 package com.paco.drive.features.auth.facade;
 
 import com.paco.drive.common.api.CurrentClient;
+import com.paco.drive.common.logging.LogContext;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.security.ISessionVerifier;
 import com.paco.drive.common.security.VerifiedSession;
@@ -71,6 +72,7 @@ public class AuthFacade implements ISessionVerifier {
 
         authLoginRateLimitService.recordSuccess(request.getUsername());
         SessionEntity session = authSessionService.login(account, request.getRefreshTokenTransport(), request.getDeviceName(), now);
+        LogContext.putSession(account.getId(), session.getId(), session.getDeviceName());
 
         Instant refreshTokenExpiresAt = authRefreshTokenService.calculateExpiration(now);
         String refreshToken = authRefreshTokenService.issue(session, now, refreshTokenExpiresAt);
@@ -90,6 +92,7 @@ public class AuthFacade implements ISessionVerifier {
             PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
             String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.token());
             SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
+            LogContext.putSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
 
             RefreshTokenEntity presented = authRefreshTokenService.findPresented(presentedToken.token());
             authRefreshTokenService.requireNotExpired(presented, now);
@@ -120,6 +123,7 @@ public class AuthFacade implements ISessionVerifier {
             PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
             String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.token());
             SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
+            LogContext.putSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
             authSessionService.end(session, SessionEndCause.LOGGED_OUT, now);
         } catch (RefreshUnauthenticatedPacoException | SessionRevokedPacoException nothingToEnd) {
             // Missing, unknown, sent through the other transport, or its session already ended: nothing changes.
