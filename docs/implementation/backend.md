@@ -357,6 +357,8 @@ wins.
   bytes have all arrived never expires, except after 7 days of finishing failing with `INTERNAL_ERROR` (then `expired`). An upload is expired from the
   instant `Upload-Expires` passes, before the job removes it (410 `expired`, not listed, reservation released).
 - **Finishing after a restart:** on startup, and periodically, retry finishing for every upload whose bytes all arrived.
+- **Live offset:** `HEAD` and `GET /uploads` report the bytes stored so far, including those of a `PATCH` still in
+  flight, so another device sees the percentage grow in real time (owner requirement), not one jump per chunk.
 - **DELETE during finishing** → `UPLOAD_OFFSET_MISMATCH` with `Retry-After`; during an in-flight `PATCH` it aborts it.
 - **Stalled `PATCH`:** abort one that receives no bytes for 60 seconds (keeping its bytes), so a half-open connection
   never blocks resumes.
@@ -521,7 +523,28 @@ wins.
 
 ## Open decisions (ask the owner; do not invent)
 
-- Where content lives on disk (layout). Decided: Java + Quarkus, PostgreSQL.
+- **Storage layout. Decided (owner, 2026-12-29):** one file on disk per file node, named by a random `storage_key`,
+  never by its path or name, under one configured root (`paco.storage.root`):
+  - `blobs/<k[0:2]>/<k[2:4]>/<storage_key>`: committed content; the two levels keep directories small;
+  - `uploads/`: uploads in progress; `archives/`: ZIP builds. All under the same root, so the final rename of an
+    upload into `blobs/` is atomic (same file system);
+  - no deduplication, ever: each node owns its bytes, so no bug can delete another account's content;
+  - a sentinel file `.paco-storage` in the root, holding the storage ID (`st_...`) also kept in `settings.storage_id`:
+    when it is missing or names another storage (the disk is not mounted and the mount point is an empty folder on the
+    system disk, or another disk is mounted) the answer is `STORAGE_UNAVAILABLE`, and nothing is written there. The
+    server writes it only at the first start of an installation (no ID recorded yet); a sentinel already there then is
+    another installation's disk and is never adopted. `StorageProbeJob` checks it at startup and every
+    `paco.storage.probe-every`; content operations read the result (`StorageStatus`);
+  - finishing an upload `fsync`s the file and its directory before the row is committed, so a power cut never leaves a
+    committed node with missing or truncated bytes;
+  - the database is the only source of truth for names and folders: the disk changes only when content is added or
+    purged. Backups take the database and the storage root together; an export script (later, with the setup
+    scripts) rebuilds the real folder tree with real names from the database, with hard links.
+- **Deployment of the data. Decided:** the storage root and the production database are host directories bind-mounted
+  into their containers (for example `/srv/paco-drive` → `/data`), never named volumes and never the container's own
+  file system, which is lost when the container is recreated. The host directory belongs to the container's non-root
+  user.
+- Decided: Java + Quarkus, PostgreSQL.
 - **How the first admin account is created.** Decided: the owner creates it by hand, and there is no
   API endpoint for it on purpose. Decided: setup scripts run by the owner from the server shell, never exposed over the
   network (see `backend-architecture.md`); a reset script handles a forgotten admin password, ending all the admin's

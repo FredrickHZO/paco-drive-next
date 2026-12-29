@@ -47,6 +47,7 @@ The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is t
   - `write`: upload, create folders, rename, move, move to the trash and manage the trash. A write-only user still sees listings but cannot download.
   - `read+write`: everything.
   - "Guests" are simply users with restricted permissions and quota.
+- **Uploads are always visible:** the user always sees, on any device, the uploads in progress with their percentage updated in real time; hiding the panel never hides them. Downloads are left to the browser: straight to disk, resumable, never buffered by the app.
 - **Uploads never get lost:** if the destination folder is moved to the trash during an upload, the file goes to the root folder. Unfinished uploads belong to the account and can be listed, resumed or cancelled from any device.
 - **Dropping a folder** whose name already exists creates a new one (`Vacanze (1)`); folders are never merged.
 - **Download links that require login** work for any enabled account, whatever its own permissions. If the link's creator is disabled or loses `read`, their links pause and resume when it is restored.
@@ -65,8 +66,9 @@ The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is t
   5. Batch operations and concurrent-change protection (`If-Match`). These are required, not optional.
 - **API conventions:** every JSON response uses one envelope (`code` `PD-S-xxxx`/`PD-E-xxxx`, `reason`, `message`, `requestId`, plus `data` on success or `errors`/`details` on errors; `BATCH_FAILED` also carries `data`). The code catalog lives in the contract (`x-paco-codes`).
 - **Reliability** is the top priority, ahead of features.
+- **Storage (decided):** files are kept on disk by random ID under one bind-mounted directory, never by path; the database holds names and folders. No deduplication. Backups take database and files together.
 - **Monorepo:** `/docs` (contract and documentation), backend, frontend and future apps.
-- **Open decisions:** storage layout on disk, migration from the old app, how the setup scripts are written (that they run only from the server shell, with no API, is decided), the limits (file size, archive temp space, upload expiry) and native deep links (full list in `docs/implementation/backend.md`). Phone backup is not in scope yet.
+- **Open decisions:** migration from the old app, how the setup scripts are written (that they run only from the server shell, with no API, is decided), the limits (file size, archive temp space, upload expiry) and native deep links (full list in `docs/implementation/backend.md`). Phone backup is not in scope yet.
 
 ## Brand Commitments
 

@@ -91,6 +91,10 @@ client and the domain logic free of browser-only assumptions, ideally in a share
 
 ## Media and downloads
 
+- **Downloads go straight to disk through the browser (owner requirement):** never fetch a file into memory and then
+  hand it to the browser (the old app did: a fake progress bar, then an instant save, and it broke on large files).
+  Navigate to the signed URL; the browser's own download manager shows progress and resumes with `Range`. The app does
+  not track downloads.
 - **Use the signed URLs** (`downloadUrl`, `thumbnail.url`, the archive's `downloadUrl`) directly in
   `<img>`, `<video>` and `<a download>`. Never attach the bearer token to them.
 - **Extra parameters:** add `&size=sm|md|lg` to a thumbnail URL, and `&disposition=inline` to preview a file
@@ -118,6 +122,12 @@ client and the domain logic free of browser-only assumptions, ideally in a share
 
 ## Uploads
 
+- **Always visible (owner requirement, fundamental):** the user always knows what is uploading. A transfers panel is
+  reachable from every screen and a counter of running uploads stays on screen when the panel is closed; closing or
+  hiding the panel never hides an upload. Each upload shows its percentage, updated in real time from tus-js-client's
+  `onProgress` on the device that sends it, and from `GET /uploads` (`offset` / `length`, polled while uploads are
+  listed) for uploads driven by another tab or device. Failed and paused uploads stay listed with their reason until
+  the user resumes or cancels them. The old app hid them once dismissed: never do that.
 - Use `tus-js-client` against `/api/v1/uploads`.
   - **Metadata:** `filename`, `parentId`, `filetype`, `lastModified` (from `File.lastModified`), and `sha256` when the
     file can be hashed.
