@@ -10,7 +10,9 @@ import jakarta.persistence.Tuple;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 
 @ApplicationScoped
@@ -87,12 +89,13 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
     }
 
     /** The collision keys of the folder's children that are not in the trash. */
-    public List<String> findLiveChildKeys(String parentId) {
+    public Set<String> findLiveChildKeys(String parentId) {
         List<String> keys = getEntityManager()
             .createQuery("select n.nameKey from NodeEntity n where n.parent.id = :parentId and n.trashedAt is null", String.class)
             .setParameter("parentId", parentId)
             .getResultList();
-        return keys;
+        Set<String> keySet = new HashSet<>(keys);
+        return keySet;
     }
 
     // The listing queries, one per order of a folder's contents. {direction} is ASC or DESC and {after} is > or <, both

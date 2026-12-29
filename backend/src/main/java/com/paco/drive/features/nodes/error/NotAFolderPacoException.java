@@ -5,7 +5,8 @@ import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 
 /**
- * NOT_A_FOLDER: a folder was expected (listing, creating inside, moving into); the node in details.nodeId.
+ * NOT_A_FOLDER when listing a file; the node in details.nodeId. A refused destination is
+ * {@link DestinationNotAFolderPacoException}.
  */
 public class NotAFolderPacoException extends PacoException {
 

@@ -9,6 +9,7 @@ import com.paco.drive.common.pagination.SortOrderEnum;
 import com.paco.drive.common.security.CurrentSession;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.nodes.dto.request.DtoCreateFolderRequest;
+import com.paco.drive.features.nodes.dto.request.DtoUpdateNodeRequest;
 import com.paco.drive.features.nodes.dto.response.DtoNodeChangeResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeDetailResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
@@ -18,6 +19,7 @@ import com.paco.drive.features.nodes.mapper.NodesMapper;
 import com.paco.drive.features.nodes.model.NodeChain;
 import com.paco.drive.features.nodes.service.NodesAccessService;
 import com.paco.drive.features.nodes.service.NodesCreationService;
+import com.paco.drive.features.nodes.service.NodesUpdateService;
 import com.paco.drive.features.nodes.service.NodesListingService;
 import jakarta.enterprise.context.ApplicationScoped;
 import com.paco.drive.features.spaces.service.SpacesAccessService;
@@ -35,6 +37,7 @@ public class NodesFacade {
     private final NodesAccessService nodesAccessService;
     private final NodesListingService nodesListingService;
     private final NodesCreationService nodesCreationService;
+    private final NodesUpdateService nodesUpdateService;
     private final SpacesAccessService spacesAccessService;
     private final NodesMapper nodesMapper;
     private final Clock clock;
@@ -72,10 +75,38 @@ public class NodesFacade {
 
         VerifiedSession caller = currentSession.getVerifiedSession();
         spacesAccessService.lockOwnSpace(caller);
-        NodeEntity parent = nodesAccessService.requireVisibleFolder(parentId, caller);
+        NodeChain parentChain = nodesAccessService.requireDestinationFolder(parentId, caller);
+        NodeEntity parent = parentChain.getNode();
         NodeEntity folder = nodesCreationService.createFolder(parent, requestedName, now);
 
         DtoNodeChangeResponse response = nodesMapper.toNodeChangeResponse(folder, requestedName);
+        return response;
+    }
+
+    /** Checks in the contract's order, under the caller's space lock: node, root, destination, folder, cycle. */
+    @Transactional
+    public DtoNodeChangeResponse updateNode(String nodeId, DtoUpdateNodeRequest request) {
+        Instant now = clock.instant();
+        VerifiedSession caller = currentSession.getVerifiedSession();
+        spacesAccessService.lockOwnSpace(caller);
+
+        NodeChain chain = nodesAccessService.requireVisible(nodeId, caller);
+        NodeEntity node = chain.getNode();
+        nodesAccessService.requireNotRoot(node);
+
+        NodeEntity destination = node.getParent();
+        if (request.getParentId() != null) {
+            destination = nodesAccessService.requireMoveDestination(request.getParentId(), node, caller);
+        }
+
+        // A move without a name keeps the node's name; it is also the requestedName if that name is taken.
+        String requestedName = node.getName();
+        if (request.getName() != null) {
+            requestedName = NodeNames.normalize(request.getName());
+        }
+
+        NodeEntity updated = nodesUpdateService.renameOrMove(node, destination, requestedName, now);
+        DtoNodeChangeResponse response = nodesMapper.toNodeChangeResponse(updated, requestedName);
         return response;
     }
 }

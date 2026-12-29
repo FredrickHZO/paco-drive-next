@@ -5,6 +5,7 @@ import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.enums.SuccessCodeEnum;
 import com.paco.drive.common.security.WritePermissionRequired;
 import com.paco.drive.features.nodes.dto.request.DtoCreateFolderRequest;
+import com.paco.drive.features.nodes.dto.request.DtoUpdateNodeRequest;
 import com.paco.drive.features.nodes.dto.response.DtoNodeChangeResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeDetailResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
@@ -13,6 +14,7 @@ import jakarta.ws.rs.DefaultValue;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -64,5 +66,18 @@ public class NodesController {
         }
 
         return ApiResult.of(SuccessCodeEnum.FOLDER_CREATED, response);
+    }
+
+    /** Rename and/or move within the caller's space; a taken name gets the next free one (NODE_UPDATED_RENAMED). */
+    @PATCH
+    @Path("/{nodeId}")
+    @WritePermissionRequired
+    public ApiResult<DtoNodeChangeResponse> updateNode(@PathParam("nodeId") String nodeId, @Valid @NotNull DtoUpdateNodeRequest request) {
+        DtoNodeChangeResponse response = nodesFacade.updateNode(nodeId, request);
+        if (response.getRequestedName() != null) {
+            return ApiResult.of(SuccessCodeEnum.NODE_UPDATED_RENAMED, response);
+        }
+
+        return ApiResult.of(SuccessCodeEnum.NODE_UPDATED, response);
     }
 }

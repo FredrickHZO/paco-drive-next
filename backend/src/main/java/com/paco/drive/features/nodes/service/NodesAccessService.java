@@ -4,8 +4,11 @@ import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.nodes.entity.NodeEntity;
 import com.paco.drive.features.nodes.enums.NodeTypeEnum;
+import com.paco.drive.features.nodes.error.DestinationNotAFolderPacoException;
+import com.paco.drive.features.nodes.error.InvalidMovePacoException;
 import com.paco.drive.features.nodes.error.NodeNotFoundPacoException;
 import com.paco.drive.features.nodes.error.NotAFolderPacoException;
+import com.paco.drive.features.nodes.error.RootImmutablePacoException;
 import com.paco.drive.features.nodes.mapper.NodesMapper;
 import com.paco.drive.features.nodes.model.ChainLink;
 import com.paco.drive.features.nodes.model.NodeChain;
@@ -66,5 +69,41 @@ public class NodesAccessService {
         }
 
         return folder;
+    }
+
+    /** A visible folder to create or move something into: a file is NOT_A_FOLDER with details.destinationId. */
+    public NodeChain requireDestinationFolder(String destinationId, VerifiedSession caller) {
+        NodeChain chain = requireVisible(destinationId, caller);
+        NodeEntity destination = chain.getNode();
+        if (destination.getType() != NodeTypeEnum.FOLDER) {
+            throw new DestinationNotAFolderPacoException(destinationId);
+        }
+
+        return chain;
+    }
+
+    /** Where the node may move: a destination folder that is neither the node itself nor one of its descendants. */
+    public NodeEntity requireMoveDestination(String destinationId, NodeEntity node, VerifiedSession caller) {
+        NodeChain chain = requireDestinationFolder(destinationId, caller);
+        NodeEntity destination = chain.getNode();
+        if (destination.getId().equals(node.getId())) {
+            throw new InvalidMovePacoException(destinationId);
+        }
+
+        // The node is above the destination: the destination is one of its descendants.
+        for (ChainLink ancestor : chain.getAncestors()) {
+            if (ancestor.getId().equals(node.getId())) {
+                throw new InvalidMovePacoException(destinationId);
+            }
+        }
+
+        return destination;
+    }
+
+    /** A root folder is changed only through its owner's displayName. */
+    public void requireNotRoot(NodeEntity node) {
+        if (node.getParent() == null) {
+            throw new RootImmutablePacoException(node.getId());
+        }
     }
 }

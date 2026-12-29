@@ -39,7 +39,13 @@ public class ErrorEnvelope {
         /** {@code SESSION_REVOKED}: why the session ended ({@code loggedOut}, {@code tokenReused}, ...). */
         private final String cause;
 
-        /** {@code NOT_FOUND} on node operations (the missing node), {@code NOT_A_FOLDER} when listing a file. */
+        /**
+         * {@code NOT_FOUND} on node operations (the missing node or destination), {@code NOT_A_FOLDER} when listing a
+         * file, {@code ROOT_IMMUTABLE}.
+         */
         private final String nodeId;
+
+        /** The folder refused as a destination: {@code NOT_A_FOLDER} when creating or moving into it, {@code INVALID_MOVE}. */
+        private final String destinationId;
     }
 }
