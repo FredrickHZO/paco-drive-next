@@ -18,6 +18,9 @@ public enum PrefixEnum {
     JOB_RUN("job_"),
     REQUEST("req_"),
 
+    /** The storage disk's identity, written in its sentinel file. */
+    STORAGE("st_"),
+
     /** A node's first metadata version; a new one replaces it on rename, move, trash and restore. */
     ETAG("et_"),
 

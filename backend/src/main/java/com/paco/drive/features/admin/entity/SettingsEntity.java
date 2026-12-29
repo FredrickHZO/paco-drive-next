@@ -21,4 +21,8 @@ public class SettingsEntity {
     /** 1 to 365. */
     @Column(name = "trash_retention_days")
     private Integer trashRetentionDays;
+
+    /** The storage disk's identity, also in its sentinel file; null until the first start. */
+    @Column(name = "storage_id")
+    private String storageId;
 }

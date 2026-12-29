@@ -16,6 +16,7 @@ import com.paco.drive.features.admin.mapper.AdminMapper;
 import com.paco.drive.features.admin.model.AccountUpdate;
 import com.paco.drive.features.admin.service.AdminAccountPasswordService;
 import com.paco.drive.features.admin.service.AdminSettingsService;
+import com.paco.drive.features.admin.service.AdminStorageService;
 import com.paco.drive.features.admin.service.AdminAccountService;
 import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import com.paco.drive.features.auth.service.AuthSessionService;
@@ -24,6 +25,7 @@ import com.paco.drive.features.spaces.service.SpacesCreationService;
 import com.paco.drive.features.spaces.service.SpacesQuotaService;
 import com.paco.drive.features.spaces.service.SpacesRootFolderService;
 import jakarta.enterprise.context.ApplicationScoped;
+import io.quarkus.arc.NoClassInterceptors;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
 import java.time.Instant;
@@ -40,6 +42,7 @@ public class AdminFacade {
     private final AdminAccountService adminAccountService;
     private final AdminAccountPasswordService adminAccountPasswordService;
     private final AdminSettingsService adminSettingsService;
+    private final AdminStorageService adminStorageService;
     private final SpacesCreationService spacesCreationService;
     private final SpacesRootFolderService spacesRootFolderService;
     private final AuthSessionService authSessionService;
@@ -128,5 +131,16 @@ public class AdminFacade {
         SettingsEntity settings = adminSettingsService.update(request);
         DtoSettingsResponse response = adminMapper.toSettingsResponse(settings);
         return response;
+    }
+
+    /**
+     * For the storage probe job: whether the right storage disk is mounted, preparing it at the first start. Not
+     * logged by @Logged: it runs every minute; the job logs changes.
+     */
+    @NoClassInterceptors
+    @Transactional
+    public boolean probeStorage() {
+        boolean available = adminStorageService.probe();
+        return available;
     }
 }

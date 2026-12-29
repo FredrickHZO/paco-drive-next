@@ -66,7 +66,7 @@ The quota is read from the owning account, not duplicated here.
 | `type` | text, `FILE` or `FOLDER` | |
 | `name`, `name_key` | text | see General rules |
 | `size_bytes`, `mime_type`, `sha256` | files only | check: required for files, null for folders |
-| `storage_key` | text, files only | where the bytes are on disk; its format depends on the storage layout, an open decision |
+| `storage_key` | text, files only | random, unique; the bytes are at `blobs/<k[0:2]>/<k[2:4]>/<storage_key>` under the storage root (`backend.md`, storage layout) |
 | `etag` | text | changes on rename, move, trash and restore of this node (contract `NodeBase.etag`) |
 | `created_at`, `modified_at` | timestamptz | |
 | `trashed_at`, `trashed_by`, `purge_at`, `original_parent_id` | nullable | set **only on a node that was itself moved to the trash** (a trash item) |
@@ -114,6 +114,8 @@ One row: `trash_retention_days` integer, 1 to 365, initially 30.
 
 ## Later migrations
 
+- **V5** adds `settings.storage_id`: the storage disk's identity, written once at the first start together with the
+  sentinel file `.paco-storage` (`backend.md`, storage layout).
 - **V4** adds the `PACO_NATURAL` collation (ICU, `und-u-kn-true-ks-level1`: case- and accent-insensitive, digit
   sequences by value) for the natural name order of listings, and `NODES_CHILDREN_BY_NAME` on
   `(parent_id, name COLLATE PACO_NATURAL, id)` for live nodes.

@@ -326,6 +326,8 @@ Logging is pervasive but safe.
 - Facade and service methods log `Class.method` entry, exit and duration at `DEBUG` automatically: every facade and
   service class carries `@Logged` (an interceptor in `common/logging`), so none writes these lines by hand. Like every
   CDI interceptor it sees only calls coming from another bean: a call to a method of the same class is not logged.
+  Exception: a method a frequent job calls (the storage probe, every minute) carries `@NoClassInterceptors`, so its
+  entry and exit lines do not fill the log; the job logs only changes. `@Transactional` on the method still applies.
   Services still log their business decisions by hand; services log their decisions (auto-renamed, quota reserved, fallback
   to root folder, ...) at `DEBUG` or `INFO`; rejected requests (4xx) at `INFO` with their reason; unexpected errors at
   `ERROR` with the stack trace.
