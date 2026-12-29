@@ -31,7 +31,8 @@ public class AccessLogFilter {
     @ServerResponseFilter(priority = FilterOrder.RESPONSE_ACCESS_LOG)
     public void logResponseOut(ContainerRequestContext request, ContainerResponseContext response) {
         long startNanos = (long) request.getProperty(START_NANOS);
-        Duration elapsed = Duration.ofNanos(System.nanoTime() - startNanos);
+        long elapsedNanos = System.nanoTime() - startNanos;
+        Duration elapsed = Duration.ofNanos(elapsedNanos);
 
         String path = pathOf(request.getUriInfo());
         log.infof("<-- %d %s %s %dms", response.getStatus(), request.getMethod(), path, elapsed.toMillis());

@@ -45,6 +45,7 @@ public class RequestIdFilter {
         byte[] bytes = new byte[REQUEST_ID_BYTES];
         RANDOM.nextBytes(bytes);
 
-        return REQUEST_ID_PREFIX + HexFormat.of().formatHex(bytes);
+        String randomHex = HexFormat.of().formatHex(bytes);
+        return REQUEST_ID_PREFIX + randomHex;
     }
 }

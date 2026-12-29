@@ -33,7 +33,8 @@ public class HmacSha256Signer {
     private static byte[] mac(byte[] key, String payload) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);
-            mac.init(new SecretKeySpec(key, ALGORITHM));
+            SecretKeySpec secretKey = new SecretKeySpec(key, ALGORITHM);
+            mac.init(secretKey);
             byte[] result = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
             return result;
         } catch (GeneralSecurityException exception) {

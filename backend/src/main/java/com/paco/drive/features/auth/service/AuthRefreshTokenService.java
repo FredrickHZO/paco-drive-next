@@ -18,6 +18,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
@@ -32,7 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthRefreshTokenService {
 
-    public static final Duration LIFETIME = Duration.ofDays(30);
+    private static final Duration LIFETIME = Duration.ofDays(30);
 
     /** A rotated token still refreshes for this long: two tabs, a retried request. */
     public static final Duration GRACE = Duration.ofSeconds(30);
@@ -44,6 +45,12 @@ public class AuthRefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthMapper authMapper;
+
+    /** Whole seconds, like the cookie's Max-Age. */
+    public Instant calculateExpiration(Instant issuedAt) {
+        Instant expiresAt = issuedAt.plus(LIFETIME);
+        return expiresAt.truncatedTo(ChronoUnit.SECONDS);
+    }
 
     /** Saves a new token of the session and returns it in clear: the only time it exists outside the client. */
     public String issue(SessionEntity session, Instant now, Instant expiresAt) {
@@ -87,13 +94,15 @@ public class AuthRefreshTokenService {
             throw new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN);
         }
 
-        Optional<String> sessionId = refreshTokenRepository.findSessionIdByTokenHash(sha256Hex(token));
+        String tokenHash = sha256Hex(token);
+        Optional<String> sessionId = refreshTokenRepository.findSessionIdByTokenHash(tokenHash);
         return sessionId.orElseThrow(() -> new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN));
     }
 
     /** The presented token's row, read after its session is locked. */
     public RefreshTokenEntity findPresented(String token) {
-        RefreshTokenEntity presented = refreshTokenRepository.findById(sha256Hex(token));
+        String tokenHash = sha256Hex(token);
+        RefreshTokenEntity presented = refreshTokenRepository.findById(tokenHash);
         return presented;
     }
 

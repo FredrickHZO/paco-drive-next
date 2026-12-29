@@ -50,34 +50,41 @@ public class GlobalExceptionHandler {
 
     @ServerExceptionMapper(NotFoundException.class)
     public Response onUnknownPath(NotFoundException exception) {
-        return render(new PacoException(ErrorCode.NOT_FOUND));
+        PacoException error = new PacoException(ErrorCode.NOT_FOUND);
+        return render(error);
     }
 
     @ServerExceptionMapper(NotAllowedException.class)
     public Response onUnknownMethod(NotAllowedException exception) {
-        return render(new PacoException(ErrorCode.NOT_FOUND));
+        PacoException error = new PacoException(ErrorCode.NOT_FOUND);
+        return render(error);
     }
 
     @ServerExceptionMapper(NotSupportedException.class)
     public Response onUnsupportedMediaType(NotSupportedException exception) {
-        return render(new PacoException(ErrorCode.UNSUPPORTED_MEDIA_TYPE));
+        PacoException error = new PacoException(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
+        return render(error);
     }
 
     /** The body is not JSON at all. */
     @ServerExceptionMapper(JsonParseException.class)
     public Response onMalformedJson(JsonParseException exception) {
-        return render(new PacoException(ErrorCode.MALFORMED_REQUEST));
+        PacoException error = new PacoException(ErrorCode.MALFORMED_REQUEST);
+        return render(error);
     }
 
     /** A value that cannot become its field's type: for an enum field, a value outside the enum. */
     @ServerExceptionMapper(InvalidFormatException.class)
     public Response onInvalidValue(InvalidFormatException exception) {
+        String field = pointerOf(exception);
         boolean enumField = exception.getTargetType() != null && exception.getTargetType().isEnum();
         if (enumField) {
-            return render(fieldError(pointerOf(exception), FieldRule.ENUM, "unknown value"));
+            PacoException error = fieldError(field, FieldRule.ENUM, "unknown value");
+            return render(error);
         }
 
-        return render(fieldError(pointerOf(exception), FieldRule.TYPE, "wrong type"));
+        PacoException error = fieldError(field, FieldRule.TYPE, "wrong type");
+        return render(error);
     }
 
     /**
@@ -86,13 +93,17 @@ public class GlobalExceptionHandler {
      */
     @ServerExceptionMapper(UnrecognizedPropertyException.class)
     public Response onUnknownField(UnrecognizedPropertyException exception) {
-        return render(fieldError(pointerOf(exception), FieldRule.UNKNOWN_FIELD, "unknown field"));
+        String field = pointerOf(exception);
+        PacoException error = fieldError(field, FieldRule.UNKNOWN_FIELD, "unknown field");
+        return render(error);
     }
 
     /** A value of the wrong JSON type: a number for a string, an array for an object, ... */
     @ServerExceptionMapper(MismatchedInputException.class)
     public Response onWrongType(MismatchedInputException exception) {
-        return render(fieldError(pointerOf(exception), FieldRule.TYPE, "wrong type"));
+        String field = pointerOf(exception);
+        PacoException error = fieldError(field, FieldRule.TYPE, "wrong type");
+        return render(error);
     }
 
     /** The framework wraps some Jackson errors (invalid UTF-8, for example) in a 400: unwrap them. */
@@ -102,7 +113,10 @@ public class GlobalExceptionHandler {
             case InvalidFormatException invalidValue -> onInvalidValue(invalidValue);
             case UnrecognizedPropertyException unknownField -> onUnknownField(unknownField);
             case MismatchedInputException wrongType -> onWrongType(wrongType);
-            case JsonProcessingException malformed -> render(new PacoException(ErrorCode.MALFORMED_REQUEST));
+            case JsonProcessingException malformed -> {
+                PacoException error = new PacoException(ErrorCode.MALFORMED_REQUEST);
+                yield render(error);
+            }
             case null, default -> onUnexpected(exception);
         };
     }
@@ -116,7 +130,8 @@ public class GlobalExceptionHandler {
             .map(GlobalExceptionHandler::fieldErrorOf)
             .toList();
 
-        return render(new PacoException(ErrorCode.VALIDATION_FAILED, errors));
+        PacoException error = new PacoException(ErrorCode.VALIDATION_FAILED, errors);
+        return render(error);
     }
 
     /** INTERNAL_ERROR; the stack trace goes only to the log, under the requestId. */
@@ -124,7 +139,8 @@ public class GlobalExceptionHandler {
     public Response onUnexpected(Throwable throwable) {
         log.error("Unexpected error", throwable);
 
-        return render(new PacoException(ErrorCode.INTERNAL_ERROR));
+        PacoException error = new PacoException(ErrorCode.INTERNAL_ERROR);
+        return render(error);
     }
 
     private Response render(PacoException error) {

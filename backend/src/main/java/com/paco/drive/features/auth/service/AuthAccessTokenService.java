@@ -11,6 +11,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -25,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthAccessTokenService {
 
-    public static final Duration LIFETIME = Duration.ofMinutes(15);
+    private static final Duration LIFETIME = Duration.ofMinutes(15);
 
     private static final int KEY_BYTES = 32;
 
@@ -50,6 +51,12 @@ public class AuthAccessTokenService {
         }
     }
 
+    /** Whole seconds, like the expiry inside the token. */
+    public Instant calculateExpiration(Instant issuedAt) {
+        Instant expiresAt = issuedAt.plus(LIFETIME);
+        return expiresAt.truncatedTo(ChronoUnit.SECONDS);
+    }
+
     public String issue(SessionEntity session, Instant expiresAt) {
         String payload = session.getId() + "." + expiresAt.getEpochSecond();
         String signature = signer.sign(key, payload);
@@ -69,7 +76,8 @@ public class AuthAccessTokenService {
     /** Checked after the session, because SESSION_REVOKED wins over ACCESS_TOKEN_EXPIRED. */
     public void requireNotExpired(String token, Instant now) {
         Matcher matcher = match(token);
-        Instant expiresAt = Instant.ofEpochSecond(Long.parseLong(matcher.group("expiresAt")));
+        long expiresAtEpochSeconds = Long.parseLong(matcher.group("expiresAt"));
+        Instant expiresAt = Instant.ofEpochSecond(expiresAtEpochSeconds);
         if (!now.isBefore(expiresAt)) {
             throw new PacoException(ErrorCode.ACCESS_TOKEN_EXPIRED);
         }

@@ -28,7 +28,6 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.HttpHeaders;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import lombok.RequiredArgsConstructor;
 
 @Logged
@@ -52,12 +51,10 @@ public class AuthFacade implements ISessionVerifier {
         AccountEntity account = authCredentialsService.check(request.getUsername(), request.getPassword());
         SessionEntity session = authSessionService.login(account, request.getRefreshTokenTransport(), request.getDeviceName(), now);
 
-        // Whole seconds, like the cookie's Max-Age.
-        Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+        Instant refreshTokenExpiresAt = authRefreshTokenService.calculateExpiration(now);
         String refreshToken = authRefreshTokenService.issue(session, now, refreshTokenExpiresAt);
 
-        // Whole seconds, like the expiry inside the token.
-        Instant accessTokenExpiresAt = now.plus(AuthAccessTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+        Instant accessTokenExpiresAt = authAccessTokenService.calculateExpiration(now);
         String accessToken = authAccessTokenService.issue(session, accessTokenExpiresAt);
 
         DtoSessionResponse response = buildSessionResponse(session, account, accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, now);
@@ -77,10 +74,10 @@ public class AuthFacade implements ISessionVerifier {
             authRefreshTokenService.requireNotExpired(presented, now);
             authSessionService.endIfReused(session, presented, now);
 
-            Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+            Instant refreshTokenExpiresAt = authRefreshTokenService.calculateExpiration(now);
             String refreshToken = authRefreshTokenService.rotateCurrent(session, now, refreshTokenExpiresAt);
 
-            Instant accessTokenExpiresAt = now.plus(AuthAccessTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+            Instant accessTokenExpiresAt = authAccessTokenService.calculateExpiration(now);
             String accessToken = authAccessTokenService.issue(session, accessTokenExpiresAt);
 
             DtoSessionResponse response = buildSessionResponse(session, session.getAccount(), accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, now);
