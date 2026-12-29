@@ -2,6 +2,7 @@ package com.paco.drive.features.auth.controller;
 
 import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.security.PublicEndpoint;
 import com.paco.drive.features.auth.dto.request.DtoLoginRequest;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.facade.AuthFacade;
@@ -37,6 +38,7 @@ public class AuthController {
 
     @POST
     @Path("/login")
+    @PublicEndpoint
     @Consumes(MediaType.APPLICATION_JSON)
     public RestResponse<ApiResult<DtoSessionResponse>> login(@Valid @NotNull DtoLoginRequest request) {
         DtoSessionResponse response = authFacade.login(request);

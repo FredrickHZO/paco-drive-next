@@ -1,5 +1,6 @@
 package com.paco.drive.features.auth.mapper;
 
+import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
@@ -66,5 +67,10 @@ public class AuthMapper {
         }
 
         return response;
+    }
+
+    public VerifiedSession toVerifiedSession(SessionEntity session) {
+        VerifiedSession verifiedSession = new VerifiedSession(session.getAccount().getId(), session.getId());
+        return verifiedSession;
     }
 }

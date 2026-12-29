@@ -2,6 +2,7 @@ package com.paco.drive.features.server.controller;
 
 import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.security.PublicEndpoint;
 import com.paco.drive.features.server.dto.response.DtoServerInfoResponse;
 import com.paco.drive.features.server.facade.ServerFacade;
 import jakarta.ws.rs.GET;
@@ -22,6 +23,7 @@ public class ServerController {
 
     /** {@code GET /server}: API version, delivery phase and upload limits. Public. */
     @GET
+    @PublicEndpoint
     public ApiResult<DtoServerInfoResponse> getServerInfo() {
         DtoServerInfoResponse response = serverFacade.getServerInfo();
 

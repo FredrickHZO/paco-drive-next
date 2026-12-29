@@ -1,6 +1,8 @@
 package com.paco.drive.features.auth.facade;
 
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.common.security.ISessionVerifier;
+import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.dto.request.DtoLoginRequest;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
@@ -24,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 @Logged
 @ApplicationScoped
 @RequiredArgsConstructor
-public class AuthFacade {
+public class AuthFacade implements ISessionVerifier {
 
     private final AuthCredentialsService authCredentialsService;
     private final AuthSessionService authSessionService;
@@ -54,5 +56,18 @@ public class AuthFacade {
         DtoAccountResponse accountResponse = meMapper.toAccountResponse(account, space, usedBytes);
         DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, session.getTransport(), accountResponse);
         return response;
+    }
+
+    /** The bearer check of every protected endpoint, called by BearerAuthFilter. */
+    @Override
+    @Transactional
+    public VerifiedSession verify(String bearerToken) {
+        Instant now = clock.instant();
+        String sessionId = authAccessTokenService.verifiedSessionId(bearerToken);
+        SessionEntity session = authSessionService.requireLive(sessionId);
+        authAccessTokenService.requireNotExpired(bearerToken, now);
+
+        VerifiedSession verifiedSession = authMapper.toVerifiedSession(session);
+        return verifiedSession;
     }
 }

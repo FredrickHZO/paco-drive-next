@@ -2,6 +2,7 @@ package com.paco.drive.features.auth.entity;
 
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
+import com.paco.drive.features.auth.enums.SessionEndCause;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -47,7 +48,8 @@ public class SessionEntity {
     @Column(name = "ended_at")
     private Instant endedAt;
 
-    /** Why the session ended ({@code loggedOut}, {@code passwordReset}, ...). */
+    /** Why the session ended. */
+    @Enumerated(EnumType.STRING)
     @Column(name = "end_cause")
-    private String endCause;
+    private SessionEndCause endCause;
 }

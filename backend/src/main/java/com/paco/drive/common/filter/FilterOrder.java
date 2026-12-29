@@ -16,6 +16,9 @@ public final class FilterOrder {
     /** 2nd: the line in, with the requestId already set. */
     public static final int REQUEST_ACCESS_LOG = Priorities.USER + 10;
 
+    /** 3rd, after routing: authentication, so its 401s are logged too. */
+    public static final int REQUEST_BEARER_AUTH = Priorities.USER + 20;
+
     // Response filters: the HIGHER value runs FIRST (JAX-RS reverses the order on the way out).
 
     /** 1st: completes the success envelope and sets its status. */

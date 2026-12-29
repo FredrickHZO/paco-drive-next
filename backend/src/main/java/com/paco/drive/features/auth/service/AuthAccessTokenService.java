@@ -1,5 +1,7 @@
 package com.paco.drive.features.auth.service;
 
+import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.auth.entity.SessionEntity;
@@ -10,6 +12,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -24,6 +28,8 @@ public class AuthAccessTokenService {
     public static final Duration LIFETIME = Duration.ofMinutes(15);
 
     private static final int KEY_BYTES = 32;
+
+    private static final Pattern FORMAT = Pattern.compile("^(?<payload>(?<sessionId>ses_[0-9A-Za-z]{22})\\.(?<expiresAt>[0-9]{1,19}))\\.(?<signature>[A-Za-z0-9_-]{43})$");
 
     private final AuthConfig authConfig;
     private final HmacSha256Signer signer;
@@ -48,5 +54,33 @@ public class AuthAccessTokenService {
         String payload = session.getId() + "." + expiresAt.getEpochSecond();
         String signature = signer.sign(key, payload);
         return payload + "." + signature;
+    }
+
+    /** The session of a token this server signed: malformed is UNAUTHENTICATED, unverifiable ACCESS_TOKEN_EXPIRED. */
+    public String verifiedSessionId(String token) {
+        Matcher matcher = match(token);
+        if (!signer.verify(key, matcher.group("payload"), matcher.group("signature"))) {
+            throw new PacoException(ErrorCode.ACCESS_TOKEN_EXPIRED);
+        }
+
+        return matcher.group("sessionId");
+    }
+
+    /** Checked after the session, because SESSION_REVOKED wins over ACCESS_TOKEN_EXPIRED. */
+    public void requireNotExpired(String token, Instant now) {
+        Matcher matcher = match(token);
+        Instant expiresAt = Instant.ofEpochSecond(Long.parseLong(matcher.group("expiresAt")));
+        if (!now.isBefore(expiresAt)) {
+            throw new PacoException(ErrorCode.ACCESS_TOKEN_EXPIRED);
+        }
+    }
+
+    private static Matcher match(String token) {
+        Matcher matcher = FORMAT.matcher(token);
+        if (!matcher.matches()) {
+            throw new PacoException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        return matcher;
     }
 }
