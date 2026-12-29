@@ -2,6 +2,7 @@ package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.error.PacoException;
+import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.common.id.IdGenerator;
 import com.paco.drive.common.id.Prefix;
 import com.paco.drive.common.logging.Logged;
@@ -88,7 +89,7 @@ public class AuthAccessTokenService {
     private static Matcher match(String token) {
         Matcher matcher = FORMAT.matcher(token);
         if (!matcher.matches()) {
-            throw new PacoException(ErrorCode.UNAUTHENTICATED);
+            throw new UnauthenticatedPacoException();
         }
 
         return matcher;

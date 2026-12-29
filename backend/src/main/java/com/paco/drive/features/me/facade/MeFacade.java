@@ -8,8 +8,10 @@ import com.paco.drive.features.auth.enums.SessionEndCause;
 import com.paco.drive.features.auth.service.AuthSessionService;
 import com.paco.drive.features.me.dto.request.DtoChangePasswordRequest;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
+import com.paco.drive.features.me.error.CurrentPasswordInvalidPacoException;
 import com.paco.drive.features.me.mapper.MeMapper;
 import com.paco.drive.features.me.service.MeAccountService;
+import com.paco.drive.features.me.service.MePasswordRateLimitService;
 import com.paco.drive.features.me.service.MePasswordService;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.service.SpacesQuotaService;
@@ -27,6 +29,7 @@ public class MeFacade {
     private final CurrentSession currentSession;
     private final MeAccountService meAccountService;
     private final MePasswordService mePasswordService;
+    private final MePasswordRateLimitService mePasswordRateLimitService;
     private final AuthSessionService authSessionService;
     private final SpacesQuotaService spacesQuotaService;
     private final MeMapper meMapper;
@@ -52,9 +55,16 @@ public class MeFacade {
         VerifiedSession caller = currentSession.getVerifiedSession();
         AccountEntity account = meAccountService.lockCurrent(caller.accountId());
 
-        mePasswordService.requireNotLimited(account);
-        mePasswordService.requireCurrentPassword(account, request.getCurrentPassword());
+        mePasswordRateLimitService.requireNotLimited(account);
+        try {
+            mePasswordService.requireCurrentPassword(account, request.getCurrentPassword());
+        } catch (CurrentPasswordInvalidPacoException wrong) {
+            mePasswordRateLimitService.recordFailure(account);
+            throw wrong;
+        }
+
         mePasswordService.changePassword(account, request.getNewPassword());
+        mePasswordRateLimitService.recordSuccess(account);
         authSessionService.endOthers(account, caller.sessionId(), SessionEndCause.PASSWORD_CHANGED, now);
     }
 }

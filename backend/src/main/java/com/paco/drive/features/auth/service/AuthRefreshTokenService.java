@@ -8,7 +8,7 @@ import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
 import com.paco.drive.features.auth.enums.SessionEndCause;
-import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
+import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
 import com.paco.drive.features.auth.model.PresentedRefreshToken;
@@ -90,7 +90,7 @@ public class AuthRefreshTokenService {
             return authMapper.toPresentedRefreshToken(request.getRefreshToken(), RefreshTokenTransport.BODY);
         }
 
-        throw new RefreshUnauthenticatedPacoException();
+        throw new UnauthenticatedPacoException();
     }
 
     /** The session a presented token belongs to; a malformed or unknown token is SESSION_REVOKED (invalidToken). */

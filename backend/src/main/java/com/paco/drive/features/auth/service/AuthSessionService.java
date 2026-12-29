@@ -10,7 +10,7 @@ import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
 import com.paco.drive.features.auth.enums.SessionEndCause;
-import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
+import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.error.TokenReusedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
@@ -72,7 +72,7 @@ public class AuthSessionService {
     public SessionEntity lockForRefresh(String sessionId, RefreshTokenTransport presentedTransport) {
         SessionEntity session = sessionRepository.findByIdForUpdate(sessionId);
         if (session.getTransport() != presentedTransport) {
-            throw new RefreshUnauthenticatedPacoException();
+            throw new UnauthenticatedPacoException();
         }
 
         if (session.getEndedAt() != null) {

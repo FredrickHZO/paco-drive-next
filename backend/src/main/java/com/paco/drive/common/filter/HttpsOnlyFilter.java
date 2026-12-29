@@ -1,14 +1,11 @@
 package com.paco.drive.common.filter;
 
 import com.paco.drive.common.api.CurrentClient;
-import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.api.HeaderNames;
 import com.paco.drive.common.config.HttpConfig;
-import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
 import com.paco.drive.common.error.PacoException;
 import jakarta.ws.rs.container.ContainerRequestContext;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 
@@ -31,7 +28,6 @@ public class HttpsOnlyFilter {
             return;
         }
 
-        FieldError error = new FieldError(FIELD, "HTTPS required", FieldRule.HTTPS_REQUIRED);
-        throw new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
+        throw PacoException.invalidField(FIELD, FieldRule.HTTPS_REQUIRED, "HTTPS required");
     }
 }

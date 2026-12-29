@@ -2,9 +2,7 @@ package com.paco.drive.common.pagination;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.config.PaginationConfig;
-import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
 import com.paco.drive.common.error.PacoException;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -12,7 +10,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -102,7 +99,6 @@ public class PageCursorCodec {
     }
 
     private static PacoException invalidCursor() {
-        FieldError error = new FieldError(FIELD, "invalid cursor", FieldRule.INVALID_CURSOR);
-        return new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
+        return PacoException.invalidField(FIELD, FieldRule.INVALID_CURSOR, "invalid cursor");
     }
 }

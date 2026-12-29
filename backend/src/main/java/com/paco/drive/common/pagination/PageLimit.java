@@ -1,10 +1,7 @@
 package com.paco.drive.common.pagination;
 
-import com.paco.drive.common.api.FieldError;
-import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
 import com.paco.drive.common.error.PacoException;
-import java.util.List;
 
 /**
  * The contract's {@code limit} query parameter, shared by every list: 1 to 500, 100 when omitted.
@@ -36,7 +33,6 @@ public final class PageLimit {
     }
 
     private static PacoException invalid(FieldRule rule, String message) {
-        FieldError error = new FieldError(FIELD, message, rule);
-        return new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
+        return PacoException.invalidField(FIELD, rule, message);
     }
 }

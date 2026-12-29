@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.text.Normalizer;
 import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +14,8 @@ import org.bouncycastle.crypto.params.Argon2Parameters;
 /**
  * Argon2id password hashes in the standard text format, the one {@code hash_password.py} writes too. Verifying reads
  * the cost parameters and the salt from the hash itself, so hashes made with other parameters still verify.
+ * Passwords are NFC-normalised here, never trimmed (contract): callers pass them as received, so none can forget it
+ * and lock a user out whose keyboard sends an accent as a separate character.
  */
 @ApplicationScoped
 public class Argon2idPasswordHasher {
@@ -34,7 +37,7 @@ public class Argon2idPasswordHasher {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** A new hash with a random salt, for a password already NFC-normalised by the caller. */
+    /** A new hash with a random salt. */
     public String hash(String password) {
         byte[] salt = new byte[SALT_BYTES];
         RANDOM.nextBytes(salt);
@@ -75,7 +78,8 @@ public class Argon2idPasswordHasher {
         generator.init(parameters);
 
         byte[] output = new byte[length];
-        byte[] passwordBytes = password.getBytes(StandardCharsets.UTF_8);
+        String normalized = Normalizer.normalize(password, Normalizer.Form.NFC);
+        byte[] passwordBytes = normalized.getBytes(StandardCharsets.UTF_8);
         generator.generateBytes(passwordBytes, output);
         return output;
     }

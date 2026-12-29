@@ -3,6 +3,7 @@ package com.paco.drive.common.error;
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.FieldRule;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,12 @@ public class PacoException extends RuntimeException {
         this.code = code;
         this.errors = List.copyOf(errors);
         this.details = details;
+    }
+
+    /** VALIDATION_FAILED for one field: a query parameter, a header, a cursor... */
+    public static PacoException invalidField(String field, FieldRule rule, String message) {
+        FieldError error = new FieldError(field, message, rule);
+        return new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
     }
 
     public PacoException withResponseHeader(String name, String value) {

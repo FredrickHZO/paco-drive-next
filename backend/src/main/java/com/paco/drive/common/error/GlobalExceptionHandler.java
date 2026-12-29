@@ -171,9 +171,7 @@ public class GlobalExceptionHandler {
     }
 
     private static PacoException fieldError(String field, FieldRule rule, String message) {
-        FieldError error = new FieldError(field, message, rule);
-
-        return new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
+        return PacoException.invalidField(field, rule, message);
     }
 
     private static FieldError fieldErrorOf(ConstraintViolation<?> violation) {

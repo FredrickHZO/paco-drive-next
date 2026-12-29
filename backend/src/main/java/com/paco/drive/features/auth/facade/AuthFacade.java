@@ -14,7 +14,7 @@ import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.SessionEndCause;
 import com.paco.drive.features.auth.error.AccountDisabledPacoException;
 import com.paco.drive.features.auth.error.InvalidCredentialsPacoException;
-import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
+import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.error.TokenReusedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
@@ -106,7 +106,7 @@ public class AuthFacade implements ISessionVerifier {
 
             DtoSessionResponse response = buildSessionResponse(session, session.getAccount(), accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, now);
             return response;
-        } catch (RefreshUnauthenticatedPacoException | SessionRevokedPacoException exception) {
+        } catch (UnauthenticatedPacoException | SessionRevokedPacoException exception) {
             // A 401 on refresh clears the cookie (contract).
             throw exception.withResponseHeader(HttpHeaders.SET_COOKIE, authRefreshTransportService.cleared());
         }
@@ -125,7 +125,7 @@ public class AuthFacade implements ISessionVerifier {
             SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
             LogContext.putSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
             authSessionService.end(session, SessionEndCause.LOGGED_OUT, now);
-        } catch (RefreshUnauthenticatedPacoException | SessionRevokedPacoException nothingToEnd) {
+        } catch (UnauthenticatedPacoException | SessionRevokedPacoException nothingToEnd) {
             // Missing, unknown, sent through the other transport, or its session already ended: nothing changes.
         }
 

@@ -15,7 +15,6 @@ import com.paco.drive.features.admin.repository.AccountRepository;
 import com.paco.drive.infrastructure.crypto.Argon2idPasswordHasher;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.PersistenceException;
-import java.text.Normalizer;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -94,8 +93,7 @@ public class AdminAccountService {
             displayName = NodeNames.normalize(request.getDisplayName());
         }
 
-        String normalizedPassword = Normalizer.normalize(request.getPassword(), Normalizer.Form.NFC);
-        String passwordHash = passwordHasher.hash(normalizedPassword);
+        String passwordHash = passwordHasher.hash(request.getPassword());
         String id = idGenerator.newId(Prefix.ACCOUNT);
         DtoCreateUserRequest.Permissions permissions = request.getPermissions();
 

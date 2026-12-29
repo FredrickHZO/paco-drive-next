@@ -8,7 +8,6 @@ import com.paco.drive.features.auth.error.InvalidCredentialsPacoException;
 import com.paco.drive.infrastructure.crypto.Argon2idPasswordHasher;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.nio.charset.StandardCharsets;
-import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -33,15 +32,14 @@ public class AuthCredentialsService {
 
     /** {@code ACCOUNT_DISABLED} only after the password matches: otherwise it would reveal that the account exists. */
     public AccountEntity check(String username, String password) {
-        String normalizedPassword = Normalizer.normalize(password, Normalizer.Form.NFC);
         Optional<AccountEntity> found = findAccount(username);
         if (found.isEmpty()) {
-            passwordHasher.verify(UNKNOWN_USERNAME_HASH, normalizedPassword);
+            passwordHasher.verify(UNKNOWN_USERNAME_HASH, password);
             throw new InvalidCredentialsPacoException();
         }
 
         AccountEntity account = found.get();
-        boolean passwordMatches = passwordHasher.verify(account.getPasswordHash(), normalizedPassword);
+        boolean passwordMatches = passwordHasher.verify(account.getPasswordHash(), password);
         if (!passwordMatches) {
             throw new InvalidCredentialsPacoException();
         }

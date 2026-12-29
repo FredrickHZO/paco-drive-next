@@ -2,6 +2,7 @@ package com.paco.drive.common.filter;
 
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.error.PacoException;
+import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.common.logging.LogContext;
 import com.paco.drive.common.security.CurrentSession;
 import com.paco.drive.common.security.ISessionVerifier;
@@ -36,12 +37,12 @@ public class BearerAuthFilter {
 
         String header = request.getHeaderString(HttpHeaders.AUTHORIZATION);
         if (header == null) {
-            throw new PacoException(ErrorCode.UNAUTHENTICATED);
+            throw new UnauthenticatedPacoException();
         }
 
         Matcher matcher = BEARER.matcher(header);
         if (!matcher.matches()) {
-            throw new PacoException(ErrorCode.UNAUTHENTICATED);
+            throw new UnauthenticatedPacoException();
         }
 
         VerifiedSession verifiedSession = sessionVerifier.verify(matcher.group("token"));

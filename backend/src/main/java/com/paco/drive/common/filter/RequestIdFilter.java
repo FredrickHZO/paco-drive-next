@@ -2,12 +2,11 @@ package com.paco.drive.common.filter;
 
 import com.paco.drive.common.api.CurrentRequestId;
 import com.paco.drive.common.api.HeaderNames;
+import com.paco.drive.common.id.IdGenerator;
 import com.paco.drive.common.id.Prefix;
 import com.paco.drive.common.logging.LogContext;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
-import java.security.SecureRandom;
-import java.util.HexFormat;
 import lombok.RequiredArgsConstructor;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 import org.jboss.resteasy.reactive.server.ServerResponseFilter;
@@ -19,17 +18,12 @@ import org.jboss.resteasy.reactive.server.ServerResponseFilter;
 @RequiredArgsConstructor
 public class RequestIdFilter {
 
-
-    /** 128 random bits */
-    private static final int REQUEST_ID_BYTES = 16;
-
-    private static final SecureRandom RANDOM = new SecureRandom();
-
     private final CurrentRequestId currentRequestId;
+    private final IdGenerator idGenerator;
 
     @ServerRequestFilter(preMatching = true, priority = FilterOrder.REQUEST_ID)
     public void assignRequestId(ContainerRequestContext request) {
-        String requestId = newRequestId();
+        String requestId = idGenerator.newId(Prefix.REQUEST);
         currentRequestId.setRequestId(requestId);
         LogContext.putRequestId(requestId);
     }
@@ -40,11 +34,4 @@ public class RequestIdFilter {
         LogContext.clear();
     }
 
-    private static String newRequestId() {
-        byte[] bytes = new byte[REQUEST_ID_BYTES];
-        RANDOM.nextBytes(bytes);
-
-        String randomHex = HexFormat.of().formatHex(bytes);
-        return Prefix.REQUEST.getValue() + randomHex;
-    }
 }

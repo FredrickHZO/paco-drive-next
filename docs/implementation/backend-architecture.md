@@ -251,6 +251,10 @@ This document only fixes those rules; the scripts themselves are written by the 
   DtoServerInfoResponse response = serverFacade.getServerInfo();
   return ApiResult.of(SuccessCode.OK, response);
   ```
+- **Rate limits:** every limit has its own `<Feature>…RateLimitService` (`AuthLoginRateLimitService`,
+  `MePasswordRateLimitService`), whatever its size, built on `common/ratelimit/FailureRateLimiter`: the limit of an
+  operation is always in one predictable place, and the operation's service stays about the operation. The facade
+  counts a failure by catching its named exception.
 - **Constants:** one used by a single class stays `private static final` in that class, next to its use
   (`AuthAccessTokenService.LIFETIME`): reading the class shows the value. One shared by several classes, or a value
   that appears in more than one place (a prefix also written in a regex, a header name, a path), gets one home named
