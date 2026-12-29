@@ -18,4 +18,9 @@ public class SpaceRepository implements PanacheRepositoryBase<SpaceEntity, Strin
         List<SpaceEntity> spaces = list("owner in ?1", owners);
         return spaces;
     }
+
+    public SpaceEntity findByOwnerId(String ownerId) {
+        SpaceEntity space = find("owner.id", ownerId).singleResult();
+        return space;
+    }
 }
