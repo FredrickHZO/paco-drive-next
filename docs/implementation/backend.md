@@ -125,10 +125,10 @@ wins.
   - Store only their hash. Each lasts 30 days from the login or refresh that issued it.
   - Each refresh issues a new one and invalidates the old one.
   - Presenting an already-rotated token revokes the **whole session** (`SESSION_REVOKED`, `cause: tokenReused`): it means the token was
-    stolen. **Except** within 30 seconds of its rotation: then return **the session's current pair** (the successor
-    already issued, or a later one if that was rotated too; keep the current pair encrypted for 30 seconds after each
-    rotation), so tabs that refresh within 30 seconds of each other converge on the current token; a response delivered after a newer one
-    can leave the cookie on a rotated token, which counts as reuse once its grace has passed.
+    stolen. **Except** within 30 seconds of its rotation: then rotate **the session's current token** again (mark it
+    rotated, issue a new pair), so the session always has exactly one valid refresh token and tabs that refresh within
+    30 seconds of each other converge on the newest one; a response delivered after a newer one can leave the cookie on
+    a rotated token, which counts as reuse once its grace has passed. No recoverable copy of a token is ever stored.
   - **Signing keys persist across restarts and upgrades.** A well-formed access token that cannot be verified gets
     `ACCESS_TOKEN_EXPIRED` (the client refreshes); only a missing or malformed access token gets `UNAUTHENTICATED`.
   - `lastLoginAt` changes only on login. Sessions have no absolute lifetime limit.
@@ -529,7 +529,7 @@ wins.
 - **Inputs:** a body sent to an operation without one is ignored; ignore `Authorization` on `security: []`
   and refresh-cookie-only operations. A trusted proxy that sends no `X-Forwarded-Proto` means plain HTTP: refuse it.
 - **Rate-limit keys:** IPv6 by /64 prefix; the username key is the ASCII-lowercased username.
-- **Sessions:** store the grace pair (encrypted) in the database so it survives restarts; keep rotated token hashes until
+- **Sessions:** keep rotated token hashes until
   30 days after their own expiry (on a live session an expired token is `SESSION_REVOKED` `expired` and revokes nothing; on an
   ended session it gets the stored cause); keep ended sessions (cause only) for 30 days after they end.
 - **Final `PATCH`:** wait for finishing for at most 30 seconds; if it is still running, answer 204 with offset = length and

@@ -296,13 +296,12 @@ info:
     - A refresh token lasts 30 days from the login or refresh that issued it, and the cookie's `Max-Age` matches.
       Sessions have no absolute limit; `lastLoginAt` changes only on login.
     - Each refresh token works once. Reusing a rotated token revokes the whole session, except within 30 seconds of
-      its rotation (two tabs, a retried request): then the server returns **the session's current pair** (`TOKENS_REFRESHED` with the successor it already issued, or a later one if that
-      was rotated too, and the cookie set to it), so tabs that refresh within 30 seconds of each other converge on the current token (a response delivered after a newer one can
+      its rotation (two tabs, a retried request): then the server rotates **the session's current token** again and returns a new pair
+      (`TOKENS_REFRESHED`, and the cookie set to it); the token it replaces stops working, so a session always has exactly one
+      valid refresh token and tabs that refresh within 30 seconds of each other converge on the newest one (a response delivered after a newer one can
       leave the cookie on a rotated token, which counts as reuse once its grace has passed).
     - Logout accepts any token of the session, rotated or not, and never counts as reuse.
-    - In the grace window the server mints a new access token and returns the current refresh token with its own
-      `refreshTokenExpiresAt`; it keeps the current refresh token recoverable (encrypted, in the database, so restarts do not
-      break it) for 30 seconds after each rotation. Rotated token hashes are kept until 30 days after their own expiry; a token whose hash is no longer kept is unknown
+    - The server keeps only hashes of refresh tokens, never a recoverable copy. Rotated token hashes are kept until 30 days after their own expiry; a token whose hash is no longer kept is unknown
       (`invalidToken`). A token of a session that has already ended answers `SESSION_REVOKED` with that session's stored cause and
       changes nothing, inside the grace or not, expired or not (logout with it answers `LOGGED_OUT`). On a live session an expired
       token (rotated or not) answers `expired` and revokes nothing; a rotated token past its grace and not yet expired answers

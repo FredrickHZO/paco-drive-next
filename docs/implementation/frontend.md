@@ -73,7 +73,7 @@ client and the domain logic free of browser-only assumptions, ideally in a share
 - **On `ACCESS_TOKEN_EXPIRED`:**
   - Refresh **once** and retry the request.
   - Use a single in-flight refresh shared by all requests in the tab (a single-flight promise). If another tab
-    refreshes at the same moment, the server answers both with the session's current pair (for 30 seconds), so tabs that refresh within 30 seconds of each other converge on the current token; a response delivered after a newer one
+    refreshes at the same moment, the server answers both (for 30 seconds), each with a newer pair; the cookie keeps the last one set, so tabs that refresh within 30 seconds of each other converge on the newest token; a response delivered after a newer one
     can leave the cookie on a rotated token, which counts as reuse once its grace has passed.
   - After a server upgrade an old access token may no longer verify: it comes back as `ACCESS_TOKEN_EXPIRED`, so the
     normal refresh handles it.

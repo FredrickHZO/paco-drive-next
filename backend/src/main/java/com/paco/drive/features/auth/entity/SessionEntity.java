@@ -34,10 +34,6 @@ public class SessionEntity {
     @Column(name = "transport")
     private RefreshTokenTransport transport;
 
-    /** The current refresh token, encrypted, kept only for the 30-second grace. */
-    @Column(name = "current_token_encrypted")
-    private String currentTokenEncrypted;
-
     /** The login's {@code deviceName}, to recognise the session in the logs. */
     @Column(name = "device_name")
     private String deviceName;

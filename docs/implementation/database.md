@@ -84,7 +84,6 @@ The quota is read from the owning account, not duplicated here.
 | `id` | text PK | `ses_...`; carried inside the access token |
 | `account_id` | text, FK → `accounts`, cascade delete | |
 | `transport` | text, `COOKIE` or `BODY` | fixed at login |
-| `current_token_encrypted` | text, nullable | the current refresh token, encrypted, kept only for the 30-second grace |
 | `device_name` | text, nullable (V2) | the login's `deviceName`, to recognise the session in the logs |
 | `created_at` | timestamptz | |
 | `ended_at`, `end_cause` | nullable | `end_cause` (check, V2): `LOGGED_OUT`, `PASSWORD_CHANGED`, `PASSWORD_RESET`, `ACCOUNT_DISABLED`, `ACCOUNT_DELETED`, `TOKEN_REUSED`; kept 30 days after the end |
@@ -114,5 +113,8 @@ One row: `trash_retention_days` integer, 1 to 365, initially 30.
 - **Rate-limit counters** are kept in memory: the backend is a single process; they reset on restart.
 
 ## Later migrations
+
+- **V3** drops `sessions.current_token_encrypted`: the refresh grace rotates again instead of returning a stored
+  copy, so no recoverable token is kept.
 
 Uploads, archives, links and thumbnails each get their own migration in the slice that builds them.
