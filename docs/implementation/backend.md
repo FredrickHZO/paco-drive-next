@@ -145,6 +145,8 @@ wins.
 - **Access token format:** `<sessionId>.<expiry in epoch seconds>.<HMAC-SHA256 of the first two parts, base64url>`,
   signed with `paco.auth.access-token-key`. Well-formed means it has that shape (a `ses_` ID, digits, 43 base64url
   characters); anything else is malformed (`UNAUTHENTICATED`).
+- **Refresh token format:** `rt_` + 32 bytes from `SecureRandom` in base64url (43 characters), never from the ID
+  generator (IDs are not secrets). `token_hash` is its SHA-256 in lowercase hex.
 - **Access token:** about 15 minutes. An expired token must return `ACCESS_TOKEN_EXPIRED`, not a generic
   `UNAUTHENTICATED`, because clients refresh on that specific reason.
 - **Passwords:** changing your own password ends all your **other** sessions; an admin reset ends all of them.

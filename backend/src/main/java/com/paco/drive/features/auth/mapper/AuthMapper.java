@@ -2,6 +2,7 @@ package com.paco.drive.features.auth.mapper;
 
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
+import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -29,10 +30,38 @@ public class AuthMapper {
         return session;
     }
 
-    public DtoSessionResponse toSessionResponse(String accessToken, Instant accessTokenExpiresAt) {
+    public RefreshTokenEntity toRefreshTokenEntity(
+        String tokenHash,
+        SessionEntity session,
+        Instant issuedAt,
+        Instant expiresAt
+    ) {
+        RefreshTokenEntity refreshToken = new RefreshTokenEntity();
+        refreshToken.setTokenHash(tokenHash);
+        refreshToken.setSession(session);
+        refreshToken.setIssuedAt(issuedAt);
+        refreshToken.setExpiresAt(expiresAt);
+        return refreshToken;
+    }
+
+    public DtoSessionResponse toSessionResponse(
+        String accessToken,
+        Instant accessTokenExpiresAt,
+        String refreshToken,
+        Instant refreshTokenExpiresAt,
+        RefreshTokenTransport transport
+    ) {
         DtoSessionResponse response = new DtoSessionResponse();
         response.setAccessToken(accessToken);
         response.setAccessTokenExpiresAt(accessTokenExpiresAt);
+        response.setRefreshTokenExpiresAt(refreshTokenExpiresAt);
+
+        // With the cookie transport the token travels only in Set-Cookie, never in the body.
+        switch (transport) {
+            case BODY -> response.setRefreshToken(refreshToken);
+            case COOKIE -> { }
+        }
+
         return response;
     }
 }

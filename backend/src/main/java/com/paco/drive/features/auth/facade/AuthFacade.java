@@ -8,6 +8,7 @@ import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.mapper.AuthMapper;
 import com.paco.drive.features.auth.service.AuthAccessTokenService;
 import com.paco.drive.features.auth.service.AuthCredentialsService;
+import com.paco.drive.features.auth.service.AuthRefreshTokenService;
 import com.paco.drive.features.auth.service.AuthSessionService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
@@ -24,6 +25,7 @@ public class AuthFacade {
     private final AuthCredentialsService authCredentialsService;
     private final AuthSessionService authSessionService;
     private final AuthAccessTokenService authAccessTokenService;
+    private final AuthRefreshTokenService authRefreshTokenService;
     private final AuthMapper authMapper;
     private final Clock clock;
 
@@ -37,8 +39,11 @@ public class AuthFacade {
         Instant accessTokenExpiresAt = now.plus(AuthAccessTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
         String accessToken = authAccessTokenService.issue(session, accessTokenExpiresAt);
 
-        // Provisional until the login is complete: no refresh token and no account yet.
-        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt);
+        Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+        String refreshToken = authRefreshTokenService.issue(session, now, refreshTokenExpiresAt);
+
+        // Provisional until the login is complete: no account and no cookie yet.
+        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, session.getTransport());
         return response;
     }
 }
