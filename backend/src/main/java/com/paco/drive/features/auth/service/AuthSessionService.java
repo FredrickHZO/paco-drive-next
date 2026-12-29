@@ -89,11 +89,17 @@ public class AuthSessionService {
             return;
         }
 
+        log.warnf("Session %s: a rotated refresh token was reused", session.getId());
+        end(session, SessionEndCause.TOKEN_REUSED, now);
+        throw new TokenReusedPacoException();
+    }
+
+    /** Ends a live session for good: its access and refresh tokens stop working at once. */
+    public void end(SessionEntity session, SessionEndCause cause, Instant now) {
         session.setEndedAt(now);
-        session.setEndCause(SessionEndCause.TOKEN_REUSED);
+        session.setEndCause(cause);
         sessionRepository.persist(session);
 
-        log.warnf("Session %s ended: a rotated refresh token was reused", session.getId());
-        throw new TokenReusedPacoException();
+        log.infof("Session %s ended: %s", session.getId(), cause.getValue());
     }
 }

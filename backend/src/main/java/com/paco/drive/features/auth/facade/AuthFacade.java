@@ -5,10 +5,11 @@ import com.paco.drive.common.security.ISessionVerifier;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.dto.request.DtoLoginRequest;
-import com.paco.drive.features.auth.dto.request.DtoRefreshRequest;
+import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
+import com.paco.drive.features.auth.enums.SessionEndCause;
 import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.error.TokenReusedPacoException;
@@ -63,7 +64,7 @@ public class AuthFacade implements ISessionVerifier {
 
     // The end of a reused session must be committed although the refresh answers with that error; every other error rolls back.
     @Transactional(dontRollbackOn = TokenReusedPacoException.class)
-    public DtoSessionResponse refresh(String cookieToken, DtoRefreshRequest request) {
+    public DtoSessionResponse refresh(String cookieToken, DtoRefreshTokenRequest request) {
         try {
             Instant now = clock.instant();
             PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
@@ -86,6 +87,26 @@ public class AuthFacade implements ISessionVerifier {
             // A 401 on refresh clears the cookie (contract).
             throw exception.withResponseHeader(HttpHeaders.SET_COOKIE, authRefreshTransportService.cleared());
         }
+    }
+
+    /**
+     * Ends the session of the presented token, rotated or expired too (never a reuse). Any other token, or none, ends
+     * nothing: the answer is LOGGED_OUT anyway (contract), so logout never tells whether a token is valid.
+     */
+    @Transactional
+    public String logout(String cookieToken, DtoRefreshTokenRequest request) {
+        try {
+            Instant now = clock.instant();
+            PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
+            String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.token());
+            SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
+            authSessionService.end(session, SessionEndCause.LOGGED_OUT, now);
+        } catch (RefreshUnauthenticatedPacoException | SessionRevokedPacoException nothingToEnd) {
+            // Missing, unknown, sent through the other transport, or its session already ended: nothing changes.
+        }
+
+        String clearedCookie = authRefreshTransportService.cleared();
+        return clearedCookie;
     }
 
     /** The bearer check of every protected endpoint, called by BearerAuthFilter. */

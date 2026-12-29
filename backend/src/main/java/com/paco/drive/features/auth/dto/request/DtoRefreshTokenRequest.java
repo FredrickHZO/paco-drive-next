@@ -5,10 +5,10 @@ import lombok.Data;
 import lombok.ToString;
 
 /**
- * Body of {@code POST /auth/refresh}: optional, used only by body sessions.
+ * Body of {@code POST /auth/refresh} and {@code POST /auth/logout}: optional, used only by body sessions.
  */
 @Data
-public class DtoRefreshRequest {
+public class DtoRefreshTokenRequest {
 
     /** Native clients only: the refresh token received at login or at the last refresh. */
     @MaxCharacters(512)

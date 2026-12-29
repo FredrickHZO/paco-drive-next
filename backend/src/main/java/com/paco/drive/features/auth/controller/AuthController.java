@@ -4,7 +4,7 @@ import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.enums.SuccessCode;
 import com.paco.drive.common.security.PublicEndpoint;
 import com.paco.drive.features.auth.dto.request.DtoLoginRequest;
-import com.paco.drive.features.auth.dto.request.DtoRefreshRequest;
+import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.facade.AuthFacade;
 import com.paco.drive.features.auth.service.AuthRefreshTransportService;
@@ -45,9 +45,20 @@ public class AuthController {
     @Path("/refresh")
     @PublicEndpoint
     @Consumes(MediaType.APPLICATION_JSON)
-    public RestResponse<ApiResult<DtoSessionResponse>> refresh(@RestCookie(AuthRefreshTransportService.COOKIE_NAME) String cookieToken, @Valid DtoRefreshRequest request) {
+    public RestResponse<ApiResult<DtoSessionResponse>> refresh(@RestCookie(AuthRefreshTransportService.COOKIE_NAME) String cookieToken, @Valid DtoRefreshTokenRequest request) {
         DtoSessionResponse response = authFacade.refresh(cookieToken, request);
         ApiResult<DtoSessionResponse> result = ApiResult.of(SuccessCode.TOKENS_REFRESHED, response);
         return RestResponse.ResponseBuilder.ok(result).header(HttpHeaders.SET_COOKIE, response.getRefreshCookieHeader()).build();
+    }
+
+    /** Public for the bearer check: the refresh token says which session ends. Always LOGGED_OUT, cookie cleared. */
+    @POST
+    @Path("/logout")
+    @PublicEndpoint
+    @Consumes(MediaType.APPLICATION_JSON)
+    public RestResponse<ApiResult<Void>> logout(@RestCookie(AuthRefreshTransportService.COOKIE_NAME) String cookieToken, @Valid DtoRefreshTokenRequest request) {
+        String clearedCookie = authFacade.logout(cookieToken, request);
+        ApiResult<Void> result = ApiResult.of(SuccessCode.LOGGED_OUT, null);
+        return RestResponse.ResponseBuilder.ok(result).header(HttpHeaders.SET_COOKIE, clearedCookie).build();
     }
 }

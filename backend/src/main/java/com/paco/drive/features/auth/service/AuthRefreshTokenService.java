@@ -1,7 +1,7 @@
 package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.logging.Logged;
-import com.paco.drive.features.auth.dto.request.DtoRefreshRequest;
+import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
@@ -76,7 +76,7 @@ public class AuthRefreshTokenService {
     }
 
     /** The token a request presented: the cookie wins when both are sent (contract); with neither, UNAUTHENTICATED. */
-    public PresentedRefreshToken requirePresented(String cookieToken, DtoRefreshRequest request) {
+    public PresentedRefreshToken requirePresented(String cookieToken, DtoRefreshTokenRequest request) {
         if (cookieToken != null && !cookieToken.isEmpty()) {
             return authMapper.toPresentedRefreshToken(cookieToken, RefreshTokenTransport.COOKIE);
         }
