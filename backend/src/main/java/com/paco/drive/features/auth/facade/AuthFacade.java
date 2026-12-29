@@ -10,6 +10,10 @@ import com.paco.drive.features.auth.service.AuthAccessTokenService;
 import com.paco.drive.features.auth.service.AuthCredentialsService;
 import com.paco.drive.features.auth.service.AuthRefreshTokenService;
 import com.paco.drive.features.auth.service.AuthSessionService;
+import com.paco.drive.features.me.dto.response.DtoAccountResponse;
+import com.paco.drive.features.me.mapper.MeMapper;
+import com.paco.drive.features.spaces.entity.SpaceEntity;
+import com.paco.drive.features.spaces.service.SpacesQuotaService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
@@ -26,7 +30,9 @@ public class AuthFacade {
     private final AuthSessionService authSessionService;
     private final AuthAccessTokenService authAccessTokenService;
     private final AuthRefreshTokenService authRefreshTokenService;
+    private final SpacesQuotaService spacesQuotaService;
     private final AuthMapper authMapper;
+    private final MeMapper meMapper;
     private final Clock clock;
 
     @Transactional
@@ -42,8 +48,11 @@ public class AuthFacade {
         Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
         String refreshToken = authRefreshTokenService.issue(session, now, refreshTokenExpiresAt);
 
-        // Provisional until the login is complete: no account and no cookie yet.
-        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, session.getTransport());
+        SpaceEntity space = spacesQuotaService.findOwnedBy(account);
+        long usedBytes = spacesQuotaService.usedBytes(space, now);
+
+        DtoAccountResponse accountResponse = meMapper.toAccountResponse(account, space, usedBytes);
+        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, session.getTransport(), accountResponse);
         return response;
     }
 }

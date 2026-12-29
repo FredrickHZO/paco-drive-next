@@ -23,6 +23,8 @@ says how it is stored.
 - **`usedBytes` is computed, not stored:** the sum of the sizes of the space's files (trash included, overdue items
   excluded) plus the bytes reserved by in-progress uploads. A stored counter can drift after a bug or a crash; the sum
   is always right and costs milliseconds at household scale. A counter can be added later without changing the API.
+  "Overdue" covers everything inside an overdue trash item too, found by walking down from it. Until the uploads
+  table exists, reservations are not part of the sum.
 
 ## V1 tables
 

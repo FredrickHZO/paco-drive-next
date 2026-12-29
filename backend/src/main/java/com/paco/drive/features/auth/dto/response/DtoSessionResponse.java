@@ -1,6 +1,8 @@
 package com.paco.drive.features.auth.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import java.time.Instant;
 import lombok.Data;
 
@@ -18,4 +20,9 @@ public class DtoSessionResponse {
     private String refreshToken;
 
     private Instant refreshTokenExpiresAt;
+    private DtoAccountResponse account;
+
+    /** Only for the {@code cookie} transport: the controller puts it in Set-Cookie, never in the body. */
+    @JsonIgnore
+    private String cookieRefreshToken;
 }
