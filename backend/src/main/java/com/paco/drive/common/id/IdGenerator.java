@@ -5,7 +5,7 @@ import java.security.SecureRandom;
 import java.util.regex.Pattern;
 
 /**
- * IDs in the contract's format: a {@link Prefix} plus 22 random base62 characters (about 131 bits). Unguessable,
+ * IDs in the contract's format: a {@link PrefixEnum} plus 22 random base62 characters (about 131 bits). Unguessable,
  * never sequential, never reused. The format is defined here only: whoever checks an ID uses {@link #regexOf}.
  */
 @ApplicationScoped
@@ -17,7 +17,7 @@ public class IdGenerator {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public String newId(Prefix prefix) {
+    public String newId(PrefixEnum prefix) {
         StringBuilder id = new StringBuilder(prefix.getValue());
         for (int i = 0; i < RANDOM_CHARACTERS; i++) {
             int index = RANDOM.nextInt(ALPHABET.length());
@@ -27,7 +27,7 @@ public class IdGenerator {
     }
 
     /** The regex of one ID of that kind, without anchors, to embed in a larger pattern. */
-    public static String regexOf(Prefix prefix) {
+    public static String regexOf(PrefixEnum prefix) {
         String quotedPrefix = Pattern.quote(prefix.getValue());
         return quotedPrefix + ALPHABET_REGEX + "{" + RANDOM_CHARACTERS + "}";
     }

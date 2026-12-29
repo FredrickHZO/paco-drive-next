@@ -1,6 +1,6 @@
 package com.paco.drive.common.validation;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.naming.NodeNames;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -26,7 +26,7 @@ public class NodeNameValidator implements ConstraintValidator<NodeName, String> 
         }
 
         String normalized = NodeNames.normalize(value);
-        Optional<FieldRule> broken = NodeNames.ruleBrokenBy(normalized, maxCharacters);
+        Optional<FieldRuleEnum> broken = NodeNames.ruleBrokenBy(normalized, maxCharacters);
         if (broken.isEmpty()) {
             return true;
         }

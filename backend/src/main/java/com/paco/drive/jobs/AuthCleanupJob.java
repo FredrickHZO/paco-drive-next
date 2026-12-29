@@ -1,7 +1,7 @@
 package com.paco.drive.jobs;
 
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.JobRun;
 import com.paco.drive.features.auth.facade.AuthFacade;
 import com.paco.drive.infrastructure.clock.ClockJumpDetector;
@@ -28,7 +28,7 @@ public class AuthCleanupJob {
 
     @Scheduled(every = "{paco.auth.cleanup.every}", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     void purgeExpired() {
-        String runId = idGenerator.newId(Prefix.JOB_RUN);
+        String runId = idGenerator.newId(PrefixEnum.JOB_RUN);
         try (JobRun run = JobRun.start(runId)) {
             Instant now = clock.instant();
             if (clockJumpDetector.jumpedSinceLastRun(now)) {

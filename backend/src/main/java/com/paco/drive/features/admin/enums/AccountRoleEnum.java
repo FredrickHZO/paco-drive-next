@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum AccountRole {
+public enum AccountRoleEnum {
 
     ADMIN("admin"),
     USER("user");

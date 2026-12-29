@@ -1,6 +1,6 @@
 package com.paco.drive.common.pagination;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.error.PacoException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +32,6 @@ public enum SortOrderEnum {
             }
         }
 
-        throw PacoException.invalidField("query.order", FieldRule.ENUM, "unknown order");
+        throw PacoException.invalidField("query.order", FieldRuleEnum.ENUM, "unknown order");
     }
 }

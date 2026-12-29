@@ -5,7 +5,7 @@ import com.paco.drive.common.security.CurrentSession;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.service.AdminAccountPasswordService;
-import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import com.paco.drive.features.auth.service.AuthSessionService;
 import com.paco.drive.features.me.dto.request.DtoChangePasswordRequest;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
@@ -67,6 +67,6 @@ public class MeFacade {
 
         adminAccountPasswordService.setPassword(account, request.getNewPassword());
         mePasswordRateLimitService.recordSuccess(account);
-        authSessionService.endOthers(account, caller.getSessionId(), SessionEndCause.PASSWORD_CHANGED, now);
+        authSessionService.endOthers(account, caller.getSessionId(), SessionEndCauseEnum.PASSWORD_CHANGED, now);
     }
 }

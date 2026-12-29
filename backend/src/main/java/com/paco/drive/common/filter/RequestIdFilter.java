@@ -3,7 +3,7 @@ package com.paco.drive.common.filter;
 import com.paco.drive.common.api.CurrentRequestId;
 import com.paco.drive.common.api.HeaderNames;
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.LogContext;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
@@ -23,7 +23,7 @@ public class RequestIdFilter {
 
     @ServerRequestFilter(preMatching = true, priority = FilterOrder.REQUEST_ID)
     public void assignRequestId(ContainerRequestContext request) {
-        String requestId = idGenerator.newId(Prefix.REQUEST);
+        String requestId = idGenerator.newId(PrefixEnum.REQUEST);
         currentRequestId.setRequestId(requestId);
         LogContext.putRequestId(requestId);
     }

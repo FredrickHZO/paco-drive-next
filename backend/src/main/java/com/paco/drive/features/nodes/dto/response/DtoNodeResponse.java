@@ -1,6 +1,6 @@
 package com.paco.drive.features.nodes.dto.response;
 
-import com.paco.drive.features.nodes.enums.NodeType;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import java.time.Instant;
 import lombok.Data;
 
@@ -12,7 +12,7 @@ import lombok.Data;
 public class DtoNodeResponse {
 
     private String id;
-    private NodeType type;
+    private NodeTypeEnum type;
     private String name;
 
     /** Null for a space's root folder: written as null, never left out. */

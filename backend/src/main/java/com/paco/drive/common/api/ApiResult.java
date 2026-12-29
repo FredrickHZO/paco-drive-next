@@ -2,7 +2,7 @@ package com.paco.drive.common.api;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.enums.SuccessCodeEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -27,9 +27,9 @@ public class ApiResult<T> {
     private final T data;
 
     @JsonIgnore
-    private final SuccessCode successCode;
+    private final SuccessCodeEnum successCode;
 
-    private ApiResult(SuccessCode successCode, T data) {
+    private ApiResult(SuccessCodeEnum successCode, T data) {
         this.code = successCode.getCode();
         this.reason = successCode.name();
         this.message = successCode.getDefaultMessage();
@@ -37,7 +37,7 @@ public class ApiResult<T> {
         this.successCode = successCode;
     }
 
-    public static <T> ApiResult<T> of(SuccessCode successCode, T data) {
+    public static <T> ApiResult<T> of(SuccessCodeEnum successCode, T data) {
         return new ApiResult<>(successCode, data);
     }
 }

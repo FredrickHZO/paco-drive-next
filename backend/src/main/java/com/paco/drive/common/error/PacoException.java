@@ -2,8 +2,8 @@ package com.paco.drive.common.error;
 
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
-import com.paco.drive.common.enums.ErrorCode;
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.ErrorCodeEnum;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,26 +16,26 @@ import lombok.Getter;
 @Getter
 public class PacoException extends RuntimeException {
 
-    private final ErrorCode code;
+    private final ErrorCodeEnum code;
     private final List<FieldError> errors;
     private final ErrorEnvelope.Details details;
 
     /** Headers the error response must carry, written as they are (a cleared cookie, Retry-After). */
     private final Map<String, String> responseHeaders = new LinkedHashMap<>();
 
-    public PacoException(ErrorCode code) {
+    public PacoException(ErrorCodeEnum code) {
         this(code, List.of(), null);
     }
 
-    public PacoException(ErrorCode code, List<FieldError> errors) {
+    public PacoException(ErrorCodeEnum code, List<FieldError> errors) {
         this(code, errors, null);
     }
 
-    public PacoException(ErrorCode code, ErrorEnvelope.Details details) {
+    public PacoException(ErrorCodeEnum code, ErrorEnvelope.Details details) {
         this(code, List.of(), details);
     }
 
-    private PacoException(ErrorCode code, List<FieldError> errors, ErrorEnvelope.Details details) {
+    private PacoException(ErrorCodeEnum code, List<FieldError> errors, ErrorEnvelope.Details details) {
         super(code.getDefaultMessage());
         this.code = code;
         this.errors = List.copyOf(errors);
@@ -43,9 +43,9 @@ public class PacoException extends RuntimeException {
     }
 
     /** VALIDATION_FAILED for one field: a query parameter, a header, a cursor... */
-    public static PacoException invalidField(String field, FieldRule rule, String message) {
+    public static PacoException invalidField(String field, FieldRuleEnum rule, String message) {
         FieldError error = new FieldError(field, message, rule);
-        return new PacoException(ErrorCode.VALIDATION_FAILED, List.of(error));
+        return new PacoException(ErrorCodeEnum.VALIDATION_FAILED, List.of(error));
     }
 
     public PacoException withResponseHeader(String name, String value) {

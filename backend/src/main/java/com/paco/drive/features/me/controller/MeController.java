@@ -1,7 +1,7 @@
 package com.paco.drive.features.me.controller;
 
 import com.paco.drive.common.api.ApiResult;
-import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.enums.SuccessCodeEnum;
 import com.paco.drive.features.me.dto.request.DtoChangePasswordRequest;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import com.paco.drive.features.me.facade.MeFacade;
@@ -28,7 +28,7 @@ public class MeController {
     @GET
     public ApiResult<DtoAccountResponse> getMe() {
         DtoAccountResponse response = meFacade.getMe();
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 
     @PUT
@@ -36,6 +36,6 @@ public class MeController {
     @Consumes(MediaType.APPLICATION_JSON)
     public ApiResult<Void> changePassword(@Valid @NotNull DtoChangePasswordRequest request) {
         meFacade.changePassword(request);
-        return ApiResult.of(SuccessCode.PASSWORD_CHANGED, null);
+        return ApiResult.of(SuccessCodeEnum.PASSWORD_CHANGED, null);
     }
 }

@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum ErrorCode {
+public enum ErrorCodeEnum {
 
     // ── 0: general ──
     INTERNAL_ERROR("PD-E-0000", 500, "Unexpected error."),

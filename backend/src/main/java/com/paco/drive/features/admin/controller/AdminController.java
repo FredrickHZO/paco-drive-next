@@ -2,7 +2,7 @@ package com.paco.drive.features.admin.controller;
 
 import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.api.DtoPageResponse;
-import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.enums.SuccessCodeEnum;
 import com.paco.drive.common.security.AdminOnly;
 import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.dto.request.DtoResetPasswordRequest;
@@ -40,7 +40,7 @@ public class AdminController {
     @Path("/users/{userId}")
     public ApiResult<DtoUserResponse> getUser(@PathParam("userId") String userId) {
         DtoUserResponse response = adminFacade.getUser(userId);
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 
     /** Accounts in username order, a page at a time: follow nextCursor until it is null. */
@@ -48,7 +48,7 @@ public class AdminController {
     @Path("/users")
     public ApiResult<DtoPageResponse<DtoUserResponse>> listUsers(@RestQuery String cursor, @RestQuery Integer limit) {
         DtoPageResponse<DtoUserResponse> response = adminFacade.listUsers(cursor, limit);
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 
     @POST
@@ -56,7 +56,7 @@ public class AdminController {
     @Consumes(MediaType.APPLICATION_JSON)
     public ApiResult<DtoUserResponse> createUser(@Valid @NotNull DtoCreateUserRequest request) {
         DtoUserResponse response = adminFacade.createUser(request);
-        return ApiResult.of(SuccessCode.USER_CREATED, response);
+        return ApiResult.of(SuccessCodeEnum.USER_CREATED, response);
     }
 
     @PATCH
@@ -64,7 +64,7 @@ public class AdminController {
     @Consumes(MediaType.APPLICATION_JSON)
     public ApiResult<DtoUserResponse> updateUser(@PathParam("userId") String userId, @Valid @NotNull DtoUpdateUserRequest request) {
         DtoUserResponse response = adminFacade.updateUser(userId, request);
-        return ApiResult.of(SuccessCode.USER_UPDATED, response);
+        return ApiResult.of(SuccessCodeEnum.USER_UPDATED, response);
     }
 
     @PUT
@@ -72,14 +72,14 @@ public class AdminController {
     @Consumes(MediaType.APPLICATION_JSON)
     public ApiResult<Void> resetPassword(@PathParam("userId") String userId, @Valid @NotNull DtoResetPasswordRequest request) {
         adminFacade.resetPassword(userId, request);
-        return ApiResult.of(SuccessCode.USER_PASSWORD_RESET, null);
+        return ApiResult.of(SuccessCodeEnum.USER_PASSWORD_RESET, null);
     }
 
     @GET
     @Path("/settings")
     public ApiResult<DtoSettingsResponse> getSettings() {
         DtoSettingsResponse response = adminFacade.getSettings();
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 
     @PATCH
@@ -87,6 +87,6 @@ public class AdminController {
     @Consumes(MediaType.APPLICATION_JSON)
     public ApiResult<DtoSettingsResponse> updateSettings(@Valid @NotNull DtoUpdateSettingsRequest request) {
         DtoSettingsResponse response = adminFacade.updateSettings(request);
-        return ApiResult.of(SuccessCode.SETTINGS_UPDATED, response);
+        return ApiResult.of(SuccessCodeEnum.SETTINGS_UPDATED, response);
     }
 }

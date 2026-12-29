@@ -1,7 +1,7 @@
 package com.paco.drive.features.spaces.service;
 
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.naming.NodeNames;
 import com.paco.drive.features.admin.entity.AccountEntity;
@@ -29,7 +29,7 @@ public class SpacesRootFolderService {
         SpaceEntity space = spaceRepository.findByOwner(account);
         NodeEntity rootFolder = nodeRepository.findById(space.getRootFolderId());
         String nameKey = NodeNames.collisionKey(account.getDisplayName());
-        String etag = idGenerator.newId(Prefix.ETAG);
+        String etag = idGenerator.newId(PrefixEnum.ETAG);
 
         rootFolder.setName(account.getDisplayName());
         rootFolder.setNameKey(nameKey);

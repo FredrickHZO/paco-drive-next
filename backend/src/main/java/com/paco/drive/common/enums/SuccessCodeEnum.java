@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum SuccessCode {
+public enum SuccessCodeEnum {
 
     // ── 0: general ──
     OK("PD-S-0000", 200, "OK."),

@@ -1,6 +1,6 @@
 package com.paco.drive.features.nodes.enums;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.error.PacoException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +28,6 @@ public enum NodeSortEnum {
             }
         }
 
-        throw PacoException.invalidField("query.sort", FieldRule.ENUM, "unknown sort");
+        throw PacoException.invalidField("query.sort", FieldRuleEnum.ENUM, "unknown sort");
     }
 }

@@ -1,7 +1,7 @@
 package com.paco.drive.features.auth.controller;
 
 import com.paco.drive.common.api.ApiResult;
-import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.enums.SuccessCodeEnum;
 import com.paco.drive.common.security.PublicEndpoint;
 import com.paco.drive.features.auth.dto.request.DtoLoginRequest;
 import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
@@ -39,7 +39,7 @@ public class AuthController {
     @Consumes(MediaType.APPLICATION_JSON)
     public RestResponse<ApiResult<DtoSessionResponse>> login(@Valid @NotNull DtoLoginRequest request) {
         DtoSessionResponse response = authFacade.login(request);
-        ApiResult<DtoSessionResponse> result = ApiResult.of(SuccessCode.LOGGED_IN, response);
+        ApiResult<DtoSessionResponse> result = ApiResult.of(SuccessCodeEnum.LOGGED_IN, response);
         return RestResponse.ResponseBuilder.ok(result).header(HttpHeaders.SET_COOKIE, response.getRefreshCookieHeader()).build();
     }
 
@@ -50,7 +50,7 @@ public class AuthController {
     @Consumes(MediaType.APPLICATION_JSON)
     public RestResponse<ApiResult<DtoSessionResponse>> refresh(@RestCookie(AuthRefreshTransportService.COOKIE_NAME) String cookieToken, @Valid DtoRefreshTokenRequest request) {
         DtoSessionResponse response = authFacade.refresh(cookieToken, request);
-        ApiResult<DtoSessionResponse> result = ApiResult.of(SuccessCode.TOKENS_REFRESHED, response);
+        ApiResult<DtoSessionResponse> result = ApiResult.of(SuccessCodeEnum.TOKENS_REFRESHED, response);
         return RestResponse.ResponseBuilder.ok(result).header(HttpHeaders.SET_COOKIE, response.getRefreshCookieHeader()).build();
     }
 
@@ -61,7 +61,7 @@ public class AuthController {
     @Consumes(MediaType.APPLICATION_JSON)
     public RestResponse<ApiResult<Void>> logout(@RestCookie(AuthRefreshTransportService.COOKIE_NAME) String cookieToken, @Valid DtoRefreshTokenRequest request) {
         String clearedCookie = authFacade.logout(cookieToken, request);
-        ApiResult<Void> result = ApiResult.of(SuccessCode.LOGGED_OUT, null);
+        ApiResult<Void> result = ApiResult.of(SuccessCodeEnum.LOGGED_OUT, null);
         return RestResponse.ResponseBuilder.ok(result).header(HttpHeaders.SET_COOKIE, clearedCookie).build();
     }
 }

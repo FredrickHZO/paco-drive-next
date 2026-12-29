@@ -1,7 +1,7 @@
 package com.paco.drive.features.nodes.error;
 
 import com.paco.drive.common.api.ErrorEnvelope;
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 
 /**
@@ -10,7 +10,7 @@ import com.paco.drive.common.error.PacoException;
 public class NotAFolderPacoException extends PacoException {
 
     public NotAFolderPacoException(String nodeId) {
-        super(ErrorCode.NOT_A_FOLDER, details(nodeId));
+        super(ErrorCodeEnum.NOT_A_FOLDER, details(nodeId));
     }
 
     private static ErrorEnvelope.Details details(String nodeId) {

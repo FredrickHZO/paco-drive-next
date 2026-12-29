@@ -1,8 +1,8 @@
 package com.paco.drive.features.auth.entity;
 
 import com.paco.drive.features.admin.entity.AccountEntity;
-import com.paco.drive.features.auth.enums.RefreshTokenTransport;
-import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
+import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -32,7 +32,7 @@ public class SessionEntity {
     /** Fixed at login. */
     @Enumerated(EnumType.STRING)
     @Column(name = "transport")
-    private RefreshTokenTransport transport;
+    private RefreshTokenTransportEnum transport;
 
     /** The login's {@code deviceName}, to recognise the session in the logs. */
     @Column(name = "device_name")
@@ -47,5 +47,5 @@ public class SessionEntity {
     /** Why the session ended. */
     @Enumerated(EnumType.STRING)
     @Column(name = "end_cause")
-    private SessionEndCause endCause;
+    private SessionEndCauseEnum endCause;
 }

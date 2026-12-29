@@ -1,9 +1,9 @@
 package com.paco.drive.features.admin.service;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.naming.NodeNames;
 import com.paco.drive.common.pagination.Page;
@@ -14,7 +14,7 @@ import com.paco.drive.features.admin.dto.request.DtoCreateUserRequest;
 import com.paco.drive.features.admin.dto.request.DtoPermissionsRequest;
 import com.paco.drive.features.admin.dto.request.DtoUpdateUserRequest;
 import com.paco.drive.features.admin.entity.AccountEntity;
-import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.enums.AccountRoleEnum;
 import com.paco.drive.features.admin.mapper.AdminMapper;
 import com.paco.drive.features.admin.model.AccountUpdate;
 import com.paco.drive.features.admin.repository.AccountRepository;
@@ -51,7 +51,7 @@ public class AdminAccountService {
     public AccountEntity requireExisting(String userId) {
         AccountEntity account = accountRepository.findById(userId);
         if (account == null) {
-            throw new PacoException(ErrorCode.NOT_FOUND);
+            throw new PacoException(ErrorCodeEnum.NOT_FOUND);
         }
 
         return account;
@@ -61,7 +61,7 @@ public class AdminAccountService {
     public AccountEntity lockExisting(String userId) {
         AccountEntity account = accountRepository.findByIdForUpdate(userId);
         if (account == null) {
-            throw new PacoException(ErrorCode.NOT_FOUND);
+            throw new PacoException(ErrorCodeEnum.NOT_FOUND);
         }
 
         return account;
@@ -69,14 +69,14 @@ public class AdminAccountService {
 
     /** The admin account keeps its permissions, quota and enabled state: a body that sends any of them is refused. */
     public void requireChangeable(AccountEntity account, DtoUpdateUserRequest request) {
-        if (account.getRole() != AccountRole.ADMIN) {
+        if (account.getRole() != AccountRoleEnum.ADMIN) {
             return;
         }
 
         // Refused even with the current values (contract).
         boolean touchesImmutable = request.getPermissions() != null || request.getQuotaBytes() != null || request.getDisabled() != null;
         if (touchesImmutable) {
-            throw new PacoException(ErrorCode.ADMIN_IMMUTABLE);
+            throw new PacoException(ErrorCodeEnum.ADMIN_IMMUTABLE);
         }
     }
 
@@ -150,7 +150,7 @@ public class AdminAccountService {
     /** A new user account. The display name defaults to the username and is stored in NFC, like every name. */
     public AccountEntity create(DtoCreateUserRequest request, Instant now) {
         if (accountRepository.existsByUsername(request.getUsername())) {
-            throw new PacoException(ErrorCode.USERNAME_TAKEN);
+            throw new PacoException(ErrorCodeEnum.USERNAME_TAKEN);
         }
 
         String displayName = request.getUsername();
@@ -159,7 +159,7 @@ public class AdminAccountService {
         }
 
         String passwordHash = passwordHasher.hash(request.getPassword());
-        String id = idGenerator.newId(Prefix.ACCOUNT);
+        String id = idGenerator.newId(PrefixEnum.ACCOUNT);
         DtoPermissionsRequest permissions = request.getPermissions();
 
         AccountEntity account = adminMapper.toAccountEntity(id, request.getUsername(), displayName, permissions.getRead(), permissions.getWrite(), request.getQuotaBytes(), passwordHash, now);
@@ -168,7 +168,7 @@ public class AdminAccountService {
         } catch (PersistenceException failed) {
             // Two requests for one username at once: the check above let both through, the unique constraint did not.
             if (isUsernameTaken(failed)) {
-                throw new PacoException(ErrorCode.USERNAME_TAKEN);
+                throw new PacoException(ErrorCodeEnum.USERNAME_TAKEN);
             }
             throw failed;
         }

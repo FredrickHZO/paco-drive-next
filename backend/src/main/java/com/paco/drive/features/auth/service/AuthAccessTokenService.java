@@ -1,10 +1,10 @@
 package com.paco.drive.features.auth.service;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.auth.entity.SessionEntity;
@@ -33,7 +33,7 @@ public class AuthAccessTokenService {
 
     private static final int KEY_BYTES = 32;
 
-    private static final Pattern FORMAT = Pattern.compile("^(?<payload>(?<sessionId>" + IdGenerator.regexOf(Prefix.SESSION) + ")\\.(?<expiresAt>[0-9]{1,19}))\\.(?<signature>[A-Za-z0-9_-]{43})$");
+    private static final Pattern FORMAT = Pattern.compile("^(?<payload>(?<sessionId>" + IdGenerator.regexOf(PrefixEnum.SESSION) + ")\\.(?<expiresAt>[0-9]{1,19}))\\.(?<signature>[A-Za-z0-9_-]{43})$");
 
     private final AuthConfig authConfig;
     private final HmacSha256Signer signer;
@@ -70,7 +70,7 @@ public class AuthAccessTokenService {
     public String verifiedSessionId(String token) {
         Matcher matcher = match(token);
         if (!signer.verify(key, matcher.group("payload"), matcher.group("signature"))) {
-            throw new PacoException(ErrorCode.ACCESS_TOKEN_EXPIRED);
+            throw new PacoException(ErrorCodeEnum.ACCESS_TOKEN_EXPIRED);
         }
 
         return matcher.group("sessionId");
@@ -82,7 +82,7 @@ public class AuthAccessTokenService {
         long expiresAtEpochSeconds = Long.parseLong(matcher.group("expiresAt"));
         Instant expiresAt = Instant.ofEpochSecond(expiresAtEpochSeconds);
         if (!now.isBefore(expiresAt)) {
-            throw new PacoException(ErrorCode.ACCESS_TOKEN_EXPIRED);
+            throw new PacoException(ErrorCodeEnum.ACCESS_TOKEN_EXPIRED);
         }
     }
 

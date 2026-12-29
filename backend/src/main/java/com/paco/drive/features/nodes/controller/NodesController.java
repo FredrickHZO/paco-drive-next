@@ -2,7 +2,7 @@ package com.paco.drive.features.nodes.controller;
 
 import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.api.DtoPageResponse;
-import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.enums.SuccessCodeEnum;
 import com.paco.drive.features.nodes.dto.response.DtoNodeDetailResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
 import com.paco.drive.features.nodes.facade.NodesFacade;
@@ -30,7 +30,7 @@ public class NodesController {
     @Path("/{nodeId}")
     public ApiResult<DtoNodeDetailResponse> getNode(@PathParam("nodeId") String nodeId) {
         DtoNodeDetailResponse response = nodesFacade.getNode(nodeId);
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 
     /** A folder's contents, a page at a time: folders first, then files by sort; follow nextCursor until null. */
@@ -44,6 +44,6 @@ public class NodesController {
         @RestQuery Integer limit
     ) {
         DtoPageResponse<DtoNodeResponse> response = nodesFacade.listChildren(nodeId, sort, order, cursor, limit);
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 }

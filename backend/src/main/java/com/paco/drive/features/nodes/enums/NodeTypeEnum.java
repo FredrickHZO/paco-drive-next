@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum NodeType {
+public enum NodeTypeEnum {
 
     FILE("file"),
     FOLDER("folder");

@@ -1,15 +1,15 @@
 package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.admin.repository.AccountRepository;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
-import com.paco.drive.features.auth.enums.RefreshTokenTransport;
-import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
+import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.error.TokenReusedPacoException;
@@ -37,11 +37,11 @@ public class AuthSessionService {
     /** A successful login: a new session, and the login time on the account. */
     public SessionEntity login(
         AccountEntity account,
-        RefreshTokenTransport transport,
+        RefreshTokenTransportEnum transport,
         String deviceName,
         Instant now
     ) {
-        String id = idGenerator.newId(Prefix.SESSION);
+        String id = idGenerator.newId(PrefixEnum.SESSION);
         SessionEntity session = authMapper.toSessionEntity(id, account, transport, deviceName, now);
         sessionRepository.persist(session);
 
@@ -56,7 +56,7 @@ public class AuthSessionService {
     public SessionEntity requireLive(String sessionId) {
         SessionEntity session = sessionRepository.findById(sessionId);
         if (session == null) {
-            throw new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN);
+            throw new SessionRevokedPacoException(SessionEndCauseEnum.INVALID_TOKEN);
         }
 
         if (session.getEndedAt() != null) {
@@ -70,7 +70,7 @@ public class AuthSessionService {
      * The token's session, locked until the transaction ends, if the token may refresh it: sent through the session's
      * transport (otherwise it counts as missing and revokes nothing) and the session is live.
      */
-    public SessionEntity lockForRefresh(String sessionId, RefreshTokenTransport presentedTransport) {
+    public SessionEntity lockForRefresh(String sessionId, RefreshTokenTransportEnum presentedTransport) {
         SessionEntity session = sessionRepository.findByIdForUpdate(sessionId);
         if (session.getTransport() != presentedTransport) {
             throw new UnauthenticatedPacoException();
@@ -95,12 +95,12 @@ public class AuthSessionService {
         }
 
         log.warnf("Session %s: a rotated refresh token was reused", session.getId());
-        end(session, SessionEndCause.TOKEN_REUSED, now);
+        end(session, SessionEndCauseEnum.TOKEN_REUSED, now);
         throw new TokenReusedPacoException();
     }
 
     /** Ends a live session for good: its access and refresh tokens stop working at once. */
-    public void end(SessionEntity session, SessionEndCause cause, Instant now) {
+    public void end(SessionEntity session, SessionEndCauseEnum cause, Instant now) {
         session.setEndedAt(now);
         session.setEndCause(cause);
         sessionRepository.persist(session);
@@ -122,16 +122,16 @@ public class AuthSessionService {
     }
 
     /** Ends every live session of the account except the kept one (a password change keeps the caller logged in). */
-    public void endOthers(AccountEntity account, String keptSessionId, SessionEndCause cause, Instant now) {
+    public void endOthers(AccountEntity account, String keptSessionId, SessionEndCauseEnum cause, Instant now) {
         endLiveSessions(account, Optional.of(keptSessionId), cause, now);
     }
 
     /** Ends every live session of the account: an admin reset, a disabled account. */
-    public void endAll(AccountEntity account, SessionEndCause cause, Instant now) {
+    public void endAll(AccountEntity account, SessionEndCauseEnum cause, Instant now) {
         endLiveSessions(account, Optional.empty(), cause, now);
     }
 
-    private void endLiveSessions(AccountEntity account, Optional<String> keptSessionId, SessionEndCause cause, Instant now) {
+    private void endLiveSessions(AccountEntity account, Optional<String> keptSessionId, SessionEndCauseEnum cause, Instant now) {
         List<SessionEntity> sessions = sessionRepository.findLiveByAccount(account);
         for (SessionEntity session : sessions) {
             boolean kept = keptSessionId.isPresent() && keptSessionId.get().equals(session.getId());

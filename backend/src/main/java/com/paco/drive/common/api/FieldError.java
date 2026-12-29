@@ -1,6 +1,6 @@
 package com.paco.drive.common.api;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -15,5 +15,5 @@ public class FieldError {
 
     private final String field;
     private final String message;
-    private final FieldRule rule;
+    private final FieldRuleEnum rule;
 }

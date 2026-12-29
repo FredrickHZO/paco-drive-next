@@ -1,6 +1,6 @@
 package com.paco.drive.features.admin.validation;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.validation.ViolationRules;
 import com.paco.drive.features.admin.dto.request.DtoPermissionsRequest;
 import jakarta.validation.ConstraintValidator;
@@ -22,7 +22,7 @@ public class AtLeastOnePermissionValidator implements ConstraintValidator<AtLeas
             return true;
         }
 
-        ViolationRules.report(context, FieldRule.AT_LEAST_ONE_PERMISSION, "read or write must be true");
+        ViolationRules.report(context, FieldRuleEnum.AT_LEAST_ONE_PERMISSION, "read or write must be true");
         return false;
     }
 }

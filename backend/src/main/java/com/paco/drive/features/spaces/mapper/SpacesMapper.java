@@ -4,7 +4,7 @@ import com.paco.drive.common.api.DtoListResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.nodes.entity.NodeEntity;
 import com.paco.drive.features.spaces.dto.response.DtoSpaceResponse;
-import com.paco.drive.features.nodes.enums.NodeType;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
@@ -29,7 +29,7 @@ public class SpacesMapper {
         NodeEntity rootFolder = new NodeEntity();
         rootFolder.setId(id);
         rootFolder.setSpace(space);
-        rootFolder.setType(NodeType.FOLDER);
+        rootFolder.setType(NodeTypeEnum.FOLDER);
         rootFolder.setName(name);
         rootFolder.setNameKey(nameKey);
         rootFolder.setEtag(etag);

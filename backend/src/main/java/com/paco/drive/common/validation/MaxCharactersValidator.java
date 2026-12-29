@@ -1,6 +1,6 @@
 package com.paco.drive.common.validation;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import java.text.Normalizer;
@@ -28,7 +28,7 @@ public class MaxCharactersValidator implements ConstraintValidator<MaxCharacters
             return true;
         }
 
-        ViolationRules.report(context, FieldRule.MAX_LENGTH, "must be at most " + maxCharacters + " characters");
+        ViolationRules.report(context, FieldRuleEnum.MAX_LENGTH, "must be at most " + maxCharacters + " characters");
         return false;
     }
 

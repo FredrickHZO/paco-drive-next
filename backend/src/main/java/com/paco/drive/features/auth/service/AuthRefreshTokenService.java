@@ -1,13 +1,13 @@
 package com.paco.drive.features.auth.service;
 
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
-import com.paco.drive.features.auth.enums.RefreshTokenTransport;
-import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
+import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import com.paco.drive.common.error.UnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
@@ -45,7 +45,7 @@ public class AuthRefreshTokenService {
     private static final int RANDOM_BYTES = 32;
     private static final SecureRandom RANDOM = new SecureRandom();
     // 32 random bytes are 43 base64url characters without padding.
-    private static final Pattern FORMAT = Pattern.compile("^" + Pattern.quote(Prefix.REFRESH_TOKEN.getValue()) + "[A-Za-z0-9_-]{43}$");
+    private static final Pattern FORMAT = Pattern.compile("^" + Pattern.quote(PrefixEnum.REFRESH_TOKEN.getValue()) + "[A-Za-z0-9_-]{43}$");
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthMapper authMapper;
@@ -61,7 +61,7 @@ public class AuthRefreshTokenService {
     public String issue(SessionEntity session, Instant now, Instant expiresAt) {
         byte[] bytes = new byte[RANDOM_BYTES];
         RANDOM.nextBytes(bytes);
-        String token = Prefix.REFRESH_TOKEN.getValue() + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String token = PrefixEnum.REFRESH_TOKEN.getValue() + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 
         String tokenHash = sha256Hex(token);
         RefreshTokenEntity refreshToken = authMapper.toRefreshTokenEntity(tokenHash, session, now, expiresAt);
@@ -83,11 +83,11 @@ public class AuthRefreshTokenService {
     /** The token a request presented: the cookie wins when both are sent (contract); with neither, UNAUTHENTICATED. */
     public PresentedRefreshToken requirePresented(String cookieToken, DtoRefreshTokenRequest request) {
         if (cookieToken != null && !cookieToken.isEmpty()) {
-            return authMapper.toPresentedRefreshToken(cookieToken, RefreshTokenTransport.COOKIE);
+            return authMapper.toPresentedRefreshToken(cookieToken, RefreshTokenTransportEnum.COOKIE);
         }
 
         if (request != null && request.getRefreshToken() != null) {
-            return authMapper.toPresentedRefreshToken(request.getRefreshToken(), RefreshTokenTransport.BODY);
+            return authMapper.toPresentedRefreshToken(request.getRefreshToken(), RefreshTokenTransportEnum.BODY);
         }
 
         throw new UnauthenticatedPacoException();
@@ -96,12 +96,12 @@ public class AuthRefreshTokenService {
     /** The session a presented token belongs to; a malformed or unknown token is SESSION_REVOKED (invalidToken). */
     public String requireSessionIdOf(String token) {
         if (!FORMAT.matcher(token).matches()) {
-            throw new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN);
+            throw new SessionRevokedPacoException(SessionEndCauseEnum.INVALID_TOKEN);
         }
 
         String tokenHash = sha256Hex(token);
         Optional<String> sessionId = refreshTokenRepository.findSessionIdByTokenHash(tokenHash);
-        return sessionId.orElseThrow(() -> new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN));
+        return sessionId.orElseThrow(() -> new SessionRevokedPacoException(SessionEndCauseEnum.INVALID_TOKEN));
     }
 
     /** The presented token's row, read after its session is locked. */
@@ -117,7 +117,7 @@ public class AuthRefreshTokenService {
             return;
         }
 
-        throw new SessionRevokedPacoException(SessionEndCause.EXPIRED);
+        throw new SessionRevokedPacoException(SessionEndCauseEnum.EXPIRED);
     }
 
     /** Rotates the session's current token, whichever token was presented, and returns the new one in clear. */

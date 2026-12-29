@@ -1,10 +1,10 @@
 package com.paco.drive.features.admin.service;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
-import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.enums.AccountRoleEnum;
 import com.paco.drive.features.admin.repository.AccountRepository;
 import com.paco.drive.infrastructure.crypto.Argon2idPasswordHasher;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -36,8 +36,8 @@ public class AdminAccountPasswordService {
 
     /** The admin's own password changes only through /me/password, which needs the current one (ADMIN_IMMUTABLE). */
     public void requireResettable(AccountEntity account) {
-        if (account.getRole() == AccountRole.ADMIN) {
-            throw new PacoException(ErrorCode.ADMIN_IMMUTABLE);
+        if (account.getRole() == AccountRoleEnum.ADMIN) {
+            throw new PacoException(ErrorCodeEnum.ADMIN_IMMUTABLE);
         }
     }
 }

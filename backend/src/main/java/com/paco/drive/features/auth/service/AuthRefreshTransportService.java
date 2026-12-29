@@ -3,7 +3,7 @@ package com.paco.drive.features.auth.service;
 import com.paco.drive.common.config.HttpConfig;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.controller.AuthController;
-import com.paco.drive.features.auth.enums.RefreshTokenTransport;
+import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
 import io.vertx.core.http.Cookie;
 import io.vertx.core.http.CookieSameSite;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,7 +27,7 @@ public class AuthRefreshTransportService {
     private final Clock clock;
 
     /** The token for the response body: body sessions only; null for cookie sessions, so the field is left out. */
-    public String bodyTokenFor(RefreshTokenTransport transport, String refreshToken) {
+    public String bodyTokenFor(RefreshTokenTransportEnum transport, String refreshToken) {
         return switch (transport) {
             case BODY -> refreshToken;
             case COOKIE -> null;
@@ -35,7 +35,7 @@ public class AuthRefreshTransportService {
     }
 
     /** The cookie carrying the token: cookie sessions only; null for body sessions, which get no cookie. */
-    public String setCookieFor(RefreshTokenTransport transport, String refreshToken, Instant expiresAt) {
+    public String setCookieFor(RefreshTokenTransportEnum transport, String refreshToken, Instant expiresAt) {
         return switch (transport) {
             case COOKIE -> setCookie(refreshToken, expiresAt);
             case BODY -> null;

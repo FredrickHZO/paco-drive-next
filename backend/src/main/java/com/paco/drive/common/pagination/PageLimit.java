@@ -1,6 +1,6 @@
 package com.paco.drive.common.pagination;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.error.PacoException;
 
 /**
@@ -22,11 +22,11 @@ public final class PageLimit {
         }
 
         if (limit < MINIMUM) {
-            throw invalid(FieldRule.MINIMUM, "must be at least " + MINIMUM);
+            throw invalid(FieldRuleEnum.MINIMUM, "must be at least " + MINIMUM);
         }
 
         if (limit > MAXIMUM) {
-            throw invalid(FieldRule.MAXIMUM, "must be at most " + MAXIMUM);
+            throw invalid(FieldRuleEnum.MAXIMUM, "must be at most " + MAXIMUM);
         }
 
         return limit;
@@ -37,7 +37,7 @@ public final class PageLimit {
         return limit + 1;
     }
 
-    private static PacoException invalid(FieldRule rule, String message) {
+    private static PacoException invalid(FieldRuleEnum rule, String message) {
         return PacoException.invalidField(FIELD, rule, message);
     }
 }

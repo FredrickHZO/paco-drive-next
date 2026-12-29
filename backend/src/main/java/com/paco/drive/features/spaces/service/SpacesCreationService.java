@@ -1,7 +1,7 @@
 package com.paco.drive.features.spaces.service;
 
 import com.paco.drive.common.id.IdGenerator;
-import com.paco.drive.common.id.Prefix;
+import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.naming.NodeNames;
 import com.paco.drive.features.admin.entity.AccountEntity;
@@ -29,9 +29,9 @@ public class SpacesCreationService {
      * key to the root folder is checked at commit (V1), while the folder's key to the space is checked at once.
      */
     public SpaceEntity createFor(AccountEntity account, Instant now) {
-        String spaceId = idGenerator.newId(Prefix.SPACE);
-        String rootFolderId = idGenerator.newId(Prefix.NODE);
-        String etag = idGenerator.newId(Prefix.ETAG);
+        String spaceId = idGenerator.newId(PrefixEnum.SPACE);
+        String rootFolderId = idGenerator.newId(PrefixEnum.NODE);
+        String etag = idGenerator.newId(PrefixEnum.ETAG);
         String nameKey = NodeNames.collisionKey(account.getDisplayName());
 
         SpaceEntity space = spacesMapper.toSpaceEntity(spaceId, account, rootFolderId);

@@ -1,7 +1,7 @@
 package com.paco.drive.common.naming;
 
 import com.ibm.icu.lang.UCharacter;
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.Optional;
@@ -38,30 +38,30 @@ public final class NodeNames {
      * The first rule a normalised name breaks, in the contract's order: minLength, maxLength, maxBytes,
      * forbiddenCharacter, trailingDotOrSpace, reservedName. Empty when the name is valid.
      */
-    public static Optional<FieldRule> ruleBrokenBy(String normalizedName, int maxCharacters) {
+    public static Optional<FieldRuleEnum> ruleBrokenBy(String normalizedName, int maxCharacters) {
         long characters = normalizedName.codePoints().count();
         if (characters < 1) {
-            return Optional.of(FieldRule.MIN_LENGTH);
+            return Optional.of(FieldRuleEnum.MIN_LENGTH);
         }
 
         if (characters > maxCharacters) {
-            return Optional.of(FieldRule.MAX_LENGTH);
+            return Optional.of(FieldRuleEnum.MAX_LENGTH);
         }
 
         if (normalizedName.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
-            return Optional.of(FieldRule.MAX_BYTES);
+            return Optional.of(FieldRuleEnum.MAX_BYTES);
         }
 
         if (normalizedName.codePoints().anyMatch(NodeNames::isForbidden)) {
-            return Optional.of(FieldRule.FORBIDDEN_CHARACTER);
+            return Optional.of(FieldRuleEnum.FORBIDDEN_CHARACTER);
         }
 
         if (normalizedName.endsWith(" ") || normalizedName.endsWith(".")) {
-            return Optional.of(FieldRule.TRAILING_DOT_OR_SPACE);
+            return Optional.of(FieldRuleEnum.TRAILING_DOT_OR_SPACE);
         }
 
         if (RESERVED.matcher(normalizedName).matches()) {
-            return Optional.of(FieldRule.RESERVED_NAME);
+            return Optional.of(FieldRuleEnum.RESERVED_NAME);
         }
 
         return Optional.empty();

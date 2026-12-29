@@ -2,11 +2,11 @@ package com.paco.drive.features.auth.mapper;
 
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.admin.entity.AccountEntity;
-import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.enums.AccountRoleEnum;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
-import com.paco.drive.features.auth.enums.RefreshTokenTransport;
+import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
 import com.paco.drive.features.auth.model.PresentedRefreshToken;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,7 +21,7 @@ public class AuthMapper {
     public SessionEntity toSessionEntity(
         String id, 
         AccountEntity account, 
-        RefreshTokenTransport transport,
+        RefreshTokenTransportEnum transport,
         String deviceName, 
         Instant createdAt
     ) {
@@ -68,7 +68,7 @@ public class AuthMapper {
 
     public VerifiedSession toVerifiedSession(SessionEntity session) {
         AccountEntity account = session.getAccount();
-        boolean admin = account.getRole() == AccountRole.ADMIN;
+        boolean admin = account.getRole() == AccountRoleEnum.ADMIN;
         VerifiedSession verifiedSession = new VerifiedSession();
         verifiedSession.setAccountId(account.getId());
         verifiedSession.setSessionId(session.getId());
@@ -77,7 +77,7 @@ public class AuthMapper {
         return verifiedSession;
     }
 
-    public PresentedRefreshToken toPresentedRefreshToken(String token, RefreshTokenTransport transport) {
+    public PresentedRefreshToken toPresentedRefreshToken(String token, RefreshTokenTransportEnum transport) {
         PresentedRefreshToken presented = new PresentedRefreshToken();
         presented.setToken(token);
         presented.setTransport(transport);

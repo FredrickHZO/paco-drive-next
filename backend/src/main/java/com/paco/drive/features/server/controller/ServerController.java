@@ -1,7 +1,7 @@
 package com.paco.drive.features.server.controller;
 
 import com.paco.drive.common.api.ApiResult;
-import com.paco.drive.common.enums.SuccessCode;
+import com.paco.drive.common.enums.SuccessCodeEnum;
 import com.paco.drive.common.security.PublicEndpoint;
 import com.paco.drive.features.server.dto.response.DtoServerInfoResponse;
 import com.paco.drive.features.server.facade.ServerFacade;
@@ -27,6 +27,6 @@ public class ServerController {
     public ApiResult<DtoServerInfoResponse> getServerInfo() {
         DtoServerInfoResponse response = serverFacade.getServerInfo();
 
-        return ApiResult.of(SuccessCode.OK, response);
+        return ApiResult.of(SuccessCodeEnum.OK, response);
     }
 }

@@ -3,7 +3,7 @@ package com.paco.drive.features.nodes.service;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.nodes.entity.NodeEntity;
-import com.paco.drive.features.nodes.enums.NodeType;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import com.paco.drive.features.nodes.error.NodeNotFoundPacoException;
 import com.paco.drive.features.nodes.error.NotAFolderPacoException;
 import com.paco.drive.features.nodes.mapper.NodesMapper;
@@ -61,7 +61,7 @@ public class NodesAccessService {
     public NodeEntity requireVisibleFolder(String nodeId, VerifiedSession caller) {
         NodeChain chain = requireVisible(nodeId, caller);
         NodeEntity folder = chain.getNode();
-        if (folder.getType() != NodeType.FOLDER) {
+        if (folder.getType() != NodeTypeEnum.FOLDER) {
             throw new NotAFolderPacoException(nodeId);
         }
 

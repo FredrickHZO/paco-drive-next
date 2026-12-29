@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum Prefix {
+public enum PrefixEnum {
 
     ACCOUNT("u_"),
     SPACE("sp_"),

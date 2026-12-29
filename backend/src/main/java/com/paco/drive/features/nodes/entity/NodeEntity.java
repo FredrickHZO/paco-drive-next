@@ -1,7 +1,7 @@
 package com.paco.drive.features.nodes.entity;
 
 import com.paco.drive.features.admin.entity.AccountEntity;
-import com.paco.drive.features.nodes.enums.NodeType;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,7 +41,7 @@ public class NodeEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type")
-    private NodeType type;
+    private NodeTypeEnum type;
 
     /** NFC, as shown. */
     @Column(name = "name")

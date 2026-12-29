@@ -1,6 +1,6 @@
 package com.paco.drive.common.validation;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
@@ -27,7 +27,7 @@ public class MinCharactersValidator implements ConstraintValidator<MinCharacters
             return true;
         }
 
-        ViolationRules.report(context, FieldRule.MIN_LENGTH, "must be at least " + minCharacters + " characters");
+        ViolationRules.report(context, FieldRuleEnum.MIN_LENGTH, "must be at least " + minCharacters + " characters");
         return false;
     }
 }

@@ -1,6 +1,6 @@
 package com.paco.drive.features.spaces.service;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.security.VerifiedSession;
@@ -30,7 +30,7 @@ public class SpacesAccessService {
     public SpaceEntity requireAccessible(String spaceId, VerifiedSession caller) {
         SpaceEntity space = spaceRepository.findById(spaceId);
         if (space == null || !isOwnSpace(space, caller)) {
-            throw new PacoException(ErrorCode.NOT_FOUND);
+            throw new PacoException(ErrorCodeEnum.NOT_FOUND);
         }
 
         return space;

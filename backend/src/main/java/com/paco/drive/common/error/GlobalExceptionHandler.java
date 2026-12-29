@@ -9,8 +9,8 @@ import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.paco.drive.common.api.CurrentRequestId;
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
-import com.paco.drive.common.enums.ErrorCode;
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.ErrorCodeEnum;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.validation.ViolationRules;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -51,26 +51,26 @@ public class GlobalExceptionHandler {
 
     @ServerExceptionMapper(NotFoundException.class)
     public Response onUnknownPath(NotFoundException exception) {
-        PacoException error = new PacoException(ErrorCode.NOT_FOUND);
+        PacoException error = new PacoException(ErrorCodeEnum.NOT_FOUND);
         return render(error);
     }
 
     @ServerExceptionMapper(NotAllowedException.class)
     public Response onUnknownMethod(NotAllowedException exception) {
-        PacoException error = new PacoException(ErrorCode.NOT_FOUND);
+        PacoException error = new PacoException(ErrorCodeEnum.NOT_FOUND);
         return render(error);
     }
 
     @ServerExceptionMapper(NotSupportedException.class)
     public Response onUnsupportedMediaType(NotSupportedException exception) {
-        PacoException error = new PacoException(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
+        PacoException error = new PacoException(ErrorCodeEnum.UNSUPPORTED_MEDIA_TYPE);
         return render(error);
     }
 
     /** The body is not JSON at all. */
     @ServerExceptionMapper(JsonParseException.class)
     public Response onMalformedJson(JsonParseException exception) {
-        PacoException error = new PacoException(ErrorCode.MALFORMED_REQUEST);
+        PacoException error = new PacoException(ErrorCodeEnum.MALFORMED_REQUEST);
         return render(error);
     }
 
@@ -80,11 +80,11 @@ public class GlobalExceptionHandler {
         String field = pointerOf(exception);
         boolean enumField = exception.getTargetType() != null && exception.getTargetType().isEnum();
         if (enumField) {
-            PacoException error = fieldError(field, FieldRule.ENUM, "unknown value");
+            PacoException error = fieldError(field, FieldRuleEnum.ENUM, "unknown value");
             return render(error);
         }
 
-        PacoException error = fieldError(field, FieldRule.TYPE, "wrong type");
+        PacoException error = fieldError(field, FieldRuleEnum.TYPE, "wrong type");
         return render(error);
     }
 
@@ -95,7 +95,7 @@ public class GlobalExceptionHandler {
     @ServerExceptionMapper(UnrecognizedPropertyException.class)
     public Response onUnknownField(UnrecognizedPropertyException exception) {
         String field = pointerOf(exception);
-        PacoException error = fieldError(field, FieldRule.UNKNOWN_FIELD, "unknown field");
+        PacoException error = fieldError(field, FieldRuleEnum.UNKNOWN_FIELD, "unknown field");
         return render(error);
     }
 
@@ -103,7 +103,7 @@ public class GlobalExceptionHandler {
     @ServerExceptionMapper(MismatchedInputException.class)
     public Response onWrongType(MismatchedInputException exception) {
         String field = pointerOf(exception);
-        PacoException error = fieldError(field, FieldRule.TYPE, "wrong type");
+        PacoException error = fieldError(field, FieldRuleEnum.TYPE, "wrong type");
         return render(error);
     }
 
@@ -115,7 +115,7 @@ public class GlobalExceptionHandler {
             case UnrecognizedPropertyException unknownField -> onUnknownField(unknownField);
             case MismatchedInputException wrongType -> onWrongType(wrongType);
             case JsonProcessingException malformed -> {
-                PacoException error = new PacoException(ErrorCode.MALFORMED_REQUEST);
+                PacoException error = new PacoException(ErrorCodeEnum.MALFORMED_REQUEST);
                 yield render(error);
             }
             case null, default -> onUnexpected(exception);
@@ -131,7 +131,7 @@ public class GlobalExceptionHandler {
             .map(GlobalExceptionHandler::fieldErrorOf)
             .toList();
 
-        PacoException error = new PacoException(ErrorCode.VALIDATION_FAILED, errors);
+        PacoException error = new PacoException(ErrorCodeEnum.VALIDATION_FAILED, errors);
         return render(error);
     }
 
@@ -140,12 +140,12 @@ public class GlobalExceptionHandler {
     public Response onUnexpected(Throwable throwable) {
         log.error("Unexpected error", throwable);
 
-        PacoException error = new PacoException(ErrorCode.INTERNAL_ERROR);
+        PacoException error = new PacoException(ErrorCodeEnum.INTERNAL_ERROR);
         return render(error);
     }
 
     private Response render(PacoException error) {
-        ErrorCode code = error.getCode();
+        ErrorCodeEnum code = error.getCode();
         log.infof("Rejected %s", code.name());
 
         ErrorEnvelope body = ErrorEnvelope
@@ -170,7 +170,7 @@ public class GlobalExceptionHandler {
         return response.build();
     }
 
-    private static PacoException fieldError(String field, FieldRule rule, String message) {
+    private static PacoException fieldError(String field, FieldRuleEnum rule, String message) {
         return PacoException.invalidField(field, rule, message);
     }
 
@@ -178,8 +178,8 @@ public class GlobalExceptionHandler {
         String field = pointerOf(violation.getPropertyPath());
 
         // A validator that knows the exact rule (NodeName, feature validators) attaches it; otherwise the annotation says.
-        Optional<FieldRule> reported = ViolationRules.reportedBy(violation);
-        FieldRule rule = reported.orElseGet(() -> ruleOf(violation.getConstraintDescriptor().getAnnotation()));
+        Optional<FieldRuleEnum> reported = ViolationRules.reportedBy(violation);
+        FieldRuleEnum rule = reported.orElseGet(() -> ruleOf(violation.getConstraintDescriptor().getAnnotation()));
 
         return new FieldError(field, violation.getMessage(), rule);
     }
@@ -188,13 +188,13 @@ public class GlobalExceptionHandler {
      * The contract's {@code FieldError.rule} for Jakarta's own annotations only, whose validators are not ours. Every
      * annotation of ours reports its rule from its validator ({@link ViolationRules}) and never goes here.
      */
-    private static FieldRule ruleOf(Annotation constraint) {
+    private static FieldRuleEnum ruleOf(Annotation constraint) {
         return switch (constraint) {
-            case NotNull notNull -> FieldRule.REQUIRED;
-            case Pattern pattern -> FieldRule.PATTERN;
-            case Min min -> FieldRule.MINIMUM;
-            case Max max -> FieldRule.MAXIMUM;
-            default -> throw new IllegalStateException("No FieldRule for " + constraint.annotationType().getName());
+            case NotNull notNull -> FieldRuleEnum.REQUIRED;
+            case Pattern pattern -> FieldRuleEnum.PATTERN;
+            case Min min -> FieldRuleEnum.MINIMUM;
+            case Max max -> FieldRuleEnum.MAXIMUM;
+            default -> throw new IllegalStateException("No FieldRuleEnum for " + constraint.annotationType().getName());
         };
     }
 

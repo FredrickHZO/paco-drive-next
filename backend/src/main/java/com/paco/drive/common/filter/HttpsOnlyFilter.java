@@ -3,7 +3,7 @@ package com.paco.drive.common.filter;
 import com.paco.drive.common.api.CurrentClient;
 import com.paco.drive.common.api.HeaderNames;
 import com.paco.drive.common.config.HttpConfig;
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import com.paco.drive.common.error.PacoException;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +28,6 @@ public class HttpsOnlyFilter {
             return;
         }
 
-        throw PacoException.invalidField(FIELD, FieldRule.HTTPS_REQUIRED, "HTTPS required");
+        throw PacoException.invalidField(FIELD, FieldRuleEnum.HTTPS_REQUIRED, "HTTPS required");
     }
 }

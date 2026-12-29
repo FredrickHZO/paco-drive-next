@@ -75,7 +75,7 @@ A class that answers none of them is rethought, never parked in a generic `utils
 | Subfolder | Contents |
 |---|---|
 | `api` | `ApiResult` (the success envelope controllers return), `ErrorEnvelope`, `FieldError`, `CurrentRequestId` (the requestId of the current request, for the envelopes). |
-| `enums` | Cross-cutting enums: `SuccessCode`, `ErrorCode` (the contract's `x-paco-codes`), `FieldRule` (the `FieldError.rule` values). |
+| `enums` | Cross-cutting enums: `SuccessCodeEnum`, `ErrorCodeEnum` (the contract's `x-paco-codes`), `FieldRuleEnum` (the `FieldError.rule` values). |
 | `error` | `PacoException` and the single central exception mapper. |
 | `filter` | **Every HTTP filter, and nothing else.** Their priorities live only in `FilterOrder`. |
 | `logging` | Redaction of secrets, and the `@Logged` interceptor (a CDI interceptor, not an HTTP filter). |
@@ -122,8 +122,8 @@ always knows where things go:
 | `dto/response` | Response `data` payloads, as the contract defines them. |
 | `mapper` | Hand-written mappers (CDI beans), called only as the facade's last step: build every response DTO, from an entity, configuration or a model. |
 | `model` | Rare: an internal result that is neither an entity nor a response DTO (for example a resolved name plus whether it was auto-renamed). |
-| `enums` | Enums of this feature (`NodeType`, `ArchiveStatus`, ...). |
-| `error` | Exceptions extending `PacoException`, wherever a named type adds clarity or custom behaviour (a `dontRollbackOn`, a `catch`): `<Fact>PacoException`, for example `TokenReusedPacoException`, so a search for `PacoException` finds all of ours and nothing else. The constructor fixes the `ErrorCode` and `details`, so nobody can build it wrong. A plain failure stays `new PacoException(ErrorCode.X)`. One that several features recognise goes in `common/error`. |
+| `enums` | Enums of this feature (`NodeTypeEnum`, `ArchiveStatus`, ...). |
+| `error` | Exceptions extending `PacoException`, wherever a named type adds clarity or custom behaviour (a `dontRollbackOn`, a `catch`): `<Fact>PacoException`, for example `TokenReusedPacoException`, so a search for `PacoException` finds all of ours and nothing else. The constructor fixes the `ErrorCodeEnum` and `details`, so nobody can build it wrong. A plain failure stays `new PacoException(ErrorCodeEnum.X)`. One that several features recognise goes in `common/error`. |
 | `config` | The feature's configuration: an `@ApplicationScoped` class of `@ConfigProperty` fields (`AuthConfig`). |
 | `validation` | Custom validators (annotation + validator class) for rules the standard annotations cannot express. |
 
@@ -199,7 +199,7 @@ If a flow fits neither the default nor this exception, stop and ask the owner in
 
 ## Validation and the code catalog
 
-- **Catalog:** `SuccessCode` and `ErrorCode` are hand-written enums, each value carrying its code, reason and HTTP
+- **Catalog:** `SuccessCodeEnum` and `ErrorCodeEnum` are hand-written enums, each value carrying its code, reason and HTTP
   status from `x-paco-codes`, kept in sync with the contract by hand in the same change.
 - **Request validation:** Bean Validation annotations on the request DTOs (`@NotNull`, `@MaxCharacters(255)`,
   `@Pattern(regexp = "...")`, ...) taken from the contract's constraints. String lengths use `@MaxCharacters`
@@ -240,16 +240,17 @@ This document only fixes those rules; the scripts themselves are written by the 
   | Interface | prefix `I` | `IFileStorage`, `IThumbnailGenerator` |
   | DTO | prefix `Dto`, suffix `Request` or `Response` | `DtoServerInfoResponse`, `DtoCreateFolderRequest` |
   | Entity | suffix `Entity` | `NodeEntity`, `UserEntity` |
+  | Enum | suffix `Enum`, always | `NodeTypeEnum`, `ErrorCodeEnum` |
 
   Annotations (`@Logged`) take no `I`. Other classes are named by role: `...Controller`, `...Facade`, `...Service`,
   `...Repository`, `...Mapper`.
 - **No "smart" one-liners.** The result of a facade, service or repository call always goes into its own local
   variable on its own line, and that variable is then passed on. Never pass such a call directly as an argument or
   chain on it: every intermediate value must be visible in the debugger. Constants and simple getters may be passed
-  inline (`ApiResult.of(SuccessCode.OK, response)`).
+  inline (`ApiResult.of(SuccessCodeEnum.OK, response)`).
   ```java
   DtoServerInfoResponse response = serverFacade.getServerInfo();
-  return ApiResult.of(SuccessCode.OK, response);
+  return ApiResult.of(SuccessCodeEnum.OK, response);
   ```
 - **Rate limits:** every limit has its own `<Feature>…RateLimitService` (`AuthLoginRateLimitService`,
   `MePasswordRateLimitService`), whatever its size, built on `common/ratelimit/FailureRateLimiter`: the limit of an
@@ -258,7 +259,7 @@ This document only fixes those rules; the scripts themselves are written by the 
 - **Constants:** one used by a single class stays `private static final` in that class, next to its use
   (`AuthAccessTokenService.LIFETIME`): reading the class shows the value. One shared by several classes, or a value
   that appears in more than one place (a prefix also written in a regex, a header name, a path), gets one home named
-  for what it holds: `Prefix` (every ID and token prefix), `HeaderNames`, `IdGenerator.regexOf`. Never a generic
+  for what it holds: `PrefixEnum` (every ID and token prefix), `HeaderNames`, `IdGenerator.regexOf`. Never a generic
   `Constants` class. Two equal values that are separate decisions (the 32 bytes of a key and of a token) stay separate.
   Values someone may want to change without a deploy go in configuration, not in constants.
 - Builders put `.builder()` on its own line, one call per line, indented by 4 spaces.
@@ -305,7 +306,7 @@ Interfaces only where there is a real reason:
 
 ## Errors
 
-- Services throw one exception type, `PacoException`, carrying an `ErrorCode` from the catalog and optional
+- Services throw one exception type, `PacoException`, carrying an `ErrorCodeEnum` from the catalog and optional
   `details` (the contract's `ErrorDetails`) or field `errors`.
 - One central exception mapper turns every exception into the response the contract defines:
   - `PacoException` → its HTTP status and the error envelope;

@@ -11,7 +11,7 @@ import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
-import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import com.paco.drive.features.auth.error.AccountDisabledPacoException;
 import com.paco.drive.features.auth.error.InvalidCredentialsPacoException;
 import com.paco.drive.common.error.UnauthenticatedPacoException;
@@ -124,7 +124,7 @@ public class AuthFacade implements ISessionVerifier {
             String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.getToken());
             SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.getTransport());
             LogContext.putSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
-            authSessionService.end(session, SessionEndCause.LOGGED_OUT, now);
+            authSessionService.end(session, SessionEndCauseEnum.LOGGED_OUT, now);
         } catch (UnauthenticatedPacoException | SessionRevokedPacoException nothingToEnd) {
             // Missing, unknown, sent through the other transport, or its session already ended: nothing changes.
         }

@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum RefreshTokenTransport {
+public enum RefreshTokenTransportEnum {
 
     COOKIE("cookie"),
     BODY("body");

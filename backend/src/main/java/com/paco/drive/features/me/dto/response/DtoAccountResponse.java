@@ -1,6 +1,6 @@
 package com.paco.drive.features.me.dto.response;
 
-import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.enums.AccountRoleEnum;
 import lombok.Data;
 
 /**
@@ -12,7 +12,7 @@ public class DtoAccountResponse {
     private String id;
     private String username;
     private String displayName;
-    private AccountRole role;
+    private AccountRoleEnum role;
     private Permissions permissions;
 
     /** Null means unlimited (admin only): written as null, never left out. */

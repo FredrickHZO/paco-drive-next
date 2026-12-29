@@ -6,7 +6,7 @@ import com.paco.drive.features.admin.dto.response.DtoSettingsResponse;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.entity.SettingsEntity;
-import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.enums.AccountRoleEnum;
 import com.paco.drive.features.admin.model.AccountUpdate;
 import com.paco.drive.features.me.mapper.MeMapper;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
@@ -70,7 +70,7 @@ public class AdminMapper {
         account.setId(id);
         account.setUsername(username);
         account.setDisplayName(displayName);
-        account.setRole(AccountRole.USER);
+        account.setRole(AccountRoleEnum.USER);
         account.setCanRead(canRead);
         account.setCanWrite(canWrite);
         account.setQuotaBytes(quotaBytes);

@@ -1,6 +1,6 @@
 package com.paco.drive.common.filter;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.security.AdminOnly;
 import com.paco.drive.common.security.CurrentSession;
@@ -25,6 +25,6 @@ public class AdminOnlyFilter {
             return;
         }
 
-        throw new PacoException(ErrorCode.ADMIN_REQUIRED);
+        throw new PacoException(ErrorCodeEnum.ADMIN_REQUIRED);
     }
 }

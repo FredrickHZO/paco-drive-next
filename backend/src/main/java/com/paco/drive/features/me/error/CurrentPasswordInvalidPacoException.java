@@ -1,6 +1,6 @@
 package com.paco.drive.features.me.error;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 
 /**
@@ -9,6 +9,6 @@ import com.paco.drive.common.error.PacoException;
 public class CurrentPasswordInvalidPacoException extends PacoException {
 
     public CurrentPasswordInvalidPacoException() {
-        super(ErrorCode.CURRENT_PASSWORD_INVALID);
+        super(ErrorCodeEnum.CURRENT_PASSWORD_INVALID);
     }
 }

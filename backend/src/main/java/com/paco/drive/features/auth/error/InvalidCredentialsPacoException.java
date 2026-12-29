@@ -1,6 +1,6 @@
 package com.paco.drive.features.auth.error;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 
 /**
@@ -9,6 +9,6 @@ import com.paco.drive.common.error.PacoException;
 public class InvalidCredentialsPacoException extends PacoException {
 
     public InvalidCredentialsPacoException() {
-        super(ErrorCode.INVALID_CREDENTIALS);
+        super(ErrorCodeEnum.INVALID_CREDENTIALS);
     }
 }

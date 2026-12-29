@@ -1,6 +1,6 @@
 package com.paco.drive.features.admin.entity;
 
-import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.enums.AccountRoleEnum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -29,7 +29,7 @@ public class AccountEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    private AccountRole role;
+    private AccountRoleEnum role;
 
     @Column(name = "can_read")
     private Boolean canRead;

@@ -1,7 +1,7 @@
 package com.paco.drive.features.auth.dto.request;
 
 import com.paco.drive.common.validation.MaxCharacters;
-import com.paco.drive.features.auth.enums.RefreshTokenTransport;
+import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
@@ -24,7 +24,7 @@ public class DtoLoginRequest {
 
     /** {@code cookie} for the web app, {@code body} for native apps; fixed for the life of the session. */
     @NotNull
-    private RefreshTokenTransport refreshTokenTransport;
+    private RefreshTokenTransportEnum refreshTokenTransport;
 
     /** Optional label of the session in the logs, for example "Pixel 9". */
     @MaxCharacters(100)

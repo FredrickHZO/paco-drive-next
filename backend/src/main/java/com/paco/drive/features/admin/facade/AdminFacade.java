@@ -17,7 +17,7 @@ import com.paco.drive.features.admin.model.AccountUpdate;
 import com.paco.drive.features.admin.service.AdminAccountPasswordService;
 import com.paco.drive.features.admin.service.AdminSettingsService;
 import com.paco.drive.features.admin.service.AdminAccountService;
-import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.enums.SessionEndCauseEnum;
 import com.paco.drive.features.auth.service.AuthSessionService;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.service.SpacesCreationService;
@@ -97,7 +97,7 @@ public class AdminFacade {
         }
 
         if (update.isDisabledNow()) {
-            authSessionService.endAll(account, SessionEndCause.ACCOUNT_DISABLED, now);
+            authSessionService.endAll(account, SessionEndCauseEnum.ACCOUNT_DISABLED, now);
         }
 
         SpaceEntity space = spacesQuotaService.findOwnedBy(account);
@@ -113,7 +113,7 @@ public class AdminFacade {
         AccountEntity account = adminAccountService.lockExisting(userId);
         adminAccountPasswordService.requireResettable(account);
         adminAccountPasswordService.setPassword(account, request.getNewPassword());
-        authSessionService.endAll(account, SessionEndCause.PASSWORD_RESET, now);
+        authSessionService.endAll(account, SessionEndCauseEnum.PASSWORD_RESET, now);
     }
 
     @Transactional

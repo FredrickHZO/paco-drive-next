@@ -1,6 +1,6 @@
 package com.paco.drive.common.validation;
 
-import com.paco.drive.common.enums.FieldRule;
+import com.paco.drive.common.enums.FieldRuleEnum;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ConstraintViolation;
 import java.util.Optional;
@@ -16,7 +16,7 @@ public final class ViolationRules {
     private ViolationRules() {}
 
     /** Replaces the default violation with one that carries the rule. */
-    public static void report(ConstraintValidatorContext context, FieldRule rule, String message) {
+    public static void report(ConstraintValidatorContext context, FieldRuleEnum rule, String message) {
         HibernateConstraintValidatorContext hibernateContext = context.unwrap(HibernateConstraintValidatorContext.class);
         hibernateContext.disableDefaultConstraintViolation();
         hibernateContext.withDynamicPayload(rule);
@@ -24,9 +24,9 @@ public final class ViolationRules {
     }
 
     /** The rule a validator attached, if any. */
-    public static Optional<FieldRule> reportedBy(ConstraintViolation<?> violation) {
+    public static Optional<FieldRuleEnum> reportedBy(ConstraintViolation<?> violation) {
         HibernateConstraintViolation<?> hibernateViolation = violation.unwrap(HibernateConstraintViolation.class);
-        FieldRule rule = hibernateViolation.getDynamicPayload(FieldRule.class);
+        FieldRuleEnum rule = hibernateViolation.getDynamicPayload(FieldRuleEnum.class);
         return Optional.ofNullable(rule);
     }
 }

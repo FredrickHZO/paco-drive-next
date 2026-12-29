@@ -8,7 +8,7 @@ import com.paco.drive.common.pagination.PageMapper;
 import com.paco.drive.common.pagination.SortOrderEnum;
 import com.paco.drive.features.nodes.entity.NodeEntity;
 import com.paco.drive.features.nodes.enums.NodeSortEnum;
-import com.paco.drive.features.nodes.enums.NodeType;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import com.paco.drive.features.nodes.mapper.NodesMapper;
 import com.paco.drive.features.nodes.model.ListingPosition;
 import com.paco.drive.features.nodes.repository.NodeRepository;
@@ -87,7 +87,7 @@ public class NodesListingService {
         position.put(TYPE, last.getType().name());
         position.put(ID, last.getId());
         position.put(NAME, last.getName());
-        if (last.getType() == NodeType.FILE) {
+        if (last.getType() == NodeTypeEnum.FILE) {
             position.put(SIZE_BYTES, last.getSizeBytes().toString());
             position.put(MODIFIED_AT, last.getModifiedAt().toString());
             position.put(MIME_TYPE, last.getMimeType());
@@ -114,7 +114,7 @@ public class NodesListingService {
 
     private boolean isFile(Map<String, String> position) {
         String type = pageCursorCodec.requireValue(position, TYPE);
-        return type.equals(NodeType.FILE.name());
+        return type.equals(NodeTypeEnum.FILE.name());
     }
 
     private ListingPosition folderPositionOf(Map<String, String> position) {

@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum FieldRule {
+public enum FieldRuleEnum {
 
     REQUIRED("required"),
     TYPE("type"),

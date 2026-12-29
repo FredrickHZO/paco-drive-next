@@ -1,7 +1,7 @@
 package com.paco.drive.features.nodes.error;
 
 import com.paco.drive.common.api.ErrorEnvelope;
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 import com.paco.drive.common.error.PacoException;
 
 /**
@@ -11,7 +11,7 @@ import com.paco.drive.common.error.PacoException;
 public class NodeNotFoundPacoException extends PacoException {
 
     public NodeNotFoundPacoException(String nodeId) {
-        super(ErrorCode.NOT_FOUND, details(nodeId));
+        super(ErrorCodeEnum.NOT_FOUND, details(nodeId));
     }
 
     private static ErrorEnvelope.Details details(String nodeId) {

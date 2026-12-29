@@ -1,6 +1,6 @@
 package com.paco.drive.common.error;
 
-import com.paco.drive.common.enums.ErrorCode;
+import com.paco.drive.common.enums.ErrorCodeEnum;
 
 /**
  * UNAUTHENTICATED: no credentials, a malformed access token, or no refresh token through the session's transport.
@@ -9,6 +9,6 @@ import com.paco.drive.common.enums.ErrorCode;
 public class UnauthenticatedPacoException extends PacoException {
 
     public UnauthenticatedPacoException() {
-        super(ErrorCode.UNAUTHENTICATED);
+        super(ErrorCodeEnum.UNAUTHENTICATED);
     }
 }

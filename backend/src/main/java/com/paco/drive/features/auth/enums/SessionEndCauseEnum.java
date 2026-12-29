@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @RequiredArgsConstructor
-public enum SessionEndCause {
+public enum SessionEndCauseEnum {
 
     LOGGED_OUT("loggedOut"),
     PASSWORD_CHANGED("passwordChanged"),
