@@ -1,15 +1,16 @@
 package com.paco.drive.features.auth.service;
 
-import com.paco.drive.common.api.ErrorEnvelope;
-import com.paco.drive.common.enums.ErrorCode;
-import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.id.IdGenerator;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.repository.AccountRepository;
+import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
 import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
+import com.paco.drive.features.auth.error.SessionRevokedPacoException;
+import com.paco.drive.features.auth.error.TokenReusedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
 import com.paco.drive.features.auth.repository.SessionRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -50,21 +51,49 @@ public class AuthSessionService {
     public SessionEntity requireLive(String sessionId) {
         SessionEntity session = sessionRepository.findById(sessionId);
         if (session == null) {
-            throw revoked(SessionEndCause.INVALID_TOKEN);
+            throw new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN);
         }
 
         if (session.getEndedAt() != null) {
-            throw revoked(session.getEndCause());
+            throw new SessionRevokedPacoException(session.getEndCause());
         }
 
         return session;
     }
 
-    private static PacoException revoked(SessionEndCause cause) {
-        ErrorEnvelope.Details details = ErrorEnvelope.Details
-            .builder()
-            .cause(cause.getValue())
-            .build();
-        return new PacoException(ErrorCode.SESSION_REVOKED, details);
+    /**
+     * The token's session, locked until the transaction ends, if the token may refresh it: sent through the session's
+     * transport (otherwise it counts as missing and revokes nothing) and the session is live.
+     */
+    public SessionEntity lockForRefresh(String sessionId, RefreshTokenTransport presentedTransport) {
+        SessionEntity session = sessionRepository.findByIdForUpdate(sessionId);
+        if (session.getTransport() != presentedTransport) {
+            throw new RefreshUnauthenticatedPacoException();
+        }
+
+        if (session.getEndedAt() != null) {
+            throw new SessionRevokedPacoException(session.getEndCause());
+        }
+
+        return session;
+    }
+
+    /** A rotated token past its grace means it was stolen: the whole session ends. */
+    public void endIfReused(SessionEntity session, RefreshTokenEntity presented, Instant now) {
+        if (presented.getRotatedAt() == null) {
+            return;
+        }
+
+        Instant graceEnd = presented.getRotatedAt().plus(AuthRefreshTokenService.GRACE);
+        if (now.isBefore(graceEnd)) {
+            return;
+        }
+
+        session.setEndedAt(now);
+        session.setEndCause(SessionEndCause.TOKEN_REUSED);
+        sessionRepository.persist(session);
+
+        log.warnf("Session %s ended: a rotated refresh token was reused", session.getId());
+        throw new TokenReusedPacoException();
     }
 }

@@ -1,9 +1,15 @@
 package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.features.auth.dto.request.DtoRefreshRequest;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
+import com.paco.drive.features.auth.enums.RefreshTokenTransport;
+import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
+import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
+import com.paco.drive.features.auth.model.PresentedRefreshToken;
 import com.paco.drive.features.auth.repository.RefreshTokenRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +20,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -26,9 +34,13 @@ public class AuthRefreshTokenService {
 
     public static final Duration LIFETIME = Duration.ofDays(30);
 
+    /** A rotated token still refreshes for this long: two tabs, a retried request. */
+    public static final Duration GRACE = Duration.ofSeconds(30);
+
     private static final String PREFIX = "rt_";
     private static final int RANDOM_BYTES = 32;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final Pattern FORMAT = Pattern.compile("^rt_[A-Za-z0-9_-]{43}$");
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthMapper authMapper;
@@ -54,5 +66,53 @@ public class AuthRefreshTokenService {
             // Every JDK ships SHA-256: this cannot happen.
             throw new IllegalStateException("SHA-256 unavailable", exception);
         }
+    }
+
+    /** The token a request presented: the cookie wins when both are sent (contract); with neither, UNAUTHENTICATED. */
+    public PresentedRefreshToken requirePresented(String cookieToken, DtoRefreshRequest request) {
+        if (cookieToken != null && !cookieToken.isEmpty()) {
+            return authMapper.toPresentedRefreshToken(cookieToken, RefreshTokenTransport.COOKIE);
+        }
+
+        if (request != null && request.getRefreshToken() != null) {
+            return authMapper.toPresentedRefreshToken(request.getRefreshToken(), RefreshTokenTransport.BODY);
+        }
+
+        throw new RefreshUnauthenticatedPacoException();
+    }
+
+    /** The session a presented token belongs to; a malformed or unknown token is SESSION_REVOKED (invalidToken). */
+    public String requireSessionIdOf(String token) {
+        if (!FORMAT.matcher(token).matches()) {
+            throw new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN);
+        }
+
+        Optional<String> sessionId = refreshTokenRepository.findSessionIdByTokenHash(sha256Hex(token));
+        return sessionId.orElseThrow(() -> new SessionRevokedPacoException(SessionEndCause.INVALID_TOKEN));
+    }
+
+    /** The presented token's row, read after its session is locked. */
+    public RefreshTokenEntity findPresented(String token) {
+        RefreshTokenEntity presented = refreshTokenRepository.findById(sha256Hex(token));
+        return presented;
+    }
+
+    /** An expired token, rotated or not, is SESSION_REVOKED (expired) and revokes nothing. */
+    public void requireNotExpired(RefreshTokenEntity presented, Instant now) {
+        if (now.isBefore(presented.getExpiresAt())) {
+            return;
+        }
+
+        throw new SessionRevokedPacoException(SessionEndCause.EXPIRED);
+    }
+
+    /** Rotates the session's current token, whichever token was presented, and returns the new one in clear. */
+    public String rotateCurrent(SessionEntity session, Instant now, Instant expiresAt) {
+        RefreshTokenEntity current = refreshTokenRepository.findCurrent(session);
+        current.setRotatedAt(now);
+        refreshTokenRepository.persist(current);
+
+        String token = issue(session, now, expiresAt);
+        return token;
     }
 }

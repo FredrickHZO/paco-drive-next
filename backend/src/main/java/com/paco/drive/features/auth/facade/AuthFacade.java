@@ -5,12 +5,19 @@ import com.paco.drive.common.security.ISessionVerifier;
 import com.paco.drive.common.security.VerifiedSession;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.dto.request.DtoLoginRequest;
+import com.paco.drive.features.auth.dto.request.DtoRefreshRequest;
 import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
+import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
+import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
+import com.paco.drive.features.auth.error.SessionRevokedPacoException;
+import com.paco.drive.features.auth.error.TokenReusedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
+import com.paco.drive.features.auth.model.PresentedRefreshToken;
 import com.paco.drive.features.auth.service.AuthAccessTokenService;
 import com.paco.drive.features.auth.service.AuthCredentialsService;
 import com.paco.drive.features.auth.service.AuthRefreshTokenService;
+import com.paco.drive.features.auth.service.AuthRefreshTransportService;
 import com.paco.drive.features.auth.service.AuthSessionService;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import com.paco.drive.features.me.mapper.MeMapper;
@@ -18,6 +25,7 @@ import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.service.SpacesQuotaService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.core.HttpHeaders;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -32,6 +40,7 @@ public class AuthFacade implements ISessionVerifier {
     private final AuthSessionService authSessionService;
     private final AuthAccessTokenService authAccessTokenService;
     private final AuthRefreshTokenService authRefreshTokenService;
+    private final AuthRefreshTransportService authRefreshTransportService;
     private final SpacesQuotaService spacesQuotaService;
     private final AuthMapper authMapper;
     private final MeMapper meMapper;
@@ -43,19 +52,43 @@ public class AuthFacade implements ISessionVerifier {
         AccountEntity account = authCredentialsService.check(request.getUsername(), request.getPassword());
         SessionEntity session = authSessionService.login(account, request.getRefreshTokenTransport(), request.getDeviceName(), now);
 
+        // Whole seconds, like the cookie's Max-Age.
+        Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+        String refreshToken = authRefreshTokenService.issue(session, now, refreshTokenExpiresAt);
+
         // Whole seconds, like the expiry inside the token.
         Instant accessTokenExpiresAt = now.plus(AuthAccessTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
         String accessToken = authAccessTokenService.issue(session, accessTokenExpiresAt);
 
-        Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
-        String refreshToken = authRefreshTokenService.issue(session, now, refreshTokenExpiresAt);
-
-        SpaceEntity space = spacesQuotaService.findOwnedBy(account);
-        long usedBytes = spacesQuotaService.usedBytes(space, now);
-
-        DtoAccountResponse accountResponse = meMapper.toAccountResponse(account, space, usedBytes);
-        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, session.getTransport(), accountResponse);
+        DtoSessionResponse response = buildSessionResponse(session, account, accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, now);
         return response;
+    }
+
+    // The end of a reused session must be committed although the refresh answers with that error; every other error rolls back.
+    @Transactional(dontRollbackOn = TokenReusedPacoException.class)
+    public DtoSessionResponse refresh(String cookieToken, DtoRefreshRequest request) {
+        try {
+            Instant now = clock.instant();
+            PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
+            String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.token());
+            SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
+
+            RefreshTokenEntity presented = authRefreshTokenService.findPresented(presentedToken.token());
+            authRefreshTokenService.requireNotExpired(presented, now);
+            authSessionService.endIfReused(session, presented, now);
+
+            Instant refreshTokenExpiresAt = now.plus(AuthRefreshTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+            String refreshToken = authRefreshTokenService.rotateCurrent(session, now, refreshTokenExpiresAt);
+
+            Instant accessTokenExpiresAt = now.plus(AuthAccessTokenService.LIFETIME).truncatedTo(ChronoUnit.SECONDS);
+            String accessToken = authAccessTokenService.issue(session, accessTokenExpiresAt);
+
+            DtoSessionResponse response = buildSessionResponse(session, session.getAccount(), accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, now);
+            return response;
+        } catch (RefreshUnauthenticatedPacoException | SessionRevokedPacoException exception) {
+            // A 401 on refresh clears the cookie (contract).
+            throw exception.withResponseHeader(HttpHeaders.SET_COOKIE, authRefreshTransportService.cleared());
+        }
     }
 
     /** The bearer check of every protected endpoint, called by BearerAuthFilter. */
@@ -69,5 +102,26 @@ public class AuthFacade implements ISessionVerifier {
 
         VerifiedSession verifiedSession = authMapper.toVerifiedSession(session);
         return verifiedSession;
+    }
+
+    // Login and refresh answer the same way. Reads and maps only: what an endpoint issues or writes stays in the endpoint.
+    private DtoSessionResponse buildSessionResponse(
+        SessionEntity session,
+        AccountEntity account,
+        String accessToken,
+        Instant accessTokenExpiresAt,
+        String refreshToken,
+        Instant refreshTokenExpiresAt,
+        Instant now
+    ) {
+        SpaceEntity space = spacesQuotaService.findOwnedBy(account);
+        long usedBytes = spacesQuotaService.usedBytes(space, now);
+
+        String bodyRefreshToken = authRefreshTransportService.bodyTokenFor(session.getTransport(), refreshToken);
+        String refreshCookieHeader = authRefreshTransportService.setCookieFor(session.getTransport(), refreshToken, refreshTokenExpiresAt);
+
+        DtoAccountResponse accountResponse = meMapper.toAccountResponse(account, space, usedBytes);
+        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, bodyRefreshToken, refreshTokenExpiresAt, refreshCookieHeader, accountResponse);
+        return response;
     }
 }

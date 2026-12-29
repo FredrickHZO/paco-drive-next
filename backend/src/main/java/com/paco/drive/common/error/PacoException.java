@@ -3,12 +3,14 @@ package com.paco.drive.common.error;
 import com.paco.drive.common.api.ErrorEnvelope;
 import com.paco.drive.common.api.FieldError;
 import com.paco.drive.common.enums.ErrorCode;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 
 /**
- * The only exception services throw when a rule fails, and the form every error takes before
- * {@link GlobalExceptionHandler} renders it. The message is always the catalog's.
+ * The only exception services throw when a rule fails (itself or a named subclass), and the form every error takes
+ * before {@link GlobalExceptionHandler} renders it. The message is always the catalog's.
  */
 @Getter
 public class PacoException extends RuntimeException {
@@ -16,6 +18,9 @@ public class PacoException extends RuntimeException {
     private final ErrorCode code;
     private final List<FieldError> errors;
     private final ErrorEnvelope.Details details;
+
+    /** Headers the error response must carry, written as they are (a cleared cookie, Retry-After). */
+    private final Map<String, String> responseHeaders = new LinkedHashMap<>();
 
     public PacoException(ErrorCode code) {
         this(code, List.of(), null);
@@ -34,5 +39,10 @@ public class PacoException extends RuntimeException {
         this.code = code;
         this.errors = List.copyOf(errors);
         this.details = details;
+    }
+
+    public PacoException withResponseHeader(String name, String value) {
+        responseHeaders.put(name, value);
+        return this;
     }
 }

@@ -28,6 +28,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.lang.annotation.Annotation;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
@@ -140,11 +141,16 @@ public class GlobalExceptionHandler {
             .details(error.getDetails())
             .build();
 
-        return Response
+        Response.ResponseBuilder response = Response
             .status(code.getHttpStatus())
             .type(MediaType.APPLICATION_JSON_TYPE)
-            .entity(body)
-            .build();
+            .entity(body);
+
+        for (Map.Entry<String, String> header : error.getResponseHeaders().entrySet()) {
+            response.header(header.getKey(), header.getValue());
+        }
+
+        return response.build();
     }
 
     private static PacoException fieldError(String field, FieldRule rule, String message) {

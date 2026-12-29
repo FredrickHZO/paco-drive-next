@@ -22,7 +22,7 @@ public class DtoSessionResponse {
     private Instant refreshTokenExpiresAt;
     private DtoAccountResponse account;
 
-    /** Only for the {@code cookie} transport: the controller puts it in Set-Cookie, never in the body. */
+    /** The Set-Cookie value, for the cookie transport only; the controller writes it as a header, never in the body. */
     @JsonIgnore
-    private String cookieRefreshToken;
+    private String refreshCookieHeader;
 }

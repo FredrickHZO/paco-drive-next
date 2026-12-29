@@ -6,6 +6,7 @@ import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
+import com.paco.drive.features.auth.model.PresentedRefreshToken;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
@@ -49,28 +50,28 @@ public class AuthMapper {
     public DtoSessionResponse toSessionResponse(
         String accessToken,
         Instant accessTokenExpiresAt,
-        String refreshToken,
+        String bodyRefreshToken,
         Instant refreshTokenExpiresAt,
-        RefreshTokenTransport transport,
+        String refreshCookieHeader,
         DtoAccountResponse account
     ) {
         DtoSessionResponse response = new DtoSessionResponse();
         response.setAccessToken(accessToken);
         response.setAccessTokenExpiresAt(accessTokenExpiresAt);
+        response.setRefreshToken(bodyRefreshToken);
         response.setRefreshTokenExpiresAt(refreshTokenExpiresAt);
         response.setAccount(account);
-
-        // With the cookie transport the token travels only in Set-Cookie, never in the body.
-        switch (transport) {
-            case BODY -> response.setRefreshToken(refreshToken);
-            case COOKIE -> response.setCookieRefreshToken(refreshToken);
-        }
-
+        response.setRefreshCookieHeader(refreshCookieHeader);
         return response;
     }
 
     public VerifiedSession toVerifiedSession(SessionEntity session) {
         VerifiedSession verifiedSession = new VerifiedSession(session.getAccount().getId(), session.getId());
         return verifiedSession;
+    }
+
+    public PresentedRefreshToken toPresentedRefreshToken(String token, RefreshTokenTransport transport) {
+        PresentedRefreshToken presented = new PresentedRefreshToken(token, transport);
+        return presented;
     }
 }

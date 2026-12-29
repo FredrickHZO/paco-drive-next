@@ -123,6 +123,8 @@ always knows where things go:
 | `mapper` | Hand-written mappers (CDI beans), called only as the facade's last step: build every response DTO, from an entity, configuration or a model. |
 | `model` | Rare: an internal result that is neither an entity nor a response DTO (for example a resolved name plus whether it was auto-renamed). |
 | `enums` | Enums of this feature (`NodeType`, `ArchiveStatus`, ...). |
+| `error` | Exceptions extending `PacoException`, wherever a named type adds clarity or custom behaviour (a `dontRollbackOn`, a `catch`): `<Fact>PacoException`, for example `TokenReusedPacoException`, so a search for `PacoException` finds all of ours and nothing else. The constructor fixes the `ErrorCode` and `details`, so nobody can build it wrong. A plain failure stays `new PacoException(ErrorCode.X)`. One that several features recognise goes in `common/error`. |
+| `config` | The feature's configuration: an `@ApplicationScoped` class of `@ConfigProperty` fields (`AuthConfig`). |
 | `validation` | Custom validators (annotation + validator class) for rules the standard annotations cannot express. |
 
 `uploads` also has a `tus` subfolder for protocol details (headers, `X-HTTP-Method-Override`, bodyless `HEAD`
@@ -152,6 +154,9 @@ timer / startup  →  job         →  facade  →  services  →  repositories
   No business rules and no `if` on business data beyond choosing which service to call
   next. The facade method is the **transaction boundary** (`@Transactional`), so every endpoint succeeds fully or
   changes nothing, as the contract requires.
+  A private helper shared by several endpoints of a facade (`buildSessionResponse`) may only **read and map**: every
+  step that issues or writes something (a session, a token, a row) stays in the endpoint method, so reading that method
+  shows everything the endpoint produces. Name the helper by what it builds, never `toXxx` (that is a mapper's name).
 - **Service:** all business logic. Each service does one specific thing: a check, a database read or write, a
   transformation, an enrichment. Services throw `PacoException` when a rule fails. Services may call repositories,
   `common` and `infrastructure`.
