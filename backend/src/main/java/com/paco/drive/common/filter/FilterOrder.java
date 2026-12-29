@@ -33,10 +33,13 @@ public final class FilterOrder {
 
     // Response filters: the HIGHER value runs FIRST (JAX-RS reverses the order on the way out).
 
-    /** 1st: completes the success envelope and sets its status. */
+    /** First: completes the success envelope and sets its status. */
     public static final int RESPONSE_API_RESULT = Priorities.USER + 100;
 
-    /** 2nd: the line out, with the final status. */
+    /** Then: tus endpoints carry Tus-Resumable, errors included. */
+    public static final int RESPONSE_TUS_HEADERS = Priorities.USER + 50;
+
+    /** Then: the line out, with the final status. */
     public static final int RESPONSE_ACCESS_LOG = Priorities.USER + 10;
 
     /** Last: the header, then the requestId leaves the log context. */
