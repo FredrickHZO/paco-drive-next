@@ -8,9 +8,13 @@ web
 
 A native mobile app is the planned next step. The web app should stay compatible with that path (for example, a backend API that a native client can also use).
 
+- **Responsive:** the web app is fully usable on phones, tablets and desktops, independently of the native app.
+- **Languages:** Italian and English, through proper internationalisation (no hard-coded user-facing text; locale-aware
+  dates, numbers and sizes; plural rules). The user picks the language; the browser's language is the default.
+
 ## Stack
 
-React / Next.js (user's choice). Backend: Java + Quarkus with PostgreSQL (see `docs/implementation/backend-architecture.md`).
+React single-page application built with Vite, served as static files by the reverse proxy. Backend: Java + Quarkus with PostgreSQL (see `docs/implementation/backend-architecture.md`).
 
 ## Users
 

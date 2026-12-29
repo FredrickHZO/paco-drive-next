@@ -4,7 +4,8 @@ A self-hosted file drive for a household, running on the LAN. This is a full rew
 
 Monorepo:
 - `/docs`: contract and documentation.
-- `/backend`: Java + Quarkus API (PostgreSQL). The frontend (React/Next.js) does not exist yet.
+- `/backend`: Java + Quarkus API (PostgreSQL).
+- `/frontend`: React + Vite single-page application (not started yet).
 
 ## Read before working
 

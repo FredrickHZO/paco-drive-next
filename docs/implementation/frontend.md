@@ -7,8 +7,17 @@ Read these first:
 This file covers what the contract cannot say: non-obvious behaviour, flows and traps.
 If this file and the contract disagree, the contract wins; fix this file.
 
-The stack is React / Next.js. A native mobile app will follow and use the same contract, so keep the API
-client and the domain logic free of browser-only assumptions, ideally in a shared package.
+The stack is a React single-page application built with Vite. Every screen sits behind a login, so server-side
+rendering would bring nothing: the production build is a set of static files served by the same reverse proxy as the
+API, with no Node.js process. A native mobile app will follow and use the same contract, so keep the API client and the
+domain logic free of browser-only assumptions, ideally in a shared package.
+
+- **Responsive:** every screen works on phones, tablets and desktops (touch and pointer, narrow and wide), not only
+  the ones the native app will not cover.
+- **Internationalisation:** Italian and English from the start. Every user-facing string goes through the i18n layer,
+  with plural rules and interpolation; dates, numbers and sizes are formatted with `Intl` for the active locale (sizes
+  in binary units, 1 GB = 2^30 bytes, as `PRODUCT.md` says). The browser's language is the default; the user's choice
+  is remembered on the device. Adding a third language must mean adding a translation file, nothing else.
 
 ## Ground rules
 
@@ -291,8 +300,10 @@ client and the domain logic free of browser-only assumptions, ideally in a share
   → strip trailing dots and spaces → reserved names (then re-check 255 bytes) → empty name. Apply the same to folder names in dropped trees.
 - **`httpsRequired`:** the app was opened over plain HTTP; tell the user to use the https address.
 - **`GET /server` fails at start-up:** show "server unreachable" and retry; do not start uploads without its limits.
-- **Development:** proxy only `/api/v1` through Next.js rewrites to the backend over https; `/s/{token}` is a Next.js route
-  served by the app itself. The API sends no CORS headers.
+- **Development:** the Vite dev server proxies only `/api/v1` to the backend, so the app and the API share one origin
+  and the refresh cookie works; `/s/{token}` is a client-side route of the app itself. The API sends no CORS headers.
+  In production the reverse proxy does the same: `/api/v1` to the backend, everything else to the app's static files,
+  with every unknown path falling back to `index.html`.
 
 ## Edge cases (second verification)
 
