@@ -4,6 +4,7 @@ import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.time.Instant;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -23,5 +24,11 @@ public class RefreshTokenRepository implements PanacheRepositoryBase<RefreshToke
     public RefreshTokenEntity findCurrent(SessionEntity session) {
         RefreshTokenEntity current = find("session = ?1 and rotatedAt is null", session).singleResult();
         return current;
+    }
+
+    /** Deletes every token, rotated or not, that expired before the cutoff; returns how many. */
+    public long deleteExpiredBefore(Instant cutoff) {
+        long deleted = delete("expiresAt < ?1", cutoff);
+        return deleted;
     }
 }

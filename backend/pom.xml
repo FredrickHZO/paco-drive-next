@@ -69,6 +69,11 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-validator</artifactId>
         </dependency>
+        <!-- Periodic jobs (jobs/): token and session cleanup, later trash purge and upload expiry. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-scheduler</artifactId>
+        </dependency>
         <!-- Argon2id password verification, pure Java. -->
         <dependency>
             <groupId>org.bouncycastle</groupId>

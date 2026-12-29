@@ -14,6 +14,7 @@ public class IdGenerator {
     public static final String SPACE = "sp_";
     public static final String NODE = "n_";
     public static final String SESSION = "ses_";
+    public static final String JOB_RUN = "job_";
 
     private static final String ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     private static final int RANDOM_CHARACTERS = 22;

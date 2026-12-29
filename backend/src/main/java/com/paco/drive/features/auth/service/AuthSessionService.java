@@ -3,6 +3,7 @@ package com.paco.drive.features.auth.service;
 import com.paco.drive.common.id.IdGenerator;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
+import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.admin.repository.AccountRepository;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
@@ -28,6 +29,7 @@ public class AuthSessionService {
     private final AccountRepository accountRepository;
     private final IdGenerator idGenerator;
     private final AuthMapper authMapper;
+    private final AuthConfig authConfig;
 
     /** A successful login: a new session, and the login time on the account. */
     public SessionEntity login(
@@ -101,5 +103,18 @@ public class AuthSessionService {
         sessionRepository.persist(session);
 
         log.infof("Session %s ended: %s", session.getId(), cause.getValue());
+    }
+
+    /** Ended sessions are kept for a while to answer SESSION_REVOKED with their cause; after that they are deleted. */
+    public void purgeEnded(Instant now) {
+        Instant cutoff = now.minus(authConfig.getCleanupKeepFor());
+        long deleted = sessionRepository.deleteEndedBefore(cutoff);
+        log.infof("Deleted %d sessions ended before %s", deleted, cutoff);
+    }
+
+    /** A live session whose last refresh token was deleted can never be used again: it goes too. */
+    public void purgeAbandoned() {
+        long deleted = sessionRepository.deleteLiveWithoutTokens();
+        log.infof("Deleted %d live sessions without refresh tokens", deleted);
     }
 }

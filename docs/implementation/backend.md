@@ -537,6 +537,12 @@ wins.
 - **Inputs:** a body sent to an operation without one is ignored; ignore `Authorization` on `security: []`
   and refresh-cookie-only operations. A trusted proxy that sends no `X-Forwarded-Proto` means plain HTTP: refuse it.
 - **Rate-limit keys:** IPv6 by /64 prefix; the username key is the ASCII-lowercased username.
+- **Token and session cleanup** (`jobs/AuthCleanupJob`, every `paco.auth.cleanup.every`): deletes refresh tokens
+  expired more than `paco.auth.cleanup.keep-for` ago (rotated or not), sessions ended more than that ago (with their
+  tokens), then live sessions left without any refresh token (about 60 days without a refresh: nobody can use them;
+  their access tokens then answer `invalidToken`). Like every destructive job it skips a run when the wall clock moved
+  more than 5 minutes against the monotonic clock since the previous run; the first run after startup only takes
+  that reference.
 - **Login limits, in practice** (`AuthLoginRateLimitService`): `paco.auth.login-rate-limit.max-failures` and `.window`
   (configuration, not code). Sliding window in memory; each key keeps at most max-failures times, and keys whose failures
   have all expired are dropped once there are many. The IP check comes before the password, so a limited IP costs no

@@ -129,6 +129,14 @@ public class AuthFacade implements ISessionVerifier {
         return clearedCookie;
     }
 
+    /** Called by AuthCleanupJob. Tokens first, so the sessions they leave without tokens go in the same run. */
+    @Transactional
+    public void purgeExpired(Instant now) {
+        authRefreshTokenService.purgeExpired(now);
+        authSessionService.purgeEnded(now);
+        authSessionService.purgeAbandoned();
+    }
+
     /** The bearer check of every protected endpoint, called by BearerAuthFilter. */
     @Override
     @Transactional

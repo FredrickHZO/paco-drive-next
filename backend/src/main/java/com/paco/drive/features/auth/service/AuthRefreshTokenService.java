@@ -1,6 +1,7 @@
 package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
@@ -24,11 +25,13 @@ import java.util.HexFormat;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.jbosslog.JBossLog;
 
 /**
  * Refresh tokens: {@code rt_} + 32 random bytes in base64url. Only their SHA-256 is stored, never the token.
  */
 @Logged
+@JBossLog
 @ApplicationScoped
 @RequiredArgsConstructor
 public class AuthRefreshTokenService {
@@ -45,6 +48,7 @@ public class AuthRefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthMapper authMapper;
+    private final AuthConfig authConfig;
 
     /** Whole seconds, like the cookie's Max-Age. */
     public Instant calculateExpiration(Instant issuedAt) {
@@ -123,5 +127,12 @@ public class AuthRefreshTokenService {
 
         String token = issue(session, now, expiresAt);
         return token;
+    }
+
+    /** Tokens past their expiry are kept for a while to answer expired or tokenReused; after that they are deleted. */
+    public void purgeExpired(Instant now) {
+        Instant cutoff = now.minus(authConfig.getCleanupKeepFor());
+        long deleted = refreshTokenRepository.deleteExpiredBefore(cutoff);
+        log.infof("Deleted %d refresh tokens expired before %s", deleted, cutoff);
     }
 }

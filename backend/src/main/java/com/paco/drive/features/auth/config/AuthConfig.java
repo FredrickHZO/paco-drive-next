@@ -23,4 +23,8 @@ public class AuthConfig {
     /** How far back login failures count, as an ISO-8601 duration (PT15M). */
     @ConfigProperty(name = "paco.auth.login-rate-limit.window")
     Duration loginFailureWindow;
+
+    /** How long refresh tokens past their expiry and ended sessions are kept, so their cause can still be answered. */
+    @ConfigProperty(name = "paco.auth.cleanup.keep-for")
+    Duration cleanupKeepFor;
 }
