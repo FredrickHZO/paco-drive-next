@@ -241,7 +241,6 @@ info:
     | PD-E-3001 | NOT_A_FILE | 409 | Expected a file; for folders, use archives (`/archives`, or `/public/links/{token}/archives` on a link). |
     | PD-E-3002 | ROOT_IMMUTABLE | 409 | A root folder cannot be renamed, moved or moved to the trash through `/nodes` or `/batch`; its name follows the owner's `displayName`. |
     | PD-E-3003 | INVALID_MOVE | 409 | A folder cannot move into itself or its descendants. |
-    | PD-E-3004 | CROSS_SPACE_MOVE | 409 | Nodes cannot move between spaces. |
     | PD-E-3005 | RANGE_NOT_SATISFIABLE | 416 | The range starts at or past the end of a non-empty file (or is `bytes=-0` on a non-empty file). |
     | PD-E-3006 | THUMBNAIL_UNAVAILABLE | 404 | No thumbnail for this node (yet). |
     | **4xxx Uploads** | | | |
@@ -276,7 +275,9 @@ info:
     | PD-E-7003 | ARCHIVE_SOURCE_UNREADABLE | 500 | Some files could not be read, so the whole archive failed; see `details.failedNodes`. Appears only inside an archive's `error`, never as an HTTP response. |
 
     ## Roles and permissions
-    - One **admin** account: unlimited storage, full access to every space, manages accounts and settings; always has both flags.
+    - One **admin** account: unlimited storage in its own space, manages accounts and settings; always has both flags. Other
+      people's spaces are private: the admin sees their quota and usage (`/admin/users`) but never their content, like any
+      other account (their spaces, nodes, trash and links are `NOT_FOUND`).
     - **Users** each own one private space with a byte quota, plus two flags the admin can change at any time:
       - Every account has at least one of the two flags (both `false` is rejected).
       - `read`: download, preview and thumbnail content, create archives and download links.
@@ -2044,7 +2045,7 @@ paths:
       operationId: listSpaces
       x-phase: 1
       summary: List the spaces you can access
-      description: A user gets their own space; the admin gets every space. Ordered by owner username.
+      description: Your own space; the admin too gets only their own (other spaces are private).
       responses:
         "200":
           description: "`OK`."
@@ -2445,12 +2446,11 @@ paths:
       x-phase: 1
       summary: Rename and/or move a node
       description: |-
-        Requires `write`. Moves stay within the same space: a destination you cannot access is `NOT_FOUND`, so
-        `CROSS_SPACE_MOVE` happens only for the admin. A folder cannot move into
+        Requires `write`. Moves stay within your own space: a destination in any other space is `NOT_FOUND`. A folder cannot move into
         itself or its descendants (`INVALID_MOVE`). A root folder cannot be renamed or moved here (`ROOT_IMMUTABLE`); its name follows the owner's `displayName`.
         Returns `NODE_UPDATED`, or `NODE_UPDATED_RENAMED` after a name collision.
         Order: node lookup (`NOT_FOUND`) → `PRECONDITION_FAILED` (phase 5) → `ROOT_IMMUTABLE` (for any request on a root folder,
-        even one that changes nothing) → destination lookup (`NOT_FOUND`) → `NOT_A_FOLDER` → `INVALID_MOVE` / `CROSS_SPACE_MOVE`.
+        even one that changes nothing) → destination lookup (`NOT_FOUND`) → `NOT_A_FOLDER` → `INVALID_MOVE`.
 
         A request on any other node that changes nothing (a name identical, code point for code point after NFC, and the same
         parent; a case-only rename is a real rename) returns `NODE_UPDATED` and leaves `etag` unchanged. If the requested name collides and auto-rename yields the node's
@@ -2606,7 +2606,7 @@ paths:
                     details:
                       nodeId: n_zz
         "409":
-          description: "`ROOT_IMMUTABLE`, `INVALID_MOVE`, `CROSS_SPACE_MOVE`, `NOT_A_FOLDER`."
+          description: "`ROOT_IMMUTABLE`, `INVALID_MOVE`, `NOT_A_FOLDER`."
           content:
             application/json:
               schema:
@@ -2630,15 +2630,6 @@ paths:
                     requestId: req_update101
                     details:
                       destinationId: n_g1
-                crossSpaceMove:
-                  summary: The admin moving a node into another person's space
-                  value:
-                    code: PD-E-3004
-                    reason: CROSS_SPACE_MOVE
-                    message: Nodes cannot move between spaces.
-                    requestId: req_update102
-                    details:
-                      destinationId: n_x7
                 notAFolder:
                   summary: The destination is a file, not a folder
                   value:
@@ -4778,8 +4769,7 @@ paths:
       summary: Prepare a ZIP of folders and/or files
       description: |-
         Requires `read`. Every ID is looked up first: an unknown, trashed or inaccessible node returns `NOT_FOUND` with the first
-        such ID in `details.nodeId`. Nodes from different spaces (only the admin can see several) return `VALIDATION_FAILED`
-        (`/nodeIds`, rule `sameSpace`) after the lookup. Duplicate IDs, and nodes inside another selected folder, are ignored (the default name is computed after dropping them). The server builds the ZIP in the
+        such ID in `details.nodeId`; every node you can see is in your own space. Duplicate IDs, and nodes inside another selected folder, are ignored (the default name is computed after dropping them). The server builds the ZIP in the
         background (stored, not compressed); poll `GET /archives/{archiveId}` until `status` is `ready`.
         Archives expire after 24 hours and do not count toward quota; link archives live only under `/public/links/{token}/archives`.
 
@@ -4862,8 +4852,8 @@ paths:
                     requestId: req_create174
                     errors:
                       - field: /nodeIds
-                        message: all nodes must be in the same space
-                        rule: sameSpace
+                        message: must not be empty
+                        rule: minItems
         "401":
           description: "`UNAUTHENTICATED`, `ACCESS_TOKEN_EXPIRED`, `SESSION_REVOKED`."
           content:
@@ -5763,7 +5753,7 @@ paths:
       operationId: listLinks
       x-phase: 2
       summary: List download links
-      description: "A user sees the links they created; the admin sees all links. Revoked links are deleted, so they are not listed. Needs no `read`/`write` flag: a creator without `read` can still list, get and revoke their links. Ties are broken by ID, descending."
+      description: "You see the links you created, the admin included. Revoked links are deleted, so they are not listed. Needs no `read`/`write` flag: a creator without `read` can still list, get and revoke their links. Ties are broken by ID, descending."
       parameters:
         - name: nodeId
           in: query
@@ -5874,7 +5864,7 @@ paths:
       x-phase: 2
       summary: Create a download link to a file or folder
       description: |-
-        Requires `read` (checked before the node is looked up). The node must be yours (the admin: in any space) and not in the trash; otherwise `NOT_FOUND`. A root folder can be shared.
+        Requires `read` (checked before the node is looked up). The node must be in your own space, the admin included, and not in the trash; otherwise `NOT_FOUND`. A root folder can be shared.
         Recipients: any enabled account satisfies `requireLogin`; the recipient's own `read`/`write` flags are not checked, because the link grants the access.
         Links are immutable: to change the password, expiry or login requirement, revoke the link and create a new one (with a new
         token). A node may have any number of links. `expiresAt` must be at least 1 minute after server time.
@@ -6116,14 +6106,14 @@ paths:
                     requestId: req_getlin235
         default:
           $ref: "#/components/responses/Error"
-      description: The creator or the admin; anyone else gets `NOT_FOUND`.
+      description: The creator only, the admin included; anyone else gets `NOT_FOUND`.
     delete:
       tags:
         - Links
       operationId: revokeLink
       x-phase: 2
       summary: Revoke a link
-      description: The creator or the admin; anyone else gets `NOT_FOUND`. Revoking deletes the link and its archives; a second revoke is `NOT_FOUND`. Later requests are `NOT_FOUND` at once; a download already streaming finishes (content a browser already cached through a link-scoped signed URL stays visible to it until that URL expires). Returns `LINK_REVOKED`. A retried revoke that gets `NOT_FOUND` means the first one succeeded.
+      description: The creator only, the admin included; anyone else gets `NOT_FOUND`. Revoking deletes the link and its archives; a second revoke is `NOT_FOUND`. Later requests are `NOT_FOUND` at once; a download already streaming finishes (content a browser already cached through a link-scoped signed URL stays visible to it until that URL expires). Returns `LINK_REVOKED`. A retried revoke that gets `NOT_FOUND` means the first one succeeded.
       responses:
         "200":
           description: "`LINK_REVOKED`."
@@ -8321,7 +8311,6 @@ components:
             - trailingDotOrSpace
             - mustBeFuture
             - atLeastOnePermission
-            - sameSpace
             - unknownField
             - invalidCursor
             - format
@@ -8364,7 +8353,7 @@ components:
           description: "`UPLOAD_OFFSET_MISMATCH`: the server's offset; resume from here."
         destinationId:
           type: string
-          description: "The folder that was refused as a destination: `NOT_A_FOLDER` when creating, uploading or moving into it, `INVALID_MOVE`, `CROSS_SPACE_MOVE`."
+          description: "The folder that was refused as a destination: `NOT_A_FOLDER` when creating, uploading or moving into it, `INVALID_MOVE`."
         nodeId:
           type: string
           description: "`NOT_FOUND` on node operations and on archive creation (the missing node, the first missing ID, or the destination), `NOT_A_FOLDER` when listing a file, `NOT_A_FILE`, `ROOT_IMMUTABLE`. `UPLOAD_GONE` on a completed upload: the node it created."
@@ -8870,7 +8859,7 @@ components:
       properties:
         accessToken:
           type: string
-          description: Opaque; send it as `Authorization: Bearer <accessToken>`.
+          description: "Opaque; send it as `Authorization: Bearer <accessToken>`."
         accessTokenExpiresAt:
           type: string
           format: date-time
@@ -9046,7 +9035,7 @@ components:
           format: date-time
         deletedBy:
           type: string
-          description: ID of the account that deleted it.
+          description: ID of the account that deleted it, always the space's owner.
         originalParentId:
           type: string
         originalPath:
@@ -9800,9 +9789,6 @@ x-paco-codes:
     status: 409
   - code: PD-E-3003
     reason: INVALID_MOVE
-    status: 409
-  - code: PD-E-3004
-    reason: CROSS_SPACE_MOVE
     status: 409
   - code: PD-E-3005
     reason: RANGE_NOT_SATISFIABLE

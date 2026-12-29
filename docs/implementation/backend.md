@@ -178,7 +178,7 @@ wins.
   binary responses (they also send `Cache-Control: no-transform`), and use timeouts longer than one chunk transfer.
 - **Request IDs:** globally unique (at least 96 random bits, or a ULID). Log an inbound `X-Request-Id` as
   `upstreamRequestId`; never reuse it. Every log line carries `requestId`, account ID, session ID, `deviceName`, and the
-  upload, node, link or archive IDs involved. Log admin purges in another user's space with the admin's ID and item names.
+  upload, node, link or archive IDs involved.
 - **Clocks:** durations that live only in memory (rate-limit windows) use a monotonic clock (`System.nanoTime`), so moving
   the wall clock neither extends nor clears them. Times stored in the database (the 30-second grace is `rotated_at`
   plus 30 seconds) use the wall clock, because they must hold across restarts. Destructive jobs
@@ -232,7 +232,9 @@ wins.
 - **Separately trashed items stay separate:** a node trashed before an ancestor keeps its own trash item and `purgeAt`;
   restoring or purging the ancestor does not touch it; restoring it while its parent is in the trash puts it in the root folder.
 - **Overdue items:** a trash item past its `purgeAt` is treated as purged at once (hidden, `NOT_FOUND`), even before the job runs.
-- **`CROSS_SPACE_MOVE`** can only happen to the admin: for a user, a destination in another space is `NOT_FOUND`.
+- **Spaces are private, the admin's included:** every account reaches only its own space. Another space, and every
+  node, trash item, upload, archive and link in it, is `NOT_FOUND`, for the admin too. The admin manages accounts
+  (`/admin/*`: quota, permissions, usage) without ever seeing their content. One method decides space access.
 - **Root folder:** named after the owner's `displayName`, and renamed with it. That is why `displayName` follows
   the `NodeName` rules (at most 100 characters).
 - **Listing order:** folders first, sorted by name, then files by the key; `order` applies within each group, so
@@ -287,7 +289,7 @@ wins.
   - Reserve the full `Upload-Length` inside the same transaction that checks the quota, so two parallel
     uploads cannot both pass the check.
   - Release the reservation on completion (it becomes used), on cancellation and on expiry.
-- **The admin's quota is null (unlimited).** When the admin uploads into a **user's** space, that user's quota applies.
+- **The admin's quota is null (unlimited)**, in the admin's own space.
 - **Lowering a quota below current usage is allowed:** the user keeps everything but cannot upload anything that
   does not fit in the remaining quota.
 - **Overdue trash items** (past `purgeAt`) stop counting toward `usedBytes` at once, before the job removes their bytes.
@@ -426,8 +428,7 @@ wins.
 - Built by a background job: ZIP, **STORE** (no compression), **ZIP64** (archives over 4 GB are normal), and
   the UTF-8 filename flag.
 - **Selection:** look every ID up first: an unknown, trashed or inaccessible node → `NOT_FOUND` with the first such
-  ID in `details.nodeId` (so a user never learns about another space). Only the admin can name nodes of different
-  spaces, which is `VALIDATION_FAILED` (`/nodeIds`, rule `sameSpace`). Ignore duplicate IDs and nodes inside another selected folder.
+  ID in `details.nodeId` (so a user never learns about another space). Ignore duplicate IDs and nodes inside another selected folder.
 - **Default name:** the selected node's full name plus `.zip`, unless it already ends in `.zip` (case-insensitive):
   `foto.jpg.zip`, `backup.zip`; `Paco Drive <YYYY-MM-DD>.zip` (UTC) for several nodes. A given `name` gets `.zip`
   added unless it has it (never doubled); if the result exceeds 255 bytes, shorten the base.

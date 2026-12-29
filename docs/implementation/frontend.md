@@ -264,8 +264,7 @@ client and the domain logic free of browser-only assumptions, ideally in a share
   the file is still available; `discarded` → treat as `UPLOAD_CONTENT_MISMATCH`. A listed upload with `offset == length`
   needs no file: `HEAD` it; while `Paco-Upload-State: finishing`, wait `Retry-After` and `HEAD` again; otherwise send
   the empty `PATCH`. Never cancel it to upload again.
-- **Before an upload:** refuse files larger than `maxFileSizeBytes`. When the admin uploads into another space, refresh
-  that space (`GET /spaces/{spaceId}`), not `/me`. Resume a paused-for-write upload when `/me` shows `write` again.
+- **Before an upload:** refuse files larger than `maxFileSizeBytes`. Resume a paused-for-write upload when `/me` shows `write` again.
 - **The open folder disappears** (`NOT_FOUND`) or a deep link is a file (`NOT_A_FOLDER`): go to the nearest existing
   ancestor or the root and say why.
 - **Thumbnails pending:** refetch only the pending items (`GET /nodes/{nodeId}`) with a growing interval while visible.
@@ -314,7 +313,7 @@ client and the domain logic free of browser-only assumptions, ideally in a share
   passwords; truncate names at a grapheme-cluster boundary (`Intl.Segmenter`).
 - **`Upload-Expires`** is an HTTP-date (`Fri, 25 Dec 2026 21:40:00 GMT`); `Upload.expiresAt` is RFC 3339, or null once all
   bytes have arrived (the upload then no longer expires).
-- **Small UI rules:** `TrashItem.deletedBy` is the owner or the admin: show "you" or "the admin". Offer Retry (a new
+- **Small UI rules:** Offer Retry (a new
   archive) after `ARCHIVE_STORAGE_FULL` without `maxSizeBytes`, after `STORAGE_UNAVAILABLE`, and after `INTERNAL_ERROR` (show its `requestId`); for `STORAGE_FULL` and
   `ARCHIVE_SOURCE_UNREADABLE`, "contact the admin". Never delete an archive right after navigating to it (the browser may still need `Range`). Show indeterminate
   progress when `progress.totalBytes` is 0. Re-check `account.permissions` on every `TOKENS_REFRESHED` and on returning to

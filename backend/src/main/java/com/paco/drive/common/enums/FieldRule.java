@@ -28,7 +28,6 @@ public enum FieldRule {
     TRAILING_DOT_OR_SPACE("trailingDotOrSpace"),
     MUST_BE_FUTURE("mustBeFuture"),
     AT_LEAST_ONE_PERMISSION("atLeastOnePermission"),
-    SAME_SPACE("sameSpace"),
     UNKNOWN_FIELD("unknownField"),
     INVALID_CURSOR("invalidCursor"),
     FORMAT("format"),

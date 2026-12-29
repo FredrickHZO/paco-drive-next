@@ -44,7 +44,6 @@ public enum ErrorCode {
     NOT_A_FILE("PD-E-3001", 409, "This is a folder; use /archives."),
     ROOT_IMMUTABLE("PD-E-3002", 409, "A root folder cannot be renamed, moved or moved to the trash."),
     INVALID_MOVE("PD-E-3003", 409, "A folder cannot move into itself or its descendants."),
-    CROSS_SPACE_MOVE("PD-E-3004", 409, "Nodes cannot move between spaces."),
     RANGE_NOT_SATISFIABLE("PD-E-3005", 416, "The range starts at or past the end of the file."),
     THUMBNAIL_UNAVAILABLE("PD-E-3006", 404, "No thumbnail available."),
 

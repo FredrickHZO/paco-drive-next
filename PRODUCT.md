@@ -16,7 +16,7 @@ React / Next.js (user's choice). Backend: Java + Quarkus with PostgreSQL (see `d
 
 The owner, their family, and guests on the home network. This is a small, trusted, private group, not the public.
 
-- **Owner (admin):** runs the server, manages every account and can reach every space.
+- **Owner (admin):** runs the server and manages every account; the content of other people's spaces stays theirs.
 - **Family and guests:** each has their own private space. Their quota and read/write permissions are set by the admin.
 
 ## Product Purpose
@@ -39,7 +39,8 @@ It is private and runs on the household's own hardware and network, with no thir
 
 The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is the source of truth for behaviour.
 
-- **One admin (the owner):** unlimited storage and full access to every space. The admin creates and deletes accounts, resets passwords, sets each account's quota, and can change each account's permissions at any time.
+- **One admin (the owner):** unlimited storage in their own space. Other spaces are private to their owners: the admin
+  can neither see nor change their files, folders, trash or links, because a drive can be personal. The admin creates and deletes accounts, resets passwords, sets each account's quota, and can change each account's permissions at any time.
   - The API stores quotas in bytes. The UI shows GB, where 1 GB = 2^30 bytes.
 - **Users:** each has one private space with a quota and can change their own password. Every account can list its own space and has at least one permission:
   - `read`: download, preview, thumbnails, ZIP archives and creating download links.
