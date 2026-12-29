@@ -1,10 +1,10 @@
 package com.paco.drive.features.auth.service;
 
-import com.paco.drive.common.enums.ErrorCode;
-import com.paco.drive.common.error.PacoException;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.repository.AccountRepository;
+import com.paco.drive.features.auth.error.AccountDisabledPacoException;
+import com.paco.drive.features.auth.error.InvalidCredentialsPacoException;
 import com.paco.drive.infrastructure.crypto.Argon2idPasswordHasher;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.nio.charset.StandardCharsets;
@@ -37,16 +37,16 @@ public class AuthCredentialsService {
         Optional<AccountEntity> found = findAccount(username);
         if (found.isEmpty()) {
             passwordHasher.verify(UNKNOWN_USERNAME_HASH, normalizedPassword);
-            throw new PacoException(ErrorCode.INVALID_CREDENTIALS);
+            throw new InvalidCredentialsPacoException();
         }
 
         AccountEntity account = found.get();
         boolean passwordMatches = passwordHasher.verify(account.getPasswordHash(), normalizedPassword);
         if (!passwordMatches) {
-            throw new PacoException(ErrorCode.INVALID_CREDENTIALS);
+            throw new InvalidCredentialsPacoException();
         }
         if (account.getDisabled()) {
-            throw new PacoException(ErrorCode.ACCOUNT_DISABLED);
+            throw new AccountDisabledPacoException();
         }
         return account;
     }

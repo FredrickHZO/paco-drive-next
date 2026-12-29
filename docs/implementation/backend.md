@@ -535,6 +535,11 @@ wins.
 - **Inputs:** a body sent to an operation without one is ignored; ignore `Authorization` on `security: []`
   and refresh-cookie-only operations. A trusted proxy that sends no `X-Forwarded-Proto` means plain HTTP: refuse it.
 - **Rate-limit keys:** IPv6 by /64 prefix; the username key is the ASCII-lowercased username.
+- **Login limits, in practice** (`AuthLoginRateLimitService`): `paco.auth.login-rate-limit.max-failures` and `.window`
+  (configuration, not code). Sliding window in memory; each key keeps at most max-failures times, and keys whose failures
+  have all expired are dropped once there are many. The IP check comes before the password, so a limited IP costs no
+  hashing. Two concurrent failures may both pass the check: the limit can be exceeded by the number of requests in
+  flight, which Argon2id keeps small.
 - **Sessions:** keep rotated token hashes until
   30 days after their own expiry (on a live session an expired token is `SESSION_REVOKED` `expired` and revokes nothing; on an
   ended session it gets the stored cause); keep ended sessions (cause only) for 30 days after they end.

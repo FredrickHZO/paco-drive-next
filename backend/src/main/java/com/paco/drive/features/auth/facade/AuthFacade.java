@@ -1,5 +1,6 @@
 package com.paco.drive.features.auth.facade;
 
+import com.paco.drive.common.api.CurrentClient;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.common.security.ISessionVerifier;
 import com.paco.drive.common.security.VerifiedSession;
@@ -10,6 +11,8 @@ import com.paco.drive.features.auth.dto.response.DtoSessionResponse;
 import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.SessionEndCause;
+import com.paco.drive.features.auth.error.AccountDisabledPacoException;
+import com.paco.drive.features.auth.error.InvalidCredentialsPacoException;
 import com.paco.drive.features.auth.error.RefreshUnauthenticatedPacoException;
 import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.error.TokenReusedPacoException;
@@ -17,6 +20,7 @@ import com.paco.drive.features.auth.mapper.AuthMapper;
 import com.paco.drive.features.auth.model.PresentedRefreshToken;
 import com.paco.drive.features.auth.service.AuthAccessTokenService;
 import com.paco.drive.features.auth.service.AuthCredentialsService;
+import com.paco.drive.features.auth.service.AuthLoginRateLimitService;
 import com.paco.drive.features.auth.service.AuthRefreshTokenService;
 import com.paco.drive.features.auth.service.AuthRefreshTransportService;
 import com.paco.drive.features.auth.service.AuthSessionService;
@@ -27,6 +31,7 @@ import com.paco.drive.features.spaces.service.SpacesQuotaService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.HttpHeaders;
+import java.net.InetAddress;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +42,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthFacade implements ISessionVerifier {
 
     private final AuthCredentialsService authCredentialsService;
+    private final AuthLoginRateLimitService authLoginRateLimitService;
     private final AuthSessionService authSessionService;
     private final AuthAccessTokenService authAccessTokenService;
     private final AuthRefreshTokenService authRefreshTokenService;
@@ -44,12 +50,26 @@ public class AuthFacade implements ISessionVerifier {
     private final SpacesQuotaService spacesQuotaService;
     private final AuthMapper authMapper;
     private final MeMapper meMapper;
+    private final CurrentClient currentClient;
     private final Clock clock;
 
     @Transactional
     public DtoSessionResponse login(DtoLoginRequest request) {
         Instant now = clock.instant();
-        AccountEntity account = authCredentialsService.check(request.getUsername(), request.getPassword());
+        InetAddress clientIp = currentClient.getAddress();
+        authLoginRateLimitService.requireIpNotLimited(clientIp, now);
+
+        AccountEntity account;
+        try {
+            account = authCredentialsService.check(request.getUsername(), request.getPassword());
+        } catch (InvalidCredentialsPacoException invalid) {
+            throw authLoginRateLimitService.recordInvalidCredentials(clientIp, request.getUsername(), invalid, now);
+        } catch (AccountDisabledPacoException disabled) {
+            authLoginRateLimitService.recordAccountDisabled(clientIp, request.getUsername(), now);
+            throw disabled;
+        }
+
+        authLoginRateLimitService.recordSuccess(request.getUsername());
         SessionEntity session = authSessionService.login(account, request.getRefreshTokenTransport(), request.getDeviceName(), now);
 
         Instant refreshTokenExpiresAt = authRefreshTokenService.calculateExpiration(now);
