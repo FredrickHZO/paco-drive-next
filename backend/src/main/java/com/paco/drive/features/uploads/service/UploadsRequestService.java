@@ -21,21 +21,23 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Reads the headers of a tus POST /uploads, in the contract's order: Upload-Concat, Upload-Length, then every
- * Upload-Metadata key (all their errors at once).
+ * Upload-Metadata key, whose errors are all reported at once. Each key has one reader that returns the value ready to
+ * store, or null after recording what is wrong with it.
  */
 @Logged
 @ApplicationScoped
 @RequiredArgsConstructor
 public class UploadsRequestService {
 
+    // The keys of Upload-Metadata ("filename cGhvdG8uanBn,parentId bl9mOQ=="): labels, not values.
     private static final String METADATA_FIELD = "header.Upload-Metadata.";
-    private static final String FILENAME = "filename";
-    private static final String PARENT_ID = "parentId";
-    private static final String FILETYPE = "filetype";
-    private static final String LAST_MODIFIED = "lastModified";
-    private static final String SHA256 = "sha256";
+    private static final String FILENAME_KEY = "filename";
+    private static final String PARENT_ID_KEY = "parentId";
+    private static final String FILETYPE_KEY = "filetype";
+    private static final String LAST_MODIFIED_KEY = "lastModified";
+    private static final String SHA256_KEY = "sha256";
 
-    /** The last millisecond of year 9999 (contract). */
+    /** The last millisecond of year 9999 (contract), and how many digits it has. */
     private static final long MAX_LAST_MODIFIED = 253402300799999L;
     private static final int MAX_LAST_MODIFIED_DIGITS = 15;
 
@@ -51,35 +53,18 @@ public class UploadsRequestService {
         }
 
         long uploadLength = lengthOf(deferLength, length);
+        Map<String, String> pairs = UploadMetadataParser.pairs(metadata);
         List<FieldError> errors = new ArrayList<>();
-        String header = metadata;
-        if (header == null) {
-            header = "";
-        }
-
-        Map<String, String> pairs = UploadMetadataParser.pairs(header);
-
-        Optional<String> filename = filenameOf(pairs, errors);
-
-        Optional<String> parentId = requiredValue(pairs, PARENT_ID, errors);
-        Optional<String> filetype = optionalValue(pairs, FILETYPE, errors);
-        Optional<Long> lastModified = lastModifiedOf(pairs, errors);
-        Optional<String> sha256 = optionalValue(pairs, SHA256, errors);
-        if (sha256.isPresent() && !SHA256_HEX.matcher(sha256.get()).matches()) {
-            errors.add(new FieldError(METADATA_FIELD + SHA256, "64 hex digits", FieldRuleEnum.FORMAT));
-        }
-
+        String filename = filenameOf(pairs, errors);
+        String parentId = requiredText(pairs, PARENT_ID_KEY, errors);
+        String filetype = filetypeOf(pairs, errors);
+        Long lastModified = lastModifiedOf(pairs, errors);
+        String sha256 = sha256Of(pairs, errors);
         if (!errors.isEmpty()) {
             throw new PacoException(ErrorCodeEnum.UPLOAD_METADATA_INVALID, errors);
         }
 
-        String bareType = bareTypeOf(filetype);
-        String sha256Lowercase = null;
-        if (sha256.isPresent()) {
-            sha256Lowercase = sha256.get().toLowerCase(Locale.ROOT);
-        }
-
-        UploadRequest request = uploadsMapper.toUploadRequest(uploadLength, metadata, filename.get(), parentId.get(), bareType, lastModified.orElse(null), sha256Lowercase);
+        UploadRequest request = uploadsMapper.toUploadRequest(uploadLength, metadata, filename, parentId, filetype, lastModified, sha256);
         return request;
     }
 
@@ -101,91 +86,103 @@ public class UploadsRequestService {
         }
     }
 
-    // NFC, and a valid NodeName: the same rules as a folder's name.
-    private static Optional<String> filenameOf(Map<String, String> pairs, List<FieldError> errors) {
-        Optional<String> filename = requiredValue(pairs, FILENAME, errors);
-        if (filename.isEmpty()) {
-            return Optional.empty();
-        }
-
-        String normalized = NodeNames.normalize(filename.get());
-        Optional<FieldRuleEnum> broken = NodeNames.ruleBrokenBy(normalized, NodeNames.MAX_CHARACTERS);
-        if (broken.isPresent()) {
-            errors.add(new FieldError(METADATA_FIELD + FILENAME, "invalid name", broken.get()));
-            return Optional.empty();
-        }
-
-        return Optional.of(normalized);
-    }
-
-    // Absent or empty: required. Present but not base64 UTF-8: format.
-    private static Optional<String> requiredValue(Map<String, String> pairs, String key, List<FieldError> errors) {
-        if (!pairs.containsKey(key)) {
-            errors.add(new FieldError(METADATA_FIELD + key, "required", FieldRuleEnum.REQUIRED));
-            return Optional.empty();
-        }
-
-        Optional<String> value = optionalValue(pairs, key, errors);
-        if (value.isPresent() && value.get().isEmpty()) {
-            errors.add(new FieldError(METADATA_FIELD + key, "required", FieldRuleEnum.REQUIRED));
-            return Optional.empty();
-        }
-
-        return value;
-    }
-
-    // Absent: empty. Present but not base64 UTF-8: a format error, and empty.
-    private static Optional<String> optionalValue(Map<String, String> pairs, String key, List<FieldError> errors) {
-        if (!pairs.containsKey(key)) {
-            return Optional.empty();
-        }
-
-        Optional<String> decoded = UploadMetadataParser.decode(pairs.get(key));
-        if (decoded.isEmpty()) {
-            errors.add(new FieldError(METADATA_FIELD + key, "not base64 UTF-8", FieldRuleEnum.FORMAT));
-        }
-
-        return decoded;
-    }
-
-    private static Optional<Long> lastModifiedOf(Map<String, String> pairs, List<FieldError> errors) {
-        Optional<String> text = optionalValue(pairs, LAST_MODIFIED, errors);
-        if (text.isEmpty()) {
-            return Optional.empty();
-        }
-
-        // Digits only, and no more of them than the maximum has, so the number fits in a long.
-        if (!DIGITS.matcher(text.get()).matches() || text.get().length() > MAX_LAST_MODIFIED_DIGITS) {
-            errors.add(new FieldError(METADATA_FIELD + LAST_MODIFIED, "Unix milliseconds", FieldRuleEnum.FORMAT));
-            return Optional.empty();
-        }
-
-        long lastModified = Long.parseLong(text.get());
-        if (lastModified > MAX_LAST_MODIFIED) {
-            errors.add(new FieldError(METADATA_FIELD + LAST_MODIFIED, "Unix milliseconds", FieldRuleEnum.FORMAT));
-            return Optional.empty();
-        }
-
-        return Optional.of(lastModified);
-    }
-
-    // Lowercased, without parameters, kept only when it is a bare type/subtype; otherwise sniffed on finishing (contract).
-    private static String bareTypeOf(Optional<String> filetype) {
-        if (filetype.isEmpty()) {
+    // Required, in NFC, and a valid NodeName: the same rules as a folder's name.
+    private static String filenameOf(Map<String, String> pairs, List<FieldError> errors) {
+        String filename = requiredText(pairs, FILENAME_KEY, errors);
+        if (filename == null) {
             return null;
         }
 
-        String withoutParameters = filetype.get();
-        int parameters = withoutParameters.indexOf(';');
-        if (parameters >= 0) {
-            withoutParameters = withoutParameters.substring(0, parameters);
+        String normalized = NodeNames.normalize(filename);
+        Optional<FieldRuleEnum> broken = NodeNames.ruleBrokenBy(normalized, NodeNames.MAX_CHARACTERS);
+        if (broken.isPresent()) {
+            errors.add(new FieldError(METADATA_FIELD + FILENAME_KEY, "invalid name", broken.get()));
+            return null;
         }
 
-        String bareType = withoutParameters.strip().toLowerCase(Locale.ROOT);
+        return normalized;
+    }
+
+    // Lowercased and without parameters; a value that is not a bare type/subtype is dropped, not refused: the type is
+    // then sniffed on finishing (contract).
+    private static String filetypeOf(Map<String, String> pairs, List<FieldError> errors) {
+        String filetype = optionalText(pairs, FILETYPE_KEY, errors);
+        if (filetype == null) {
+            return null;
+        }
+
+        int parameters = filetype.indexOf(';');
+        if (parameters >= 0) {
+            filetype = filetype.substring(0, parameters);
+        }
+
+        String bareType = filetype.strip().toLowerCase(Locale.ROOT);
         if (!BARE_TYPE.matcher(bareType).matches()) {
             return null;
         }
 
         return bareType;
+    }
+
+    // Unix milliseconds, 0 to the end of year 9999. The digit count is checked first, so the number fits in a long.
+    private static Long lastModifiedOf(Map<String, String> pairs, List<FieldError> errors) {
+        String text = optionalText(pairs, LAST_MODIFIED_KEY, errors);
+        if (text == null) {
+            return null;
+        }
+
+        boolean valid = DIGITS.matcher(text).matches() && text.length() <= MAX_LAST_MODIFIED_DIGITS && Long.parseLong(text) <= MAX_LAST_MODIFIED;
+        if (!valid) {
+            errors.add(new FieldError(METADATA_FIELD + LAST_MODIFIED_KEY, "Unix milliseconds", FieldRuleEnum.FORMAT));
+            return null;
+        }
+
+        return Long.parseLong(text);
+    }
+
+    // 64 hex digits in any case, stored lowercase.
+    private static String sha256Of(Map<String, String> pairs, List<FieldError> errors) {
+        String sha256 = optionalText(pairs, SHA256_KEY, errors);
+        if (sha256 == null) {
+            return null;
+        }
+
+        if (!SHA256_HEX.matcher(sha256).matches()) {
+            errors.add(new FieldError(METADATA_FIELD + SHA256_KEY, "64 hex digits", FieldRuleEnum.FORMAT));
+            return null;
+        }
+
+        return sha256.toLowerCase(Locale.ROOT);
+    }
+
+    // Absent or empty: required. Present but not base64 UTF-8: format.
+    private static String requiredText(Map<String, String> pairs, String key, List<FieldError> errors) {
+        if (!pairs.containsKey(key)) {
+            errors.add(new FieldError(METADATA_FIELD + key, "required", FieldRuleEnum.REQUIRED));
+            return null;
+        }
+
+        String text = optionalText(pairs, key, errors);
+        if (text != null && text.isEmpty()) {
+            errors.add(new FieldError(METADATA_FIELD + key, "required", FieldRuleEnum.REQUIRED));
+            return null;
+        }
+
+        return text;
+    }
+
+    // Absent: null. Present but not base64 UTF-8: a format error, and null.
+    private static String optionalText(Map<String, String> pairs, String key, List<FieldError> errors) {
+        if (!pairs.containsKey(key)) {
+            return null;
+        }
+
+        Optional<String> decoded = UploadMetadataParser.decode(pairs.get(key));
+        if (decoded.isEmpty()) {
+            errors.add(new FieldError(METADATA_FIELD + key, "not base64 UTF-8", FieldRuleEnum.FORMAT));
+            return null;
+        }
+
+        return decoded.get();
     }
 }

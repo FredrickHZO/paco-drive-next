@@ -4,6 +4,8 @@ import com.paco.drive.common.config.HttpConfig;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.controller.AuthController;
 import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
+import com.paco.drive.features.auth.mapper.AuthMapper;
+import com.paco.drive.features.auth.model.RefreshTokenDelivery;
 import io.vertx.core.http.Cookie;
 import io.vertx.core.http.CookieSameSite;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -24,23 +26,8 @@ public class AuthRefreshTransportService {
     public static final String COOKIE_NAME = "paco_refresh";
 
     private final HttpConfig httpConfig;
+    private final AuthMapper authMapper;
     private final Clock clock;
-
-    /** The token for the response body: body sessions only; null for cookie sessions, so the field is left out. */
-    public String bodyTokenFor(RefreshTokenTransportEnum transport, String refreshToken) {
-        return switch (transport) {
-            case BODY -> refreshToken;
-            case COOKIE -> null;
-        };
-    }
-
-    /** The cookie carrying the token: cookie sessions only; null for body sessions, which get no cookie. */
-    public String setCookieFor(RefreshTokenTransportEnum transport, String refreshToken, Instant expiresAt) {
-        return switch (transport) {
-            case COOKIE -> setCookie(refreshToken, expiresAt);
-            case BODY -> null;
-        };
-    }
 
     /** Clears the cookie: refresh failures with 401, logout. */
     public String cleared() {
@@ -52,6 +39,14 @@ public class AuthRefreshTransportService {
             .setSecure(true)
             .setSameSite(CookieSameSite.STRICT);
         return cookie.encode();
+    }
+
+    /** Body sessions get the token in the body, cookie sessions in a cookie; never both. */
+    public RefreshTokenDelivery deliver(RefreshTokenTransportEnum transport, String refreshToken, Instant expiresAt) {
+        return switch (transport) {
+            case BODY -> authMapper.toRefreshTokenDelivery(refreshToken, null);
+            case COOKIE -> authMapper.toRefreshTokenDelivery(null, setCookie(refreshToken, expiresAt));
+        };
     }
 
     // Max-Age matches refreshTokenExpiresAt (contract), rounded down so the cookie never outlives the token.

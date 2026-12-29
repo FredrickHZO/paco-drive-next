@@ -8,6 +8,7 @@ import com.paco.drive.features.auth.entity.RefreshTokenEntity;
 import com.paco.drive.features.auth.entity.SessionEntity;
 import com.paco.drive.features.auth.enums.RefreshTokenTransportEnum;
 import com.paco.drive.features.auth.model.PresentedRefreshToken;
+import com.paco.drive.features.auth.model.RefreshTokenDelivery;
 import com.paco.drive.features.me.dto.response.DtoAccountResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
@@ -76,6 +77,13 @@ public class AuthMapper {
         verifiedSession.setAdmin(admin);
         verifiedSession.setCanWrite(account.getCanWrite());
         return verifiedSession;
+    }
+
+    public RefreshTokenDelivery toRefreshTokenDelivery(String bodyToken, String setCookieHeader) {
+        RefreshTokenDelivery delivery = new RefreshTokenDelivery();
+        delivery.setBodyToken(bodyToken);
+        delivery.setSetCookieHeader(setCookieHeader);
+        return delivery;
     }
 
     public PresentedRefreshToken toPresentedRefreshToken(String token, RefreshTokenTransportEnum transport) {

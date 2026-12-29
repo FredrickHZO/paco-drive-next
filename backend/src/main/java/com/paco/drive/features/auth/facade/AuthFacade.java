@@ -19,6 +19,7 @@ import com.paco.drive.features.auth.error.SessionRevokedPacoException;
 import com.paco.drive.features.auth.error.TokenReusedPacoException;
 import com.paco.drive.features.auth.mapper.AuthMapper;
 import com.paco.drive.features.auth.model.PresentedRefreshToken;
+import com.paco.drive.features.auth.model.RefreshTokenDelivery;
 import com.paco.drive.features.auth.service.AuthAccessTokenService;
 import com.paco.drive.features.auth.service.AuthCredentialsService;
 import com.paco.drive.features.auth.service.AuthLoginRateLimitService;
@@ -167,11 +168,10 @@ public class AuthFacade implements ISessionVerifier {
         SpaceEntity space = spacesQuotaService.findOwnedBy(account);
         long usedBytes = spacesQuotaService.usedBytes(space, now);
 
-        String bodyRefreshToken = authRefreshTransportService.bodyTokenFor(session.getTransport(), refreshToken);
-        String refreshCookieHeader = authRefreshTransportService.setCookieFor(session.getTransport(), refreshToken, refreshTokenExpiresAt);
+        RefreshTokenDelivery delivery = authRefreshTransportService.deliver(session.getTransport(), refreshToken, refreshTokenExpiresAt);
 
         DtoAccountResponse accountResponse = meMapper.toAccountResponse(account, space, usedBytes);
-        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, bodyRefreshToken, refreshTokenExpiresAt, refreshCookieHeader, accountResponse);
+        DtoSessionResponse response = authMapper.toSessionResponse(accessToken, accessTokenExpiresAt, delivery.getBodyToken(), refreshTokenExpiresAt, delivery.getSetCookieHeader(), accountResponse);
         return response;
     }
 }

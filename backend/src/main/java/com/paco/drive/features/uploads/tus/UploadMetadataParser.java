@@ -19,10 +19,14 @@ public final class UploadMetadataParser {
 
     /**
      * Each key with its raw base64 value; a key without a value has an empty one, a repeated key keeps its last value
-     * (contract).
+     * (contract). No header at all has no pairs.
      */
     public static Map<String, String> pairs(String header) {
         Map<String, String> pairs = new LinkedHashMap<>();
+        if (header == null) {
+            return pairs;
+        }
+
         for (String pair : header.split(",")) {
             String trimmed = pair.strip();
             if (trimmed.isEmpty()) {
