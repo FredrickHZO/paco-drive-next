@@ -1616,7 +1616,7 @@ paths:
       x-phase: 1
       summary: Delete an account, its space, its files, its links and its archives
       description: |-
-        Irreversible: the files are deleted permanently and do not go to the trash. Every link into the space, whoever created it, is deleted too.
+        Irreversible: the files are deleted permanently and do not go to the trash. Every link into the space (only its owner can create them) is deleted too.
         The admin account cannot be deleted. Returns `USER_DELETED`.
 
         It also cancels every upload into the space (later requests are `NOT_FOUND`) and deletes every archive, pending, ready or failed and whoever created it, that contains files from the space (later requests are `NOT_FOUND`).
