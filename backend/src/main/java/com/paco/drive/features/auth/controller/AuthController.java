@@ -23,10 +23,13 @@ import org.jboss.resteasy.reactive.RestResponse;
 /**
  * Endpoints of the contract tag {@code Auth}. A null Set-Cookie value means no header: body sessions get no cookie.
  */
-@Path("/auth")
+@Path(AuthController.PATH)
 @Produces(MediaType.APPLICATION_JSON)
 @RequiredArgsConstructor
 public class AuthController {
+
+    /** Also the refresh cookie's scope: the browser sends the cookie only to these endpoints. */
+    public static final String PATH = "/auth";
 
     private final AuthFacade authFacade;
 

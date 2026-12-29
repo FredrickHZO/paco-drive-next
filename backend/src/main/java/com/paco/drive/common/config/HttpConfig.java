@@ -27,6 +27,11 @@ public class HttpConfig {
     @ConfigProperty(name = "paco.http.require-https", defaultValue = "true")
     boolean requireHttps;
 
+    /** Where every endpoint lives (quarkus.rest.path, /api/v1): the refresh cookie's path starts with it. */
+    @Getter
+    @ConfigProperty(name = "quarkus.rest.path")
+    String apiRootPath;
+
     @Getter
     private List<IpRange> trustedProxyRanges;
 

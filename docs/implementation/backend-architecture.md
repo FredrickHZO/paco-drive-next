@@ -247,6 +247,12 @@ This document only fixes those rules; the scripts themselves are written by the 
   DtoServerInfoResponse response = serverFacade.getServerInfo();
   return ApiResult.of(SuccessCode.OK, response);
   ```
+- **Constants:** one used by a single class stays `private static final` in that class, next to its use
+  (`AuthAccessTokenService.LIFETIME`): reading the class shows the value. One shared by several classes, or a value
+  that appears in more than one place (a prefix also written in a regex, a header name, a path), gets one home named
+  for what it holds: `Prefix` (every ID and token prefix), `HeaderNames`, `IdGenerator.regexOf`. Never a generic
+  `Constants` class. Two equal values that are separate decisions (the 32 bytes of a key and of a token) stay separate.
+  Values someone may want to change without a deploy go in configuration, not in constants.
 - Builders put `.builder()` on its own line, one call per line, indented by 4 spaces.
 - **Blank lines:** one after each block (`if`, loop) and between groups of statements; none before `return`.
 

@@ -1,6 +1,7 @@
 package com.paco.drive.common.error;
 
 import com.paco.drive.common.enums.ErrorCode;
+import jakarta.ws.rs.core.HttpHeaders;
 import java.time.Duration;
 
 /**
@@ -8,11 +9,9 @@ import java.time.Duration;
  */
 public class RateLimitedPacoException extends PacoException {
 
-    private static final String RETRY_AFTER = "Retry-After";
-
     public RateLimitedPacoException(Duration retryAfter) {
         super(ErrorCode.RATE_LIMITED);
         String seconds = String.valueOf(retryAfter.toSeconds());
-        withResponseHeader(RETRY_AFTER, seconds);
+        withResponseHeader(HttpHeaders.RETRY_AFTER, seconds);
     }
 }

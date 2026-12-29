@@ -2,6 +2,7 @@ package com.paco.drive.common.filter;
 
 import com.paco.drive.common.api.CurrentClient;
 import com.paco.drive.common.api.FieldError;
+import com.paco.drive.common.api.HeaderNames;
 import com.paco.drive.common.config.HttpConfig;
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.enums.FieldRule;
@@ -18,7 +19,8 @@ import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 @RequiredArgsConstructor
 public class HttpsOnlyFilter {
 
-    private static final String FIELD = "header.X-Forwarded-Proto";
+    // The contract points at headers as header.<name>.
+    private static final String FIELD = "header." + HeaderNames.X_FORWARDED_PROTO;
 
     private final HttpConfig httpConfig;
     private final CurrentClient currentClient;

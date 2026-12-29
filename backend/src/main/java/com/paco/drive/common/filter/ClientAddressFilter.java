@@ -1,6 +1,7 @@
 package com.paco.drive.common.filter;
 
 import com.paco.drive.common.api.CurrentClient;
+import com.paco.drive.common.api.HeaderNames;
 import com.paco.drive.common.config.HttpConfig;
 import com.paco.drive.common.net.IpLiterals;
 import com.paco.drive.common.net.IpRange;
@@ -21,8 +22,6 @@ import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 @RequiredArgsConstructor
 public class ClientAddressFilter {
 
-    private static final String X_FORWARDED_FOR = "X-Forwarded-For";
-    private static final String X_FORWARDED_PROTO = "X-Forwarded-Proto";
     private static final String HTTPS = "https";
 
     private final HttpConfig httpConfig;
@@ -45,7 +44,7 @@ public class ClientAddressFilter {
 
     // Walks X-Forwarded-For from the right; an entry that is not an IP literal stops the walk at the last trusted hop.
     private InetAddress clientBehindProxy(ContainerRequestContext request, InetAddress peer) {
-        List<String> entries = forwardedValues(request, X_FORWARDED_FOR);
+        List<String> entries = forwardedValues(request, HeaderNames.X_FORWARDED_FOR);
         InetAddress hop = peer;
         for (int index = entries.size() - 1; index >= 0; index--) {
             Optional<InetAddress> entry = IpLiterals.parse(entries.get(index));
@@ -64,7 +63,7 @@ public class ClientAddressFilter {
 
     // The right-most value is the one our proxy wrote; a trusted proxy that sends none means plain HTTP (contract).
     private boolean forwardedOverHttps(ContainerRequestContext request) {
-        List<String> values = forwardedValues(request, X_FORWARDED_PROTO);
+        List<String> values = forwardedValues(request, HeaderNames.X_FORWARDED_PROTO);
         if (values.isEmpty()) {
             return false;
         }

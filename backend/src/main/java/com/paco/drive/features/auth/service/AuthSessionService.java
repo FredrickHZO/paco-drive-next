@@ -1,6 +1,7 @@
 package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.id.IdGenerator;
+import com.paco.drive.common.id.Prefix;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.auth.config.AuthConfig;
@@ -38,7 +39,7 @@ public class AuthSessionService {
         String deviceName,
         Instant now
     ) {
-        String id = idGenerator.newId(IdGenerator.SESSION);
+        String id = idGenerator.newId(Prefix.SESSION);
         SessionEntity session = authMapper.toSessionEntity(id, account, transport, deviceName, now);
         sessionRepository.persist(session);
 

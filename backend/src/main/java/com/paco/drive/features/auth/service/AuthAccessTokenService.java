@@ -2,6 +2,8 @@ package com.paco.drive.features.auth.service;
 
 import com.paco.drive.common.enums.ErrorCode;
 import com.paco.drive.common.error.PacoException;
+import com.paco.drive.common.id.IdGenerator;
+import com.paco.drive.common.id.Prefix;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.auth.entity.SessionEntity;
@@ -30,7 +32,7 @@ public class AuthAccessTokenService {
 
     private static final int KEY_BYTES = 32;
 
-    private static final Pattern FORMAT = Pattern.compile("^(?<payload>(?<sessionId>ses_[0-9A-Za-z]{22})\\.(?<expiresAt>[0-9]{1,19}))\\.(?<signature>[A-Za-z0-9_-]{43})$");
+    private static final Pattern FORMAT = Pattern.compile("^(?<payload>(?<sessionId>" + IdGenerator.regexOf(Prefix.SESSION) + ")\\.(?<expiresAt>[0-9]{1,19}))\\.(?<signature>[A-Za-z0-9_-]{43})$");
 
     private final AuthConfig authConfig;
     private final HmacSha256Signer signer;

@@ -1,5 +1,6 @@
 package com.paco.drive.features.auth.service;
 
+import com.paco.drive.common.id.Prefix;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.auth.config.AuthConfig;
 import com.paco.drive.features.auth.dto.request.DtoRefreshTokenRequest;
@@ -41,10 +42,10 @@ public class AuthRefreshTokenService {
     /** A rotated token still refreshes for this long: two tabs, a retried request. */
     public static final Duration GRACE = Duration.ofSeconds(30);
 
-    private static final String PREFIX = "rt_";
     private static final int RANDOM_BYTES = 32;
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final Pattern FORMAT = Pattern.compile("^rt_[A-Za-z0-9_-]{43}$");
+    // 32 random bytes are 43 base64url characters without padding.
+    private static final Pattern FORMAT = Pattern.compile("^" + Pattern.quote(Prefix.REFRESH_TOKEN.getValue()) + "[A-Za-z0-9_-]{43}$");
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final AuthMapper authMapper;
@@ -60,7 +61,7 @@ public class AuthRefreshTokenService {
     public String issue(SessionEntity session, Instant now, Instant expiresAt) {
         byte[] bytes = new byte[RANDOM_BYTES];
         RANDOM.nextBytes(bytes);
-        String token = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String token = Prefix.REFRESH_TOKEN.getValue() + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 
         String tokenHash = sha256Hex(token);
         RefreshTokenEntity refreshToken = authMapper.toRefreshTokenEntity(tokenHash, session, now, expiresAt);

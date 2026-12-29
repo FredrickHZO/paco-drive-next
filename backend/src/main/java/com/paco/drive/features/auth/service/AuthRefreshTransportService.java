@@ -1,6 +1,8 @@
 package com.paco.drive.features.auth.service;
 
+import com.paco.drive.common.config.HttpConfig;
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.features.auth.controller.AuthController;
 import com.paco.drive.features.auth.enums.RefreshTokenTransport;
 import io.vertx.core.http.Cookie;
 import io.vertx.core.http.CookieSameSite;
@@ -21,8 +23,7 @@ public class AuthRefreshTransportService {
 
     public static final String COOKIE_NAME = "paco_refresh";
 
-    private static final String PATH = "/api/v1/auth";
-
+    private final HttpConfig httpConfig;
     private final Clock clock;
 
     /** The token for the response body: body sessions only; null for cookie sessions, so the field is left out. */
@@ -45,7 +46,7 @@ public class AuthRefreshTransportService {
     public String cleared() {
         Cookie cookie = Cookie
             .cookie(COOKIE_NAME, "")
-            .setPath(PATH)
+            .setPath(cookiePath())
             .setMaxAge(0)
             .setHttpOnly(true)
             .setSecure(true)
@@ -60,11 +61,17 @@ public class AuthRefreshTransportService {
 
         Cookie cookie = Cookie
             .cookie(COOKIE_NAME, refreshToken)
-            .setPath(PATH)
+            .setPath(cookiePath())
             .setMaxAge(maxAgeSeconds)
             .setHttpOnly(true)
             .setSecure(true)
             .setSameSite(CookieSameSite.STRICT);
         return cookie.encode();
+    }
+
+    // The API root plus the auth controller's path (/api/v1/auth): one change in either moves the cookie with it.
+    private String cookiePath() {
+        String apiRootPath = httpConfig.getApiRootPath();
+        return apiRootPath + AuthController.PATH;
     }
 }
