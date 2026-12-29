@@ -7,6 +7,11 @@ import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.repository.SpaceRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 @Logged
@@ -23,9 +28,31 @@ public class SpacesQuotaService {
         return space;
     }
 
-    // shortcut: bytes reserved by in-progress uploads are not added yet, the uploads table does not exist; add them with the uploads slice.
+    // Bytes reserved by in-progress uploads are not added yet, the uploads table does not exist; they join with the uploads slice.
     public long usedBytes(SpaceEntity space, Instant now) {
-        long usedBytes = nodeRepository.sumUsedBytes(space.getId(), now);
+        Map<String, Long> usedBytes = usedBytesBySpace(List.of(space), now);
+        return usedBytes.get(space.getId());
+    }
+
+    /** The space of each account, by account ID, in one query. */
+    public Map<String, SpaceEntity> findOwnedBy(List<AccountEntity> accounts) {
+        List<SpaceEntity> spaces = spaceRepository.findByOwners(accounts);
+        Map<String, SpaceEntity> spaceByOwnerId = new HashMap<>();
+        for (SpaceEntity space : spaces) {
+            spaceByOwnerId.put(space.getOwner().getId(), space);
+        }
+
+        return spaceByOwnerId;
+    }
+
+    /** Used bytes of each space, by space ID, in one query. */
+    public Map<String, Long> usedBytesBySpace(Collection<SpaceEntity> spaces, Instant now) {
+        List<String> spaceIds = new ArrayList<>();
+        for (SpaceEntity space : spaces) {
+            spaceIds.add(space.getId());
+        }
+
+        Map<String, Long> usedBytes = nodeRepository.sumUsedBytesBySpace(spaceIds, now);
         return usedBytes;
     }
 }

@@ -1,10 +1,15 @@
 package com.paco.drive.features.admin.mapper;
 
+import com.paco.drive.common.api.DtoPageResponse;
+import com.paco.drive.common.pagination.Page;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.me.mapper.MeMapper;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -22,6 +27,26 @@ public class AdminMapper {
         response.setDisabled(account.getDisabled());
         response.setCreatedAt(account.getCreatedAt());
         response.setLastLoginAt(account.getLastLoginAt());
+        return response;
+    }
+
+    public DtoPageResponse<DtoUserResponse> toUserPageResponse(
+        Page<AccountEntity> page,
+        Map<String, SpaceEntity> spaceByOwnerId,
+        Map<String, Long> usedBytesBySpaceId,
+        String nextCursor
+    ) {
+        List<DtoUserResponse> items = new ArrayList<>();
+        for (AccountEntity account : page.items()) {
+            SpaceEntity space = spaceByOwnerId.get(account.getId());
+            long usedBytes = usedBytesBySpaceId.get(space.getId());
+            DtoUserResponse item = toUserResponse(account, space, usedBytes);
+            items.add(item);
+        }
+
+        DtoPageResponse<DtoUserResponse> response = new DtoPageResponse<>();
+        response.setItems(items);
+        response.setNextCursor(nextCursor);
         return response;
     }
 }

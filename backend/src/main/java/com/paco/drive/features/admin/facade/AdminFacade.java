@@ -1,6 +1,9 @@
 package com.paco.drive.features.admin.facade;
 
+import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.logging.Logged;
+import com.paco.drive.common.pagination.Page;
+import com.paco.drive.common.pagination.PageLimit;
 import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.mapper.AdminMapper;
@@ -11,6 +14,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 @Logged
@@ -31,6 +35,20 @@ public class AdminFacade {
         long usedBytes = spacesQuotaService.usedBytes(space, now);
 
         DtoUserResponse response = adminMapper.toUserResponse(account, space, usedBytes);
+        return response;
+    }
+
+    @Transactional
+    public DtoPageResponse<DtoUserResponse> listUsers(String cursor, Integer limit) {
+        Instant now = clock.instant();
+        int pageLimit = PageLimit.require(limit);
+        Page<AccountEntity> page = adminAccountService.listPage(cursor, pageLimit, now);
+
+        Map<String, SpaceEntity> spaceByOwnerId = spacesQuotaService.findOwnedBy(page.items());
+        Map<String, Long> usedBytesBySpaceId = spacesQuotaService.usedBytesBySpace(spaceByOwnerId.values(), now);
+        String nextCursor = adminAccountService.nextCursor(page, now);
+
+        DtoPageResponse<DtoUserResponse> response = adminMapper.toUserPageResponse(page, spaceByOwnerId, usedBytesBySpaceId, nextCursor);
         return response;
     }
 }
