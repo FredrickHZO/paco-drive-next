@@ -57,15 +57,15 @@ public class AuthFacade implements ISessionVerifier {
     public DtoSessionResponse login(DtoLoginRequest request) {
         Instant now = clock.instant();
         InetAddress clientIp = currentClient.getAddress();
-        authLoginRateLimitService.requireIpNotLimited(clientIp, now);
+        authLoginRateLimitService.requireIpNotLimited(clientIp);
 
         AccountEntity account;
         try {
             account = authCredentialsService.check(request.getUsername(), request.getPassword());
         } catch (InvalidCredentialsPacoException invalid) {
-            throw authLoginRateLimitService.recordInvalidCredentials(clientIp, request.getUsername(), invalid, now);
+            throw authLoginRateLimitService.recordInvalidCredentials(clientIp, request.getUsername(), invalid);
         } catch (AccountDisabledPacoException disabled) {
-            authLoginRateLimitService.recordAccountDisabled(clientIp, request.getUsername(), now);
+            authLoginRateLimitService.recordAccountDisabled(clientIp, request.getUsername());
             throw disabled;
         }
 

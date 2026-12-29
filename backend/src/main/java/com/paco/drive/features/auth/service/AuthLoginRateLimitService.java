@@ -11,7 +11,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.net.InetAddress;
 import java.time.Duration;
-import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.jbosslog.JBossLog;
 
@@ -44,13 +43,13 @@ public class AuthLoginRateLimitService {
     }
 
     /** Checked before the password, so a limited IP costs no password hashing. */
-    public void requireIpNotLimited(InetAddress clientIp, Instant now) {
+    public void requireIpNotLimited(InetAddress clientIp) {
         String ipKey = RateLimitKeys.ofIp(clientIp);
-        if (!byIp.isLimited(ipKey, now)) {
+        if (!byIp.isLimited(ipKey)) {
             return;
         }
 
-        Duration retryAfter = byIp.retryAfter(ipKey, now);
+        Duration retryAfter = byIp.retryAfter(ipKey);
         throw new RateLimitedPacoException(retryAfter);
     }
 
@@ -58,27 +57,27 @@ public class AuthLoginRateLimitService {
      * Counts a wrong password and returns the answer to give: RATE_LIMITED when the username is already limited (that
      * attempt counts toward the IP only), otherwise the INVALID_CREDENTIALS itself.
      */
-    public PacoException recordInvalidCredentials(InetAddress clientIp, String username, InvalidCredentialsPacoException failure, Instant now) {
+    public PacoException recordInvalidCredentials(InetAddress clientIp, String username, InvalidCredentialsPacoException failure) {
         String ipKey = RateLimitKeys.ofIp(clientIp);
         String usernameKey = usernameKey(username);
-        byIp.recordFailure(ipKey, now);
+        byIp.recordFailure(ipKey);
 
-        if (byUsername.isLimited(usernameKey, now)) {
+        if (byUsername.isLimited(usernameKey)) {
             log.warnf("Login refused: too many failures for one username, from %s", ipKey);
-            Duration retryAfter = byUsername.retryAfter(usernameKey, now);
+            Duration retryAfter = byUsername.retryAfter(usernameKey);
             return new RateLimitedPacoException(retryAfter);
         }
 
-        byUsername.recordFailure(usernameKey, now);
+        byUsername.recordFailure(usernameKey);
         return failure;
     }
 
     /** A disabled account with the right password: counts toward both limits, and the answer stays ACCOUNT_DISABLED. */
-    public void recordAccountDisabled(InetAddress clientIp, String username, Instant now) {
+    public void recordAccountDisabled(InetAddress clientIp, String username) {
         String ipKey = RateLimitKeys.ofIp(clientIp);
         String usernameKey = usernameKey(username);
-        byIp.recordFailure(ipKey, now);
-        byUsername.recordFailure(usernameKey, now);
+        byIp.recordFailure(ipKey);
+        byUsername.recordFailure(usernameKey);
     }
 
     /** A successful login clears its username's counter; the IP's counter stays. */

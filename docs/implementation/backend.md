@@ -179,7 +179,9 @@ wins.
 - **Request IDs:** globally unique (at least 96 random bits, or a ULID). Log an inbound `X-Request-Id` as
   `upstreamRequestId`; never reuse it. Every log line carries `requestId`, account ID, session ID, `deviceName`, and the
   upload, node, link or archive IDs involved. Log admin purges in another user's space with the admin's ID and item names.
-- **Clocks:** in-process durations (rate-limit windows, the 30-second grace) use a monotonic clock. Destructive jobs
+- **Clocks:** durations that live only in memory (rate-limit windows) use a monotonic clock (`System.nanoTime`), so moving
+  the wall clock neither extends nor clears them. Times stored in the database (the 30-second grace is `rotated_at`
+  plus 30 seconds) use the wall clock, because they must hold across restarts. Destructive jobs
   (auto-purge, upload and archive expiry) skip their run, and log it, if the wall clock moved more than 5 minutes against
   the monotonic clock since the last run.
 - **Same origin:** serve the API and the web app from the **same origin** behind one reverse proxy (for
