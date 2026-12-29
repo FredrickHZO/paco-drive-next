@@ -114,6 +114,10 @@ One row: `trash_retention_days` integer, 1 to 365, initially 30.
 
 ## Later migrations
 
+- **V6** adds `uploads`: one row per tus upload (`up_...`), kept after it ends so it answers `UPLOAD_GONE` for 24
+  hours. `state` is `RECEIVING`, `FINISHING` (incomplete: they reserve quota and disk and are listed), then `COMPLETED`,
+  `EXPIRED`, `CANCELLED` or `DISCARDED`. `parent_id` is the requested destination, without a foreign key (it may be purged
+  before the upload ends); `metadata` is `Upload-Metadata` as received, echoed by `HEAD`.
 - **V5** adds `settings.storage_id`: the storage disk's identity, written once at the first start together with the
   sentinel file `.paco-storage` (`backend.md`, storage layout).
 - **V4** adds the `PACO_NATURAL` collation (ICU, `und-u-kn-true-ks-level1`: case- and accent-insensitive, digit

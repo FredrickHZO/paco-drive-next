@@ -19,4 +19,7 @@ public class CurrentClient {
 
     /** Whether the request reached the server, or the trusted proxy in front of it, over HTTPS. */
     private boolean https;
+
+    /** The origin the client used (https://paco-drive.lan): absolute URLs in responses start with it (contract). */
+    private String origin;
 }

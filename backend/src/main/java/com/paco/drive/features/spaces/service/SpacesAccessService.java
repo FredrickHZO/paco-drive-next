@@ -30,8 +30,9 @@ public class SpacesAccessService {
      * The caller's own space, locked until the transaction ends. Adding or moving nodes takes it first, so those
      * changes run one at a time in a space: two of them can never pick the same free name.
      */
-    public void lockOwnSpace(VerifiedSession caller) {
-        spaceRepository.lockByOwnerId(caller.getAccountId());
+    public SpaceEntity lockOwnSpace(VerifiedSession caller) {
+        SpaceEntity space = spaceRepository.lockByOwnerId(caller.getAccountId());
+        return space;
     }
 
     /** The space, if it is the caller's; any other space, and one that does not exist, is NOT_FOUND alike. */

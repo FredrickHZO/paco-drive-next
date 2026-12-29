@@ -4,6 +4,7 @@ import com.paco.drive.common.config.StorageConfig;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -53,5 +54,11 @@ public class LocalFileStorage implements IFileStorage {
         Path sentinel = root.resolve(SENTINEL);
         byte[] content = storageId.getBytes(StandardCharsets.UTF_8);
         Files.write(sentinel, content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE, StandardOpenOption.SYNC);
+    }
+
+    @Override
+    public long freeBytes() throws IOException {
+        FileStore disk = Files.getFileStore(storageConfig.getRoot());
+        return disk.getUsableSpace();
     }
 }

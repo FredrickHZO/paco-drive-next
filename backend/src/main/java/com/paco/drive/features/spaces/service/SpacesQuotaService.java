@@ -3,6 +3,7 @@ package com.paco.drive.features.spaces.service;
 import com.paco.drive.common.logging.Logged;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.nodes.repository.NodeRepository;
+import com.paco.drive.features.uploads.repository.UploadRepository;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.repository.SpaceRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,6 +22,7 @@ public class SpacesQuotaService {
 
     private final SpaceRepository spaceRepository;
     private final NodeRepository nodeRepository;
+    private final UploadRepository uploadRepository;
 
     /** Every account has exactly one space. */
     public SpaceEntity findOwnedBy(AccountEntity account) {
@@ -28,7 +30,7 @@ public class SpacesQuotaService {
         return space;
     }
 
-    // Bytes reserved by in-progress uploads are not added yet, the uploads table does not exist; they join with the uploads slice.
+    /** Files (trash included, overdue items excluded) plus the bytes reserved by incomplete uploads (contract). */
     public long usedBytes(SpaceEntity space, Instant now) {
         Map<String, Long> usedBytes = usedBytesBySpace(List.of(space), now);
         return usedBytes.get(space.getId());
@@ -45,14 +47,21 @@ public class SpacesQuotaService {
         return spaceByOwnerId;
     }
 
-    /** Used bytes of each space, by space ID, in one query. */
+    /** Used bytes of each space, by space ID: one query for files, one for reservations. */
     public Map<String, Long> usedBytesBySpace(Collection<SpaceEntity> spaces, Instant now) {
         List<String> spaceIds = new ArrayList<>();
         for (SpaceEntity space : spaces) {
             spaceIds.add(space.getId());
         }
 
-        Map<String, Long> usedBytes = nodeRepository.sumUsedBytesBySpace(spaceIds, now);
+        Map<String, Long> fileBytes = nodeRepository.sumUsedBytesBySpace(spaceIds, now);
+        Map<String, Long> reservedBytes = uploadRepository.sumReservedBytesBySpace(spaceIds, now);
+        Map<String, Long> usedBytes = new HashMap<>();
+        for (String spaceId : spaceIds) {
+            long used = fileBytes.get(spaceId) + reservedBytes.get(spaceId);
+            usedBytes.put(spaceId, used);
+        }
+
         return usedBytes;
     }
 }

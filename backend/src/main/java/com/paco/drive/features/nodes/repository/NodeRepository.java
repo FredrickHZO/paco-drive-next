@@ -18,8 +18,6 @@ import java.util.Map;
 @ApplicationScoped
 public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String> {
 
-    private static final int SPACE_ID_COLUMN = 0;
-    private static final int SUM_COLUMN = 1;
 
     // From the node up to its root folder. The depth cap only guards against a cycle in broken data (moves refuse them).
     private static final String FIND_CHAIN = """
@@ -41,7 +39,7 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
             UNION ALL
             SELECT CHILD.ID FROM NODES CHILD JOIN OVERDUE ON CHILD.PARENT_ID = OVERDUE.ID
         )
-        SELECT SPACE_ID, SUM(SIZE_BYTES)
+        SELECT SPACE_ID, SUM(SIZE_BYTES) AS USED_BYTES
         FROM NODES
         WHERE SPACE_ID IN (:spaceIds)
             AND TYPE = 'FILE'
@@ -60,14 +58,14 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
         }
 
         @SuppressWarnings("unchecked")
-        List<Object[]> rows = getEntityManager()
-            .createNativeQuery(SUM_USED_BYTES_BY_SPACE)
+        List<Tuple> rows = getEntityManager()
+            .createNativeQuery(SUM_USED_BYTES_BY_SPACE, Tuple.class)
             .setParameter("spaceIds", spaceIds)
             .setParameter("now", now)
             .getResultList();
-        for (Object[] row : rows) {
-            String spaceId = (String) row[SPACE_ID_COLUMN];
-            Number sum = (Number) row[SUM_COLUMN];
+        for (Tuple row : rows) {
+            String spaceId = row.get("SPACE_ID", String.class);
+            Number sum = row.get("USED_BYTES", Number.class);
             usedBytes.put(spaceId, sum.longValue());
         }
 

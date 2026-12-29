@@ -45,7 +45,23 @@ public class ErrorEnvelope {
          */
         private final String nodeId;
 
+        /** {@code QUOTA_EXCEEDED}: the quota, the bytes used, and the bytes this request needed. */
+        private final Quota quota;
+
+        /** {@code FILE_TOO_LARGE} on creation: the largest file accepted. */
+        private final Long maxSizeBytes;
+
         /** The folder refused as a destination: {@code NOT_A_FOLDER} when creating or moving into it, {@code INVALID_MOVE}. */
         private final String destinationId;
+    }
+
+    /** {@code details.quota}. */
+    @Getter
+    @Builder
+    public static class Quota {
+
+        private final long quotaBytes;
+        private final long usedBytes;
+        private final long requiredBytes;
     }
 }

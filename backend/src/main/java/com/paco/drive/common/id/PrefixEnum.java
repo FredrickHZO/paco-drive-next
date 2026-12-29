@@ -17,6 +17,7 @@ public enum PrefixEnum {
     SESSION("ses_"),
     JOB_RUN("job_"),
     REQUEST("req_"),
+    UPLOAD("up_"),
 
     /** The storage disk's identity, written in its sentinel file. */
     STORAGE("st_"),

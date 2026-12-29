@@ -31,15 +31,32 @@ public class ClientAddressFilter {
     public void identifyClient(ContainerRequestContext request, HttpServerRequest connection) {
         String peerText = connection.remoteAddress().hostAddress();
         InetAddress peer = IpLiterals.parse(peerText).orElseThrow();
+        String host = request.getHeaderString(HeaderNames.HOST);
         if (!isTrustedProxy(peer)) {
             currentClient.setAddress(peer);
             currentClient.setHttps(connection.isSSL());
+            currentClient.setOrigin(originOf(connection.isSSL(), host));
             return;
         }
 
         InetAddress client = clientBehindProxy(request, peer);
+        boolean https = forwardedOverHttps(request);
+        List<String> forwardedHosts = forwardedValues(request, HeaderNames.X_FORWARDED_HOST);
+        if (!forwardedHosts.isEmpty()) {
+            host = forwardedHosts.getLast().trim();
+        }
+
         currentClient.setAddress(client);
-        currentClient.setHttps(forwardedOverHttps(request));
+        currentClient.setHttps(https);
+        currentClient.setOrigin(originOf(https, host));
+    }
+
+    private static String originOf(boolean https, String host) {
+        if (https) {
+            return "https://" + host;
+        }
+
+        return "http://" + host;
     }
 
     // Walks X-Forwarded-For from the right; an entry that is not an IP literal stops the walk at the last trusted hop.
@@ -61,7 +78,7 @@ public class ClientAddressFilter {
         return hop;
     }
 
-    // The right-most value is the one our proxy wrote; a trusted proxy that sends none means plain HTTP (contract).
+    // The right-most value is the one our proxy wrote (X-Forwarded-Host too); a trusted proxy that sends no proto means plain HTTP (contract).
     private boolean forwardedOverHttps(ContainerRequestContext request) {
         List<String> values = forwardedValues(request, HeaderNames.X_FORWARDED_PROTO);
         if (values.isEmpty()) {

@@ -21,8 +21,9 @@ public class SpaceRepository implements PanacheRepositoryBase<SpaceEntity, Strin
     }
 
     /** The owner's space, locked until the transaction ends: every change to the space's tree takes this lock first. */
-    public void lockByOwnerId(String ownerId) {
-        find("owner.id", ownerId).withLock(LockModeType.PESSIMISTIC_WRITE).singleResult();
+    public SpaceEntity lockByOwnerId(String ownerId) {
+        SpaceEntity space = find("owner.id", ownerId).withLock(LockModeType.PESSIMISTIC_WRITE).singleResult();
+        return space;
     }
 
     public SpaceEntity findByOwnerId(String ownerId) {

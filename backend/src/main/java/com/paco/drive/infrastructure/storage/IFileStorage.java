@@ -16,4 +16,7 @@ public interface IFileStorage {
 
     /** Prepares an empty storage root: its areas, then the sentinel naming storageId. */
     void initialize(String storageId) throws IOException;
+
+    /** Bytes the disk can still take. */
+    long freeBytes() throws IOException;
 }
