@@ -90,11 +90,11 @@ public class AuthFacade implements ISessionVerifier {
         try {
             Instant now = clock.instant();
             PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
-            String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.token());
-            SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
+            String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.getToken());
+            SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.getTransport());
             LogContext.putSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
 
-            RefreshTokenEntity presented = authRefreshTokenService.findPresented(presentedToken.token());
+            RefreshTokenEntity presented = authRefreshTokenService.findPresented(presentedToken.getToken());
             authRefreshTokenService.requireNotExpired(presented, now);
             authSessionService.endIfReused(session, presented, now);
 
@@ -121,8 +121,8 @@ public class AuthFacade implements ISessionVerifier {
         try {
             Instant now = clock.instant();
             PresentedRefreshToken presentedToken = authRefreshTokenService.requirePresented(cookieToken, request);
-            String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.token());
-            SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.transport());
+            String sessionId = authRefreshTokenService.requireSessionIdOf(presentedToken.getToken());
+            SessionEntity session = authSessionService.lockForRefresh(sessionId, presentedToken.getTransport());
             LogContext.putSession(session.getAccount().getId(), session.getId(), session.getDeviceName());
             authSessionService.end(session, SessionEndCause.LOGGED_OUT, now);
         } catch (UnauthenticatedPacoException | SessionRevokedPacoException nothingToEnd) {

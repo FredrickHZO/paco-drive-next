@@ -7,6 +7,7 @@ import com.paco.drive.features.admin.dto.response.DtoUserResponse;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.admin.entity.SettingsEntity;
 import com.paco.drive.features.admin.enums.AccountRole;
+import com.paco.drive.features.admin.model.AccountUpdate;
 import com.paco.drive.features.me.mapper.MeMapper;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -41,7 +42,7 @@ public class AdminMapper {
         String nextCursor
     ) {
         List<DtoUserResponse> items = new ArrayList<>();
-        for (AccountEntity account : page.items()) {
+        for (AccountEntity account : page.getItems()) {
             SpaceEntity space = spaceByOwnerId.get(account.getId());
             long usedBytes = usedBytesBySpaceId.get(space.getId());
             DtoUserResponse item = toUserResponse(account, space, usedBytes);
@@ -84,5 +85,19 @@ public class AdminMapper {
         DtoSettingsResponse response = new DtoSettingsResponse();
         response.setTrashRetentionDays(settings.getTrashRetentionDays());
         return response;
+    }
+
+    public Page<AccountEntity> toAccountPage(List<AccountEntity> items, boolean more) {
+        Page<AccountEntity> page = new Page<>();
+        page.setItems(items);
+        page.setMore(more);
+        return page;
+    }
+
+    public AccountUpdate toAccountUpdate(boolean displayNameChanged, boolean disabledNow) {
+        AccountUpdate update = new AccountUpdate();
+        update.setDisplayNameChanged(displayNameChanged);
+        update.setDisabledNow(disabledNow);
+        return update;
     }
 }

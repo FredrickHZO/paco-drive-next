@@ -64,7 +64,7 @@ public class AdminFacade {
         int pageLimit = PageLimit.require(limit);
         Page<AccountEntity> page = adminAccountService.listPage(cursor, pageLimit, now);
 
-        Map<String, SpaceEntity> spaceByOwnerId = spacesQuotaService.findOwnedBy(page.items());
+        Map<String, SpaceEntity> spaceByOwnerId = spacesQuotaService.findOwnedBy(page.getItems());
         Map<String, Long> usedBytesBySpaceId = spacesQuotaService.usedBytesBySpace(spaceByOwnerId.values(), now);
         String nextCursor = adminAccountService.nextCursor(page, now);
 
@@ -92,11 +92,11 @@ public class AdminFacade {
         adminAccountService.requireChangeable(account, request);
         AccountUpdate update = adminAccountService.update(account, request);
 
-        if (update.displayNameChanged()) {
+        if (update.isDisplayNameChanged()) {
             spacesRootFolderService.renameAfterOwner(account);
         }
 
-        if (update.disabledNow()) {
+        if (update.isDisabledNow()) {
             authSessionService.endAll(account, SessionEndCause.ACCOUNT_DISABLED, now);
         }
 

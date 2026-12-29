@@ -22,7 +22,7 @@ public class SpacesAccessService {
 
     /** The caller's own space. */
     public SpaceEntity ownSpace(VerifiedSession caller) {
-        SpaceEntity space = spaceRepository.findByOwnerId(caller.accountId());
+        SpaceEntity space = spaceRepository.findByOwnerId(caller.getAccountId());
         return space;
     }
 
@@ -38,6 +38,6 @@ public class SpacesAccessService {
 
     private static boolean isOwnedBy(SpaceEntity space, VerifiedSession caller) {
         String ownerId = space.getOwner().getId();
-        return ownerId.equals(caller.accountId());
+        return ownerId.equals(caller.getAccountId());
     }
 }

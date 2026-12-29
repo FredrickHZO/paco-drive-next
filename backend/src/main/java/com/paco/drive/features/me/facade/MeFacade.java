@@ -40,7 +40,7 @@ public class MeFacade {
     @Transactional
     public DtoAccountResponse getMe() {
         Instant now = clock.instant();
-        String accountId = currentSession.getVerifiedSession().accountId();
+        String accountId = currentSession.getVerifiedSession().getAccountId();
         AccountEntity account = meAccountService.findCurrent(accountId);
 
         SpaceEntity space = spacesQuotaService.findOwnedBy(account);
@@ -55,7 +55,7 @@ public class MeFacade {
     public void changePassword(DtoChangePasswordRequest request) {
         Instant now = clock.instant();
         VerifiedSession caller = currentSession.getVerifiedSession();
-        AccountEntity account = meAccountService.lockCurrent(caller.accountId());
+        AccountEntity account = meAccountService.lockCurrent(caller.getAccountId());
 
         mePasswordRateLimitService.requireNotLimited(account);
         try {
@@ -67,6 +67,6 @@ public class MeFacade {
 
         adminAccountPasswordService.setPassword(account, request.getNewPassword());
         mePasswordRateLimitService.recordSuccess(account);
-        authSessionService.endOthers(account, caller.sessionId(), SessionEndCause.PASSWORD_CHANGED, now);
+        authSessionService.endOthers(account, caller.getSessionId(), SessionEndCause.PASSWORD_CHANGED, now);
     }
 }

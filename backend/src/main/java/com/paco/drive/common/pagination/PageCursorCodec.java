@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -30,8 +31,14 @@ public class PageCursorCodec {
     private final ObjectMapper objectMapper;
     private final PaginationConfig paginationConfig;
 
-    /** What a cursor holds. */
-    record Content(String list, Map<String, String> filters, Map<String, String> after, long issuedAt) {
+    /** What a cursor holds, as JSON. Only this codec builds and reads it. */
+    @Data
+    private static class Content {
+
+        private String list;
+        private Map<String, String> filters;
+        private Map<String, String> after;
+        private long issuedAt;
     }
 
     /**
@@ -42,7 +49,12 @@ public class PageCursorCodec {
      * @param after   the last item's sort key values, by name
      */
     public String encode(String list, Map<String, String> filters, Map<String, String> after, Instant now) {
-        Content content = new Content(list, filters, after, now.getEpochSecond());
+        Content content = new Content();
+        content.setList(list);
+        content.setFilters(filters);
+        content.setAfter(after);
+        content.setIssuedAt(now.getEpochSecond());
+
         try {
             byte[] json = objectMapper.writeValueAsBytes(content);
             return Base64.getUrlEncoder().withoutPadding().encodeToString(json);
@@ -63,14 +75,14 @@ public class PageCursorCodec {
         }
 
         Content content = read(cursor);
-        boolean sameRequest = list.equals(content.list()) && filters.equals(content.filters());
-        Instant issuedAt = Instant.ofEpochSecond(content.issuedAt());
+        boolean sameRequest = list.equals(content.getList()) && filters.equals(content.getFilters());
+        Instant issuedAt = Instant.ofEpochSecond(content.getIssuedAt());
         Instant expiresAt = issuedAt.plus(paginationConfig.getCursorLifetime());
-        if (!sameRequest || content.after() == null || !now.isBefore(expiresAt)) {
+        if (!sameRequest || content.getAfter() == null || !now.isBefore(expiresAt)) {
             throw invalidCursor();
         }
 
-        return Optional.of(content.after());
+        return Optional.of(content.getAfter());
     }
 
     /** One sort key value of a decoded cursor; a cursor without it is invalidCursor. */
@@ -88,7 +100,7 @@ public class PageCursorCodec {
             byte[] cursorBytes = cursor.getBytes(StandardCharsets.US_ASCII);
             byte[] json = Base64.getUrlDecoder().decode(cursorBytes);
             Content content = objectMapper.readValue(json, Content.class);
-            if (content.list() == null || content.filters() == null) {
+            if (content.getList() == null || content.getFilters() == null) {
                 throw invalidCursor();
             }
 

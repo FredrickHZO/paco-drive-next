@@ -69,12 +69,18 @@ public class AuthMapper {
     public VerifiedSession toVerifiedSession(SessionEntity session) {
         AccountEntity account = session.getAccount();
         boolean admin = account.getRole() == AccountRole.ADMIN;
-        VerifiedSession verifiedSession = new VerifiedSession(account.getId(), session.getId(), session.getDeviceName(), admin);
+        VerifiedSession verifiedSession = new VerifiedSession();
+        verifiedSession.setAccountId(account.getId());
+        verifiedSession.setSessionId(session.getId());
+        verifiedSession.setDeviceName(session.getDeviceName());
+        verifiedSession.setAdmin(admin);
         return verifiedSession;
     }
 
     public PresentedRefreshToken toPresentedRefreshToken(String token, RefreshTokenTransport transport) {
-        PresentedRefreshToken presented = new PresentedRefreshToken(token, transport);
+        PresentedRefreshToken presented = new PresentedRefreshToken();
+        presented.setToken(token);
+        presented.setTransport(transport);
         return presented;
     }
 }

@@ -111,7 +111,7 @@ public class AdminAccountService {
         accountRepository.persist(account);
         log.infof("Account %s updated", account.getId());
 
-        AccountUpdate update = new AccountUpdate(displayNameChanged, disabledNow);
+        AccountUpdate update = adminMapper.toAccountUpdate(displayNameChanged, disabledNow);
         return update;
     }
 
@@ -131,17 +131,17 @@ public class AdminAccountService {
 
         boolean hasMore = accounts.size() > limit;
         List<AccountEntity> items = hasMore ? accounts.subList(0, limit) : accounts;
-        Page<AccountEntity> page = new Page<>(items, hasMore);
+        Page<AccountEntity> page = adminMapper.toAccountPage(items, hasMore);
         return page;
     }
 
     /** The cursor of the page after this one, or null when it is the last. */
     public String nextCursor(Page<AccountEntity> page, Instant now) {
-        if (!page.hasMore()) {
+        if (!page.isMore()) {
             return null;
         }
 
-        AccountEntity last = page.items().getLast();
+        AccountEntity last = page.getItems().getLast();
         Map<String, String> after = Map.of(USERNAME_KEY, last.getUsername());
         String cursor = pageCursorCodec.encode(USERS_LIST, NO_FILTERS, after, now);
         return cursor;

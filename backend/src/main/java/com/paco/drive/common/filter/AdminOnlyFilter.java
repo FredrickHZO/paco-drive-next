@@ -21,7 +21,7 @@ public class AdminOnlyFilter {
     public void requireAdmin(ResourceInfo resource) {
         boolean adminOnly = resource.getResourceClass().isAnnotationPresent(AdminOnly.class)
             || resource.getResourceMethod().isAnnotationPresent(AdminOnly.class);
-        if (!adminOnly || currentSession.getVerifiedSession().admin()) {
+        if (!adminOnly || currentSession.getVerifiedSession().isAdmin()) {
             return;
         }
 
