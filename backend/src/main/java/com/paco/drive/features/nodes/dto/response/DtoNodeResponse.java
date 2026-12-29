@@ -1,5 +1,6 @@
 package com.paco.drive.features.nodes.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import java.time.Instant;
 import lombok.Data;
@@ -22,4 +23,12 @@ public class DtoNodeResponse {
     private String etag;
     private Instant createdAt;
     private Instant modifiedAt;
+
+    /** Folders only: subfolders directly inside, not counting the trash. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer folderCount;
+
+    /** Folders only: files directly inside, not counting the trash. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer fileCount;
 }

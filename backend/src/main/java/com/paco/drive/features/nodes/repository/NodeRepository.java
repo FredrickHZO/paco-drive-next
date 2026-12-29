@@ -30,6 +30,25 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
         )
         SELECT ID, NAME, TRASHED FROM CHAIN ORDER BY DEPTH
         """;
+    private static final String COUNT_LIVE_CHILDREN = """
+        SELECT PARENT_ID,
+            COUNT(*) FILTER (WHERE TYPE = 'FOLDER') AS FOLDER_COUNT,
+            COUNT(*) FILTER (WHERE TYPE = 'FILE') AS FILE_COUNT
+        FROM NODES
+        WHERE PARENT_ID IN (:folderIds) AND TRASHED_AT IS NULL
+        GROUP BY PARENT_ID
+        """;
+
+    // Down from the folder through what is not in the trash: a trashed subfolder hides everything under it.
+    private static final String SUM_LIVE_FILE_BYTES_UNDER = """
+        WITH RECURSIVE LIVE (ID) AS (
+            SELECT ID FROM NODES WHERE PARENT_ID = :folderId AND TRASHED_AT IS NULL
+            UNION ALL
+            SELECT CHILD.ID FROM NODES CHILD JOIN LIVE ON CHILD.PARENT_ID = LIVE.ID WHERE CHILD.TRASHED_AT IS NULL
+        )
+        SELECT COALESCE(SUM(SIZE_BYTES), 0) FROM NODES WHERE ID IN (SELECT ID FROM LIVE) AND TYPE = 'FILE'
+        """;
+
     // Only a guard against a cycle in broken data: moves refuse cycles, and no node is deeper than the contract's 64 levels.
     private static final int CHAIN_GUARD_DEPTH = 1000;
 
@@ -98,6 +117,28 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
             .setParameter("maxDepth", CHAIN_GUARD_DEPTH)
             .getResultList();
         return rows;
+    }
+
+    /**
+     * Subfolders and files directly inside each folder, not counting the trash, in one query. Columns, by name:
+     * PARENT_ID, FOLDER_COUNT, FILE_COUNT; a folder with nothing inside has no row.
+     */
+    public List<Tuple> countLiveChildren(Collection<String> folderIds) {
+        @SuppressWarnings("unchecked")
+        List<Tuple> rows = getEntityManager()
+            .createNativeQuery(COUNT_LIVE_CHILDREN, Tuple.class)
+            .setParameter("folderIds", folderIds)
+            .getResultList();
+        return rows;
+    }
+
+    /** The bytes of every file inside the folder, subfolders included, except what is in the trash. */
+    public long sumLiveFileBytesUnder(String folderId) {
+        Number sum = (Number) getEntityManager()
+            .createNativeQuery(SUM_LIVE_FILE_BYTES_UNDER)
+            .setParameter("folderId", folderId)
+            .getSingleResult();
+        return sum.longValue();
     }
 
     /** Levels below the node down to its deepest descendant, counted up to limit at most. */

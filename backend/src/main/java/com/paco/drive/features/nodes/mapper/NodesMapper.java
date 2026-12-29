@@ -9,6 +9,7 @@ import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
 import com.paco.drive.features.nodes.entity.NodeEntity;
 import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import com.paco.drive.features.nodes.model.ChainLink;
+import com.paco.drive.features.nodes.model.FolderCounts;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.nodes.model.ListingPosition;
 import com.paco.drive.features.nodes.model.NodeChain;
@@ -16,7 +17,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Tuple;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Builds the objects of the nodes feature.
@@ -41,8 +44,8 @@ public class NodesMapper {
     }
 
     /** requestedName only when the folder got another name. */
-    public DtoNodeChangeResponse toNodeChangeResponse(NodeEntity node, String requestedName) {
-        DtoNodeResponse nodeResponse = toNodeResponse(node);
+    public DtoNodeChangeResponse toNodeChangeResponse(NodeEntity node, Map<String, FolderCounts> counts, String requestedName) {
+        DtoNodeResponse nodeResponse = toNodeResponse(node, counts);
         DtoNodeChangeResponse response = new DtoNodeChangeResponse();
         response.setNode(nodeResponse);
         if (!node.getName().equals(requestedName)) {
@@ -73,13 +76,14 @@ public class NodesMapper {
         return links;
     }
 
-    public DtoNodeResponse toNodeResponse(NodeEntity node) {
+    public DtoNodeResponse toNodeResponse(NodeEntity node, Map<String, FolderCounts> counts) {
         DtoNodeResponse response = new DtoNodeResponse();
-        fillNodeFields(response, node);
+        fillNodeFields(response, node, counts);
         return response;
     }
 
-    public DtoNodeDetailResponse toNodeDetailResponse(NodeChain chain) {
+    /** sizeBytes is null for a file. */
+    public DtoNodeDetailResponse toNodeDetailResponse(NodeChain chain, Map<String, FolderCounts> counts, Long sizeBytes) {
         List<DtoNodeDetailResponse.Ancestor> ancestors = new ArrayList<>();
         for (ChainLink link : chain.getAncestors()) {
             DtoNodeDetailResponse.Ancestor ancestor = new DtoNodeDetailResponse.Ancestor();
@@ -89,13 +93,15 @@ public class NodesMapper {
         }
 
         DtoNodeDetailResponse response = new DtoNodeDetailResponse();
-        fillNodeFields(response, chain.getNode());
+        fillNodeFields(response, chain.getNode(), counts);
+        response.setSizeBytes(sizeBytes);
         response.setAncestors(ancestors);
         return response;
     }
 
     // The fields every node response shares, written once.
-    private static void fillNodeFields(DtoNodeResponse response, NodeEntity node) {
+    // Folders also carry their counts; a folder without a row in counts holds nothing.
+    private static void fillNodeFields(DtoNodeResponse response, NodeEntity node, Map<String, FolderCounts> counts) {
         NodeEntity parent = node.getParent();
 
         response.setId(node.getId());
@@ -106,12 +112,36 @@ public class NodesMapper {
         response.setEtag(node.getEtag());
         response.setCreatedAt(node.getCreatedAt());
         response.setModifiedAt(node.getModifiedAt());
+        if (node.getType() == NodeTypeEnum.FOLDER) {
+            FolderCounts folderCounts = counts.get(node.getId());
+            response.setFolderCount(folderCounts.getFolderCount());
+            response.setFileCount(folderCounts.getFileCount());
+        }
     }
 
-    public DtoPageResponse<DtoNodeResponse> toNodePageResponse(Page<NodeEntity> page, String nextCursor) {
+    /** The counts of each folder, from NodeRepository.countLiveChildren read by column name; 0 and 0 without a row. */
+    public Map<String, FolderCounts> toFolderCounts(List<String> folderIds, List<Tuple> rows) {
+        Map<String, FolderCounts> counts = new HashMap<>();
+        for (String folderId : folderIds) {
+            FolderCounts empty = new FolderCounts();
+            empty.setFolderCount(0);
+            empty.setFileCount(0);
+            counts.put(folderId, empty);
+        }
+
+        for (Tuple row : rows) {
+            FolderCounts folderCounts = counts.get(row.get("PARENT_ID", String.class));
+            folderCounts.setFolderCount(row.get("FOLDER_COUNT", Number.class).intValue());
+            folderCounts.setFileCount(row.get("FILE_COUNT", Number.class).intValue());
+        }
+
+        return counts;
+    }
+
+    public DtoPageResponse<DtoNodeResponse> toNodePageResponse(Page<NodeEntity> page, Map<String, FolderCounts> counts, String nextCursor) {
         List<DtoNodeResponse> items = new ArrayList<>();
         for (NodeEntity node : page.getItems()) {
-            DtoNodeResponse item = toNodeResponse(node);
+            DtoNodeResponse item = toNodeResponse(node, counts);
             items.add(item);
         }
 

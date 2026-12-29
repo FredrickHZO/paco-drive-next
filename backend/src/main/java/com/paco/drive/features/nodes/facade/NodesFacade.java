@@ -16,8 +16,11 @@ import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
 import com.paco.drive.features.nodes.entity.NodeEntity;
 import com.paco.drive.features.nodes.enums.NodeSortEnum;
 import com.paco.drive.features.nodes.mapper.NodesMapper;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
+import com.paco.drive.features.nodes.model.FolderCounts;
 import com.paco.drive.features.nodes.model.NodeChain;
 import com.paco.drive.features.nodes.service.NodesAccessService;
+import com.paco.drive.features.nodes.service.NodesContentsService;
 import com.paco.drive.features.nodes.service.NodesCreationService;
 import com.paco.drive.features.nodes.service.NodesUpdateService;
 import com.paco.drive.features.nodes.service.NodesListingService;
@@ -26,6 +29,8 @@ import com.paco.drive.features.spaces.service.SpacesAccessService;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 @Logged
@@ -38,6 +43,7 @@ public class NodesFacade {
     private final NodesListingService nodesListingService;
     private final NodesCreationService nodesCreationService;
     private final NodesUpdateService nodesUpdateService;
+    private final NodesContentsService nodesContentsService;
     private final SpacesAccessService spacesAccessService;
     private final NodesMapper nodesMapper;
     private final Clock clock;
@@ -47,7 +53,14 @@ public class NodesFacade {
         VerifiedSession caller = currentSession.getVerifiedSession();
         NodeChain chain = nodesAccessService.requireVisible(nodeId, caller);
 
-        DtoNodeDetailResponse response = nodesMapper.toNodeDetailResponse(chain);
+        NodeEntity node = chain.getNode();
+        Map<String, FolderCounts> counts = nodesContentsService.countsOf(List.of(node));
+        Long sizeBytes = null;
+        if (node.getType() == NodeTypeEnum.FOLDER) {
+            sizeBytes = nodesContentsService.sizeOf(node);
+        }
+
+        DtoNodeDetailResponse response = nodesMapper.toNodeDetailResponse(chain, counts, sizeBytes);
         return response;
     }
 
@@ -63,7 +76,8 @@ public class NodesFacade {
         Page<NodeEntity> page = nodesListingService.listChildren(folder, nodeSort, sortOrder, cursor, pageLimit, now);
         String nextCursor = nodesListingService.nextCursor(page, folder, nodeSort, sortOrder, now);
 
-        DtoPageResponse<DtoNodeResponse> response = nodesMapper.toNodePageResponse(page, nextCursor);
+        Map<String, FolderCounts> counts = nodesContentsService.countsOf(page.getItems());
+        DtoPageResponse<DtoNodeResponse> response = nodesMapper.toNodePageResponse(page, counts, nextCursor);
         return response;
     }
 
@@ -80,7 +94,8 @@ public class NodesFacade {
         NodeEntity parent = parentChain.getNode();
         NodeEntity folder = nodesCreationService.createFolder(parent, requestedName, now);
 
-        DtoNodeChangeResponse response = nodesMapper.toNodeChangeResponse(folder, requestedName);
+        Map<String, FolderCounts> counts = nodesContentsService.countsOf(List.of(folder));
+        DtoNodeChangeResponse response = nodesMapper.toNodeChangeResponse(folder, counts, requestedName);
         return response;
     }
 
@@ -107,7 +122,8 @@ public class NodesFacade {
         }
 
         NodeEntity updated = nodesUpdateService.renameOrMove(node, destination, requestedName, now);
-        DtoNodeChangeResponse response = nodesMapper.toNodeChangeResponse(updated, requestedName);
+        Map<String, FolderCounts> counts = nodesContentsService.countsOf(List.of(updated));
+        DtoNodeChangeResponse response = nodesMapper.toNodeChangeResponse(updated, counts, requestedName);
         return response;
     }
 }
