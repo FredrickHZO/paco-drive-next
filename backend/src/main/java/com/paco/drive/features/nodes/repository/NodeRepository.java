@@ -30,7 +30,21 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
         )
         SELECT ID, NAME, TRASHED FROM CHAIN ORDER BY DEPTH
         """;
-    private static final int MAX_DEPTH = 1000;
+    // Only a guard against a cycle in broken data: moves refuse cycles, and no node is deeper than the contract's 64 levels.
+    private static final int CHAIN_GUARD_DEPTH = 1000;
+
+    // How many levels the deepest node under the given one is below it (0 for a file or an empty folder), trash
+    // included: a trashed descendant comes back at its place. Counting stops at :limit, all the caller needs to know.
+    private static final String SUBTREE_HEIGHT = """
+        WITH RECURSIVE SUBTREE (ID, DEPTH) AS (
+            SELECT ID, 0 FROM NODES WHERE ID = :nodeId
+            UNION ALL
+            SELECT CHILD.ID, SUBTREE.DEPTH + 1
+            FROM NODES CHILD JOIN SUBTREE ON CHILD.PARENT_ID = SUBTREE.ID
+            WHERE SUBTREE.DEPTH < :limit
+        )
+        SELECT MAX(DEPTH) FROM SUBTREE
+        """;
 
     // Overdue trash items carry purge_at; their descendants do not, so the tree is walked down from them.
     private static final String SUM_USED_BYTES_BY_SPACE = """
@@ -81,9 +95,19 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
         List<Tuple> rows = getEntityManager()
             .createNativeQuery(FIND_CHAIN, Tuple.class)
             .setParameter("nodeId", nodeId)
-            .setParameter("maxDepth", MAX_DEPTH)
+            .setParameter("maxDepth", CHAIN_GUARD_DEPTH)
             .getResultList();
         return rows;
+    }
+
+    /** Levels below the node down to its deepest descendant, counted up to limit at most. */
+    public int findSubtreeHeight(String nodeId, int limit) {
+        Number height = (Number) getEntityManager()
+            .createNativeQuery(SUBTREE_HEIGHT)
+            .setParameter("nodeId", nodeId)
+            .setParameter("limit", limit)
+            .getSingleResult();
+        return height.intValue();
     }
 
     /** The collision keys of the folder's children that are not in the trash. */

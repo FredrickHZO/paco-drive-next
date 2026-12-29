@@ -15,6 +15,10 @@ info:
       A `*_RENAMED` success code tells the client this happened; `data.node.name` is the name used and `data.requestedName` the name asked for.
       Uploads are the exception: tus success responses have no body, so the client reads the new node
       (its ID is in `Paco-Node-Id`) and compares its name with the NFC form of the file name it sent.
+    - **At most 64 levels deep.** A root folder is level 0, its children level 1, and so on: no node is deeper than
+      level 64. Creating a folder, starting an upload, or moving a node so that it, or anything under it, would end up
+      deeper is refused with `NESTING_LIMIT_EXCEEDED` (`details.maxNestingDepth`). An upload whose destination was moved deeper meanwhile, and a
+      restore whose original folder was, go to the root folder instead, as when that folder is gone.
     - **Names are valid on Windows, macOS and Linux.** Every file and folder name, ZIP entries included,
       can be extracted or saved on any of them (see `NodeName`). Names are stored in Unicode NFC.
       Two names are "the same" when their NFC forms are equal under Unicode full case folding (locale-independent): `Foto.jpg`, `foto.JPG` and the NFD
@@ -243,6 +247,7 @@ info:
     | PD-E-3003 | INVALID_MOVE | 409 | A folder cannot move into itself or its descendants. |
     | PD-E-3005 | RANGE_NOT_SATISFIABLE | 416 | The range starts at or past the end of a non-empty file (or is `bytes=-0` on a non-empty file). |
     | PD-E-3006 | THUMBNAIL_UNAVAILABLE | 404 | No thumbnail for this node (yet). |
+    | PD-E-3007 | NESTING_LIMIT_EXCEEDED | 409 | Folders cannot be nested more than 64 levels deep: the node, or something under it, would pass level 64. |
     | **4xxx Uploads** | | | |
     | PD-E-4000 | QUOTA_EXCEEDED | 507 | Not enough quota left; nothing was reserved. |
     | PD-E-4001 | FILE_TOO_LARGE | 413 | Larger than `Tus-Max-Size` (on creation), or a chunk goes past `Upload-Length`; nothing stored. |
@@ -2450,7 +2455,8 @@ paths:
         itself or its descendants (`INVALID_MOVE`). A root folder cannot be renamed or moved here (`ROOT_IMMUTABLE`); its name follows the owner's `displayName`.
         Returns `NODE_UPDATED`, or `NODE_UPDATED_RENAMED` after a name collision.
         Order: node lookup (`NOT_FOUND`) → `PRECONDITION_FAILED` (phase 5) → `ROOT_IMMUTABLE` (for any request on a root folder,
-        even one that changes nothing) → destination lookup (`NOT_FOUND`) → `NOT_A_FOLDER` → `INVALID_MOVE`.
+        even one that changes nothing) → destination lookup (`NOT_FOUND`) → `NOT_A_FOLDER` → `INVALID_MOVE` → `NESTING_LIMIT_EXCEEDED` (the
+        node and its deepest descendant, at their new levels).
 
         A request on any other node that changes nothing (a name identical, code point for code point after NFC, and the same
         parent; a case-only rename is a real rename) returns `NODE_UPDATED` and leaves `etag` unchanged. If the requested name collides and auto-rename yields the node's
@@ -2606,12 +2612,21 @@ paths:
                     details:
                       nodeId: n_zz
         "409":
-          description: "`ROOT_IMMUTABLE`, `INVALID_MOVE`, `NOT_A_FOLDER`."
+          description: "`ROOT_IMMUTABLE`, `INVALID_MOVE`, `NOT_A_FOLDER`, `NESTING_LIMIT_EXCEEDED`."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
               examples:
+                nestingLimitExceeded:
+                  summary: The new node would be deeper than 64 levels
+                  value:
+                    code: PD-E-3007
+                    reason: NESTING_LIMIT_EXCEEDED
+                    message: Folders cannot be nested more than 64 levels deep.
+                    requestId: req_update101
+                    details:
+                      maxNestingDepth: 64
                 rootImmutable:
                   summary: A space's root folder cannot be changed
                   value:
@@ -3099,12 +3114,21 @@ paths:
                     details:
                       nodeId: n_zz
         "409":
-          description: "`NOT_A_FOLDER`."
+          description: "`NOT_A_FOLDER`, `NESTING_LIMIT_EXCEEDED`."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
               examples:
+                nestingLimitExceeded:
+                  summary: The new node would be deeper than 64 levels
+                  value:
+                    code: PD-E-3007
+                    reason: NESTING_LIMIT_EXCEEDED
+                    message: Folders cannot be nested more than 64 levels deep.
+                    requestId: req_create127
+                    details:
+                      maxNestingDepth: 64
                 notAFolder:
                   summary: The destination is a file, not a folder
                   value:
@@ -3884,12 +3908,12 @@ paths:
         Requires `write`; `parentId` must be a folder you can access. Reserves `Upload-Length` bytes of quota in the destination
         space until the upload completes, is cancelled or expires. It fits when `usedBytes + Upload-Length ≤ quotaBytes`
         (`usedBytes` includes reservations); an empty file always fits, even over quota. Order: HTTPS → 412 → 401 → 403 → 400 (`VALIDATION_FAILED` for `Upload-Concat`, then `Upload-Length`; then `UPLOAD_METADATA_INVALID`) → 413
-        `FILE_TOO_LARGE` → parent lookup (404) → `NOT_A_FOLDER` → 507 `QUOTA_EXCEEDED` → 503 `STORAGE_UNAVAILABLE` → 507 `STORAGE_FULL` → (`Upload-Length` 0 only)
+        `FILE_TOO_LARGE` → parent lookup (404) → `NOT_A_FOLDER` → 409 `NESTING_LIMIT_EXCEEDED` → 507 `QUOTA_EXCEEDED` → 503 `STORAGE_UNAVAILABLE` → 507 `STORAGE_FULL` → (`Upload-Length` 0 only)
         409 `UPLOAD_CONTENT_MISMATCH`. `creation-with-upload` is not supported: a body is ignored and the first `PATCH` starts at 0.
         `Upload-Defer-Length` is not supported (`VALIDATION_FAILED`, `header.Upload-Length`, rule `required`), nor is `Upload-Concat`
         (`VALIDATION_FAILED`, `header.Upload-Concat`, rule `unsupported`).
 
-        If the destination folder is in the trash or no longer exists when the upload completes, the file is saved in the destination space's root folder instead.
+        If the destination folder is in the trash, no longer exists, or was moved so deep that the file would pass 64 levels when the upload completes, the file is saved in the destination space's root folder instead.
         Send chunks of at most `uploadChunkMaxBytes` (see `GET /server`).
         When `Upload-Length` is 0 the node is created immediately (after the `sha256` check, if sent) and `Paco-Node-Id` is returned on this response.
         The disk reservation of an upload is `Upload-Length` minus its current `Upload-Offset`.
@@ -4056,12 +4080,21 @@ paths:
             X-Request-Id:
               $ref: "#/components/headers/RequestId"
         "409":
-          description: "`NOT_A_FOLDER`, `UPLOAD_CONTENT_MISMATCH`."
+          description: "`NOT_A_FOLDER`, `NESTING_LIMIT_EXCEEDED`, `UPLOAD_CONTENT_MISMATCH`."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
               examples:
+                nestingLimitExceeded:
+                  summary: The new node would be deeper than 64 levels
+                  value:
+                    code: PD-E-3007
+                    reason: NESTING_LIMIT_EXCEEDED
+                    message: Folders cannot be nested more than 64 levels deep.
+                    requestId: req_tuscre159
+                    details:
+                      maxNestingDepth: 64
                 notAFolder:
                   summary: The destination is a file, not a folder
                   value:
@@ -5623,7 +5656,8 @@ paths:
       x-phase: 1
       summary: Restore a trash item to where it was
       description: |-
-        Requires `write`. Restores into the original folder, or into the root folder if that folder no longer exists or is in the trash.
+        Requires `write`. Restores into the original folder, or into the root folder if that folder no longer exists, is in the trash, or
+        was moved so deep that the restored subtree would pass 64 levels.
         Returns `NODE_RESTORED`, or `NODE_RESTORED_RENAMED` after a name collision.
 
         Restoring changes the node's `etag`. A `nodeId` that is not a trash item of `spaceId` is `NOT_FOUND`.
@@ -8343,6 +8377,9 @@ components:
             requiredBytes:
               type: integer
               format: int64
+        maxNestingDepth:
+          type: integer
+          description: "`NESTING_LIMIT_EXCEEDED`: the deepest level a node may have (64)."
         maxSizeBytes:
           type: integer
           format: int64
@@ -9796,6 +9833,9 @@ x-paco-codes:
   - code: PD-E-3006
     reason: THUMBNAIL_UNAVAILABLE
     status: 404
+  - code: PD-E-3007
+    reason: NESTING_LIMIT_EXCEEDED
+    status: 409
   - code: PD-E-4000
     reason: QUOTA_EXCEEDED
     status: 507

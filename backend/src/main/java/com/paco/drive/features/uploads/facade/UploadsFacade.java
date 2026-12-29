@@ -62,6 +62,7 @@ public class UploadsFacade {
         VerifiedSession caller = currentSession.getVerifiedSession();
         SpaceEntity space = spacesAccessService.lockOwnSpace(caller);
         NodeChain parentChain = nodesAccessService.requireDestinationFolder(request.getParentId(), caller);
+        nodesAccessService.requireRoomForChild(parentChain);
         NodeEntity parent = parentChain.getNode();
         AccountEntity account = meAccountService.findCurrent(caller.getAccountId());
         UploadEntity upload = uploadsCreationService.start(request, account, space, parent, now);

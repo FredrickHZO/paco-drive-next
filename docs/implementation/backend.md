@@ -235,6 +235,10 @@ wins.
 - **Spaces are private, the admin's included:** every account reaches only its own space. Another space, and every
   node, trash item, upload, archive and link in it, is `NOT_FOUND`, for the admin too. The admin manages accounts
   (`/admin/*`: quota, permissions, usage) without ever seeing their content. One method decides space access.
+- **Depth:** at most 64 levels (a root folder is level 0), checked by `NodesAccessService` when a folder is created, an
+  upload starts or a node moves (its deepest descendant counted, trash included). Without it a chain deeper than the
+  1000-level guard of the ancestors query would hide a trashed ancestor, and deep ZIP paths would not extract.
+  Finishing an upload and restoring a trash item fall back to the root folder instead of failing.
 - **Root folder:** named after the owner's `displayName`, and renamed with it. That is why `displayName` follows
   the `NodeName` rules (at most 100 characters).
 - **Listing order:** folders first, sorted by name, then files by the key; `order` applies within each group, so

@@ -9,6 +9,7 @@ import com.paco.drive.features.nodes.error.InvalidMovePacoException;
 import com.paco.drive.features.nodes.error.NodeNotFoundPacoException;
 import com.paco.drive.features.nodes.error.NotAFolderPacoException;
 import com.paco.drive.features.nodes.error.RootImmutablePacoException;
+import com.paco.drive.features.nodes.error.NestingLimitExceededPacoException;
 import com.paco.drive.features.nodes.mapper.NodesMapper;
 import com.paco.drive.features.nodes.model.ChainLink;
 import com.paco.drive.features.nodes.model.NodeChain;
@@ -29,6 +30,9 @@ import lombok.RequiredArgsConstructor;
 @ApplicationScoped
 @RequiredArgsConstructor
 public class NodesAccessService {
+
+    /** The deepest level a node may have (contract); a root folder is level 0. */
+    private static final int MAX_DEPTH = 64;
 
     private final NodeRepository nodeRepository;
     private final SpacesAccessService spacesAccessService;
@@ -82,7 +86,15 @@ public class NodesAccessService {
         return chain;
     }
 
-    /** Where the node may move: a destination folder that is neither the node itself nor one of its descendants. */
+    /** A new node in this folder stays within the deepest level allowed: creating a folder, starting an upload. */
+    public void requireRoomForChild(NodeChain folderChain) {
+        requireDepthFits(folderChain, 0);
+    }
+
+    /**
+     * Where the node may move: a destination folder that is neither the node itself nor one of its descendants, with
+     * room for the node and everything under it.
+     */
     public NodeEntity requireMoveDestination(String destinationId, NodeEntity node, VerifiedSession caller) {
         NodeChain chain = requireDestinationFolder(destinationId, caller);
         NodeEntity destination = chain.getNode();
@@ -97,7 +109,18 @@ public class NodesAccessService {
             }
         }
 
+        int subtreeHeight = nodeRepository.findSubtreeHeight(node.getId(), MAX_DEPTH);
+        requireDepthFits(chain, subtreeHeight);
         return destination;
+    }
+
+    // A root folder is level 0; a child of the folder is one level below it, and levelsBelow more under that child.
+    private void requireDepthFits(NodeChain folderChain, int levelsBelow) {
+        int folderDepth = folderChain.getAncestors().size();
+        int deepest = folderDepth + 1 + levelsBelow;
+        if (deepest > MAX_DEPTH) {
+            throw new NestingLimitExceededPacoException(MAX_DEPTH);
+        }
     }
 
     /** A root folder is changed only through its owner's displayName. */

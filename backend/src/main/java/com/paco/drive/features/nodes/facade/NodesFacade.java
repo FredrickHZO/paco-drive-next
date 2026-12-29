@@ -76,6 +76,7 @@ public class NodesFacade {
         VerifiedSession caller = currentSession.getVerifiedSession();
         spacesAccessService.lockOwnSpace(caller);
         NodeChain parentChain = nodesAccessService.requireDestinationFolder(parentId, caller);
+        nodesAccessService.requireRoomForChild(parentChain);
         NodeEntity parent = parentChain.getNode();
         NodeEntity folder = nodesCreationService.createFolder(parent, requestedName, now);
 

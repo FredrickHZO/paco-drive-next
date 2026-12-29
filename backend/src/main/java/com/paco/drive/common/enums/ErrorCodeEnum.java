@@ -46,6 +46,7 @@ public enum ErrorCodeEnum {
     INVALID_MOVE("PD-E-3003", 409, "A folder cannot move into itself or its descendants."),
     RANGE_NOT_SATISFIABLE("PD-E-3005", 416, "The range starts at or past the end of the file."),
     THUMBNAIL_UNAVAILABLE("PD-E-3006", 404, "No thumbnail available."),
+    NESTING_LIMIT_EXCEEDED("PD-E-3007", 409, "Folders cannot be nested more than 64 levels deep."),
 
     // uploads
     QUOTA_EXCEEDED("PD-E-4000", 507, "Not enough space left."),

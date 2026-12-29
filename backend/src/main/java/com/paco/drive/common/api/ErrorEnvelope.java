@@ -48,6 +48,9 @@ public class ErrorEnvelope {
         /** {@code QUOTA_EXCEEDED}: the quota, the bytes used, and the bytes this request needed. */
         private final Quota quota;
 
+        /** {@code NESTING_LIMIT_EXCEEDED}: the deepest level a node may have. */
+        private final Integer maxNestingDepth;
+
         /** {@code FILE_TOO_LARGE} on creation: the largest file accepted. */
         private final Long maxSizeBytes;
 
