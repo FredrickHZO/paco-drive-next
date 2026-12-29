@@ -4,6 +4,7 @@ import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 
 @ApplicationScoped
@@ -17,6 +18,11 @@ public class SpaceRepository implements PanacheRepositoryBase<SpaceEntity, Strin
     public List<SpaceEntity> findByOwners(List<AccountEntity> owners) {
         List<SpaceEntity> spaces = list("owner in ?1", owners);
         return spaces;
+    }
+
+    /** The owner's space, locked until the transaction ends: every change to the space's tree takes this lock first. */
+    public void lockByOwnerId(String ownerId) {
+        find("owner.id", ownerId).withLock(LockModeType.PESSIMISTIC_WRITE).singleResult();
     }
 
     public SpaceEntity findByOwnerId(String ownerId) {

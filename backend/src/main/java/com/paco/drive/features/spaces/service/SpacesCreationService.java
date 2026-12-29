@@ -3,9 +3,9 @@ package com.paco.drive.features.spaces.service;
 import com.paco.drive.common.id.IdGenerator;
 import com.paco.drive.common.id.PrefixEnum;
 import com.paco.drive.common.logging.Logged;
-import com.paco.drive.common.naming.NodeNames;
 import com.paco.drive.features.admin.entity.AccountEntity;
 import com.paco.drive.features.nodes.entity.NodeEntity;
+import com.paco.drive.features.nodes.mapper.NodesMapper;
 import com.paco.drive.features.nodes.repository.NodeRepository;
 import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.spaces.mapper.SpacesMapper;
@@ -23,6 +23,7 @@ public class SpacesCreationService {
     private final NodeRepository nodeRepository;
     private final IdGenerator idGenerator;
     private final SpacesMapper spacesMapper;
+    private final NodesMapper nodesMapper;
 
     /**
      * The new account's space and its root folder, named after the account's display name. Space first: its foreign
@@ -32,12 +33,11 @@ public class SpacesCreationService {
         String spaceId = idGenerator.newId(PrefixEnum.SPACE);
         String rootFolderId = idGenerator.newId(PrefixEnum.NODE);
         String etag = idGenerator.newId(PrefixEnum.ETAG);
-        String nameKey = NodeNames.collisionKey(account.getDisplayName());
 
         SpaceEntity space = spacesMapper.toSpaceEntity(spaceId, account, rootFolderId);
         spaceRepository.persist(space);
 
-        NodeEntity rootFolder = spacesMapper.toRootFolder(rootFolderId, space, account.getDisplayName(), nameKey, etag, now);
+        NodeEntity rootFolder = nodesMapper.toFolder(rootFolderId, space, null, account.getDisplayName(), etag, now);
         nodeRepository.persist(rootFolder);
         return space;
     }

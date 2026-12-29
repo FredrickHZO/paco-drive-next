@@ -1,10 +1,13 @@
 package com.paco.drive.common.naming;
 
 import com.ibm.icu.lang.UCharacter;
+import com.ibm.icu.text.BreakIterator;
 import com.paco.drive.common.enums.FieldRuleEnum;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -21,6 +24,11 @@ public final class NodeNames {
     private static final int LAST_C0_CONTROL = 0x1F;
     private static final int FIRST_C1_CONTROL = 0x7F;
     private static final int LAST_C1_CONTROL = 0x9F;
+
+    /** A name ending in an auto-rename suffix: " (n)", n from 1 to 999999999 without leading zeros (contract). */
+    private static final Pattern NUMBERED = Pattern.compile("^(.*) \\(([1-9][0-9]{0,8})\\)$", Pattern.DOTALL);
+
+    private static final Pattern TRAILING_DOTS_AND_SPACES = Pattern.compile("[. ]+$");
 
     /** Windows reserved device names, in any case, with or without an extension (con.txt, CON .txt). */
     private static final Pattern RESERVED = Pattern.compile(
@@ -83,5 +91,61 @@ public final class NodeNames {
         boolean control = codePoint <= LAST_C0_CONTROL || (codePoint >= FIRST_C1_CONTROL && codePoint <= LAST_C1_CONTROL);
         boolean surrogate = codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE;
         return listed || control || surrogate;
+    }
+
+    /**
+     * The name a new folder gets among siblings whose collision keys are taken (contract, auto-rename): the requested
+     * name when it is free, else "name (n)" with the lowest free n above the requested name's own " (n)" suffix (0
+     * when it has none). When the suffix would push the name past 255 bytes, the base is cut at a grapheme-cluster
+     * boundary and stripped of trailing dots and spaces first.
+     */
+    // shortcut: folders only, which have no extension; uploads add the extension rule (the counter before it).
+    public static String freeFolderName(String requested, Set<String> takenKeys) {
+        String requestedKey = collisionKey(requested);
+        if (!takenKeys.contains(requestedKey)) {
+            return requested;
+        }
+
+        String base = requested;
+        long counter = 0;
+        Matcher numbered = NUMBERED.matcher(requested);
+        if (numbered.matches()) {
+            base = numbered.group(1);
+            counter = Long.parseLong(numbered.group(2));
+        }
+
+        while (true) {
+            counter++;
+            String suffix = " (" + counter + ")";
+            String candidate = fitBase(base, suffix) + suffix;
+            String candidateKey = collisionKey(candidate);
+            if (!takenKeys.contains(candidateKey)) {
+                return candidate;
+            }
+        }
+    }
+
+    // The base, cut so that base + suffix fit in MAX_BYTES; cut at a grapheme boundary, then trailing dots and spaces go.
+    private static String fitBase(String base, String suffix) {
+        int maxBaseBytes = MAX_BYTES - utf8Bytes(suffix);
+        if (utf8Bytes(base) <= maxBaseBytes) {
+            return base;
+        }
+
+        BreakIterator graphemes = BreakIterator.getCharacterInstance();
+        graphemes.setText(base);
+        int cut = 0;
+        int next = graphemes.next();
+        while (next != BreakIterator.DONE && utf8Bytes(base.substring(0, next)) <= maxBaseBytes) {
+            cut = next;
+            next = graphemes.next();
+        }
+
+        String shortened = base.substring(0, cut);
+        return TRAILING_DOTS_AND_SPACES.matcher(shortened).replaceAll("");
+    }
+
+    private static int utf8Bytes(String text) {
+        return text.getBytes(StandardCharsets.UTF_8).length;
     }
 }

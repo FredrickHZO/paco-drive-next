@@ -86,6 +86,15 @@ public class NodeRepository implements PanacheRepositoryBase<NodeEntity, String>
         return rows;
     }
 
+    /** The collision keys of the folder's children that are not in the trash. */
+    public List<String> findLiveChildKeys(String parentId) {
+        List<String> keys = getEntityManager()
+            .createQuery("select n.nameKey from NodeEntity n where n.parent.id = :parentId and n.trashedAt is null", String.class)
+            .setParameter("parentId", parentId)
+            .getResultList();
+        return keys;
+    }
+
     // The listing queries, one per order of a folder's contents. {direction} is ASC or DESC and {after} is > or <, both
     // from SortOrderEnum, never from the request. On a first page :first is true and switches the "after" condition off.
 

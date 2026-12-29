@@ -273,8 +273,9 @@ wins.
   if the result would exceed 255 bytes. Applies to folder creation, upload completion, rename, move and restore.
   Uploads return no code (tus success has no body); the client reads the node from `Paco-Node-Id`.
 - **Races:** every operation that auto-renames (create folder, rename, move, restore, upload completion, migration) must
-  end with distinct names under concurrency. Rely on the unique index and retry with the next suffix on conflict; never
-  return an error for a name race.
+  end with distinct names under concurrency, and never return an error for a name race. They all take the per-space
+  lock (`SpacesAccessService.lockOwnSpace`) before choosing the name, so they run one at a time in a space and the
+  free name they pick stays free until they commit: no retry loop is needed. The unique index stays as the safety net.
 - **Trash races:** restore, purge and empty trash lock the trash item, so exactly one wins. A restore or purge that loses is `NOT_FOUND`; empty trash purges, and counts, only the items still in the trash when its transaction commits.
 - **Reference test cases for the validator** (the contract's pattern passes all of them):
   - Accept: `Vacanze 2026`, `Foto (1).jpg`, `.env`, `archive.tar.gz`, `Già fatto`, `日本語.txt`, `CONSOLE.txt`,

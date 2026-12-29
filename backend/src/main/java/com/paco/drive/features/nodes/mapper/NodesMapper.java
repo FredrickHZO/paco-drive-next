@@ -2,10 +2,14 @@ package com.paco.drive.features.nodes.mapper;
 
 import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.pagination.Page;
+import com.paco.drive.common.naming.NodeNames;
+import com.paco.drive.features.nodes.dto.response.DtoNodeChangeResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeDetailResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
 import com.paco.drive.features.nodes.entity.NodeEntity;
+import com.paco.drive.features.nodes.enums.NodeTypeEnum;
 import com.paco.drive.features.nodes.model.ChainLink;
+import com.paco.drive.features.spaces.entity.SpaceEntity;
 import com.paco.drive.features.nodes.model.ListingPosition;
 import com.paco.drive.features.nodes.model.NodeChain;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,6 +23,34 @@ import java.util.List;
  */
 @ApplicationScoped
 public class NodesMapper {
+
+    /** A new folder; parent is null for a space's root folder. */
+    public NodeEntity toFolder(String id, SpaceEntity space, NodeEntity parent, String name, String etag, Instant now) {
+        String nameKey = NodeNames.collisionKey(name);
+        NodeEntity folder = new NodeEntity();
+        folder.setId(id);
+        folder.setSpace(space);
+        folder.setParent(parent);
+        folder.setType(NodeTypeEnum.FOLDER);
+        folder.setName(name);
+        folder.setNameKey(nameKey);
+        folder.setEtag(etag);
+        folder.setCreatedAt(now);
+        folder.setModifiedAt(now);
+        return folder;
+    }
+
+    /** requestedName only when the folder got another name. */
+    public DtoNodeChangeResponse toNodeChangeResponse(NodeEntity node, String requestedName) {
+        DtoNodeResponse nodeResponse = toNodeResponse(node);
+        DtoNodeChangeResponse response = new DtoNodeChangeResponse();
+        response.setNode(nodeResponse);
+        if (!node.getName().equals(requestedName)) {
+            response.setRequestedName(requestedName);
+        }
+
+        return response;
+    }
 
     public NodeChain toNodeChain(NodeEntity node, List<ChainLink> ancestors) {
         NodeChain chain = new NodeChain();

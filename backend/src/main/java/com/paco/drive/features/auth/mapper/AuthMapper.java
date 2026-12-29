@@ -74,6 +74,7 @@ public class AuthMapper {
         verifiedSession.setSessionId(session.getId());
         verifiedSession.setDeviceName(session.getDeviceName());
         verifiedSession.setAdmin(admin);
+        verifiedSession.setCanWrite(account.getCanWrite());
         return verifiedSession;
     }
 

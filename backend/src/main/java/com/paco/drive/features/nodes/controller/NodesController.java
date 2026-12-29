@@ -3,11 +3,17 @@ package com.paco.drive.features.nodes.controller;
 import com.paco.drive.common.api.ApiResult;
 import com.paco.drive.common.api.DtoPageResponse;
 import com.paco.drive.common.enums.SuccessCodeEnum;
+import com.paco.drive.common.security.WritePermissionRequired;
+import com.paco.drive.features.nodes.dto.request.DtoCreateFolderRequest;
+import com.paco.drive.features.nodes.dto.response.DtoNodeChangeResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeDetailResponse;
 import com.paco.drive.features.nodes.dto.response.DtoNodeResponse;
 import com.paco.drive.features.nodes.facade.NodesFacade;
 import jakarta.ws.rs.DefaultValue;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -45,5 +51,18 @@ public class NodesController {
     ) {
         DtoPageResponse<DtoNodeResponse> response = nodesFacade.listChildren(nodeId, sort, order, cursor, limit);
         return ApiResult.of(SuccessCodeEnum.OK, response);
+    }
+
+    /** A subfolder; when the name is taken it gets the next free one (FOLDER_CREATED_RENAMED, with requestedName). */
+    @POST
+    @Path("/{nodeId}/children")
+    @WritePermissionRequired
+    public ApiResult<DtoNodeChangeResponse> createFolder(@PathParam("nodeId") String nodeId, @Valid @NotNull DtoCreateFolderRequest request) {
+        DtoNodeChangeResponse response = nodesFacade.createFolder(nodeId, request);
+        if (response.getRequestedName() != null) {
+            return ApiResult.of(SuccessCodeEnum.FOLDER_CREATED_RENAMED, response);
+        }
+
+        return ApiResult.of(SuccessCodeEnum.FOLDER_CREATED, response);
     }
 }
