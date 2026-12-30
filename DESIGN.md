@@ -314,8 +314,9 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
 - **Breakpoints:** sm 320–671 (phones), md 672–1055 (tablets), lg 1056–1311, xlg 1312–1583, max 1584+.
 - **Phone (sm):** menu button, the "Paco Drive" wordmark without the symbol, search and avatar. A back link to the
   parent folder replaces the breadcrumb. A single "+" opens Upload files, Upload a folder and New folder. File rows
-  are 64px on two lines. Logical blocks are 48px apart. Dialogs and menus rise from the bottom edge. The account menu
-  and the open transfers open inside the page and push the content down.
+  are 64px on two lines. Logical blocks are 48px apart. Dialogs and menus stay as on larger screens: phone-specific
+  patterns such as sheets from the bottom edge wait for the phone app. The account menu and the open transfers open
+  inside the page and push the content down.
 - **Tablet (md):** the desktop composition with fewer columns. The transfers band keeps its summary on the left
   (220px) and one column of cards.
 - **Vertical alignment:** the first navigation indicator lines up with the cap line of the content's first text.
@@ -442,17 +443,15 @@ not look heavy.
   The caller passes the options (value, name, colour, highlight); the library knows no palette. An optional label sits
   above and help under. Disabled: gray names, and the chosen tile keeps a gray ring without the highlight. Behaviour:
   a click or the arrow keys change the choice; disabled and read only change nothing.
-- **Select and multiselect:** closed, the field frame with a chevron. Open from tablets up, a flat list right under the
-  field: white, 1px gray 50 border, no shadow, 40px items, the chosen item bold with a tick. On phones the list rises
-  from the bottom edge as a sheet with 48px items (the multiselect adds Done). The multiselect list has a checkbox per
-  item and stays open while ticking. Options: show the count in an ink chip, or one chip per choice (the default);
-  with chips, past a limit (2 by default) the other choices fold into a "+N" ink chip. The list shows at most eight
-  items, then scrolls; it opens above the field when there is no room below. In the box the warning comes before the
-  chevron, and a click anywhere on the box opens the list. Behaviour: the caller passes the options (value, text,
-  disabled) and may hold the choice (none is allowed; a placeholder then shows); a click, Enter, Space or Down opens
-  the list; the arrows move, Enter chooses, Esc or a click outside closes; typing a letter jumps to the matching
-  item. On phones the list is a sheet from the bottom over a dimmed page, closed by choosing, tapping the dimmed page
-  or going back.
+- **Select and multiselect:** closed, the field frame with a chevron. Open, a flat list right under the field on every
+  screen, phones included: white, 1px gray 50 border, no shadow, 40px items (48px on phones), the chosen item bold with
+  a tick. The multiselect list has a checkbox per item and stays open while ticking. Options: show the count in an ink
+  chip, or one chip per choice (the default); with chips, past a limit (2 by default) the other choices fold into a
+  "+N" ink chip. The list shows at most eight items, then scrolls; it opens above the field when there is no room
+  below. In the box the warning comes before the chevron, and a click anywhere on the box opens the list. Behaviour:
+  the caller passes the options (value, text, disabled) and may hold the choice (none is allowed; a placeholder then
+  shows); a click, Enter, Space or Down opens the list; the arrows move, Enter chooses, Esc or a click outside closes;
+  typing a letter jumps to the matching item.
 - **Chip:** a 24px pill for a choice the person made. Two kinds, each with button-like states:
   - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). It has no "on": being there means
     chosen, and removing it is the way off.
@@ -492,8 +491,7 @@ not look heavy.
   only), Type, Modified, Uploaded and Size. Date and size fields appear only for Custom.
 - **Dialogs:** title with its context, content, and buttons along the bottom edge, the main one on the right.
   - **Sizes:** S 480px (confirmations), M 600px (forms, pickers), L 800px (richer content); M is the library default;
-    Paco Drive uses S for confirmations and M for the rest. On phones every size is full width and rises from the
-    bottom edge.
+    Paco Drive uses S for confirmations and M for the rest. On phones every size is full width.
   - **Long content:** only the content scrolls; the title and the buttons stay in place.
   - **Opening:** fades in and rises 16px in 240ms with the standard curve; with reduced motion it appears at once.
   - **Closing:** Esc, the × and a click on the scrim close without changes.

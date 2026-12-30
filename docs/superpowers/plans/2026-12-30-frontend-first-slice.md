@@ -91,7 +91,6 @@ Every component step also adds its section to the gallery, so the owner can try 
 | 9b | `ui/src/components/swatch-picker/` (tsx, props, css), gallery section; `ui/src/index.ts`; `DESIGN.md` | `SwatchPicker`: a radio group of colour tiles, the options passed by the caller | gallery |
 | 10a | the frame (`control` slot, end block), `ui/src/components/internal/list-box/` (tsx, props, css), `ui/src/foundations/type.css.ts` (`weight`) | The frame takes a field's own control; the private list a select and a multiselect open | gallery: fields unchanged |
 | 10b | `ui/src/components/select/` (tsx, props, css), gallery section; `ui/src/index.ts`; `DESIGN.md` | `Select` from tablets up: the flat list under the field, as wide as it, at most eight items | gallery, keyboard and mouse |
-| 10c | `ui/src/components/select/`, a private sheet | The phone sheet from the bottom over a dimmed page | gallery at 390px |
 | 11 | `ui/src/foundations/colour.enums.ts`, `ui/src/components/tag/` (tsx, props, css), `ui/src/components/chip/` (tsx, props, enums, css), gallery section; `ui/src/index.ts` | `ColourEnum`, `Tag`, `Chip` (removable and selectable) | gallery |
 | 12 | `ui/src/components/multiselect/` (tsx, props, enums, css), gallery section; `ui/src/index.ts` | `Multiselect`: chips or count, the "+N" limit | gallery |
 | 13 | `ui/src/patterns/dialog/` (Dialog, DialogHeader, DialogBody, DialogActions, props, enums, css), gallery section; `ui/src/index.ts` | `Dialog` S/M/L (M default), scrolling content, opening motion, phone sheet | gallery |
