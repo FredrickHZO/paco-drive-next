@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-sans/300.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
+
 import "./foundations/theme.css";
 import "./foundations/base.css";
 
@@ -15,3 +16,7 @@ export { vars } from "./foundations/theme.css";
 export { Heading } from "./components/heading/Heading";
 export { HeadingLevelEnum, HeadingSizeEnum } from "./components/heading/Heading.enums";
 export type { HeadingProps } from "./components/heading/Heading.props";
+
+export { Text } from "./components/text/Text";
+export { TextColourEnum, TextElementEnum, TextSizeEnum } from "./components/text/Text.enums";
+export type { TextProps } from "./components/text/Text.props";
