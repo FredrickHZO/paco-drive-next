@@ -12,9 +12,9 @@
   },
   "scripts": {
     "dev": "npm run dev --workspace @paco-drive/web",
-    "check": "biome check . && npm run typecheck --workspaces",
-    "build": "npm run build --workspace @paco-drive/web",
-    "format": "biome check --write ."
+    "check": "biome lint . && npm run check:structure && npm run typecheck --workspaces",
+    "check:structure": "node scripts/check-structure.mjs",
+    "build": "npm run build --workspace @paco-drive/web"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
