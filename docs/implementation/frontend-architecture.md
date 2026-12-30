@@ -20,44 +20,112 @@ One npm workspace in `/frontend`:
 `@paco/ui` never imports from `@paco-drive/*` and never contains Drive words (file, folder, upload, space). The
 check: if a component's name or props mention a file, it belongs to the app.
 
-## `@paco/ui`: four layers
+## `@paco/ui`: layers
 
 ```
 ui/src/
-  foundations/   tokens.css, base.css, fonts, accents.ts, icons/
-  layout/        Stack, Inline, Grid, Columns: spacing and arrangement only
-  components/    single-purpose controls: Button, TextField, Checkbox, Switch, Select, Tag, ProgressBar, Icon…
+  foundations/   the style foundation: theme.css.ts (tokens), type.css.ts, interaction.ts, breakpoints.ts,
+                 accents, base.css.ts
+  internal/      building blocks shared by components, never exported: the field frame…
+  components/    single-purpose controls and text: Button, TextField, Checkbox, Heading, Text, Icon…
   patterns/      compositions of components: Dialog, Menu, Toast, Notification, PageHeader, SettingsRow, LinkTile,
                  Table, SaveBar, EmptyState, StatusPage, AppFrame, AppHeader, SideNav
+  layout/        Stack, Inline, Grid: added with the first page that needs them, not before
   index.ts       the only public entry
 ```
 
-Dependencies only point downwards: `patterns` → `components` → `layout` → `foundations`. A component never imports a
-pattern, and a pattern never redefines what a component already does. If a pattern needs a button, it uses `Button`.
+Dependencies only point downwards: `patterns` → `components` → `internal` → `foundations` (`layout` sits beside
+`components`). A component never imports a pattern, and a pattern never redefines what a component already does. If
+a pattern needs a button, it uses `Button`.
+
+**Nothing is built before something uses it.** No helper, layout component or gallery page exists until a real
+component or page needs it. The gallery returns with the first component, organised like any other page.
+
+## The style foundation
+
+Styles are written in TypeScript (`*.css.ts`) with vanilla-extract and compiled to static CSS at build time; nothing
+runs in the browser. Every value comes from the foundation below; a component's own `.css.ts` only arranges them.
+
+### Tokens: `vars`
+
+One typed object from `foundations/theme.css.ts`, in groups:
+
+| Group | Holds | Example |
+|---|---|---|
+| `color` | surfaces, text, icons, borders, the fixed status colours, and `color.accent` (the personal colour) | `vars.color.text.secondary` |
+| `color.state` | the shared interaction colours: hover (#e8e8e8), pressed (gray 20), disabled fill, disabled text, focus | `vars.color.state.hover` |
+| `space` | the spacing scale, 2 to 96px | `vars.space["05"]` |
+| `size` | control heights (32, 40, 48) and icon sizes | `vars.size.md` |
+| `radius`, `border` | the few round shapes; line and focus widths | `vars.border.focusWidth` |
+| `motion` | durations (110, 240, 690ms) and the one curve; all zero with reduced motion | `vars.motion.fast` |
+| `shadow` | the one shadow, for dialogs, toasts and the drag label | `vars.shadow.float` |
+
+A misspelt token does not compile. The CSS variables keep readable names (`--color-state-hover`), so the browser's
+inspector stays readable. The personal accent redefines only `vars.color.accent` under `:root[data-accent="…"]`.
+
+### Typography: tokens inside the library, components for pages
+
+- **Type tokens** live in `foundations/type.css.ts`: one style piece per level of `DESIGN.md`, holding size, weight,
+  line height, family and letter spacing together, so they are never paired by hand. Inside the library a component
+  uses one with a single line in its styles (`...type.bodyCompact01`).
+- **Pages never style text.** They use two library components:
+  - `Heading`: `level` (H1–H6, the structure screen readers follow; required) and `size` (Display, PageTitle,
+    Section, Subsection; derived from the level by default, overridable).
+  - `Text`: `size` (Body, BodyCompact, BodyLarge, Label, Number in Plex Mono), `colour` (Primary, Secondary, Helper,
+    Error, Disabled), `as` (paragraph, span, label) and `truncate`; defaults Body, Primary, paragraph.
+
+### Interaction: written once
+
+`foundations/interaction.ts` owns everything that every interactive component shares: the selectors (hover, pressed,
+focus-visible, disabled, pending), the focus ring (2px inset, with the danger and warning variants), the pressed and
+hover colours and the not-allowed cursor. Components import them; none writes its own focus ring or hover rule.
+
+### Breakpoints
+
+`foundations/breakpoints.ts` holds the numbers (672, 1056, 1312, 1584) and the media queries built from them
+(`media.md`, `media.belowMd`…): one file, so the values exist once for JavaScript and styles alike.
+
+### Variants and states
+
+- **Variants are recipes keyed by enums.** A component declares them once in a `recipe` with the enum values as keys
+  and calls it: `button({ kind, size })`. Class names are never concatenated by hand.
+- **States are React Aria's `data-*` attributes** in `selectors`, through the shared selectors of `interaction.ts`.
+- **No raw values and no inline `style`,** except a value computed at runtime, such as a progress width.
 
 ## The component recipe
 
-Every component and pattern lives in its own folder, named after it, with the same three files:
+Every component and pattern lives in its own folder, named after it, with up to four files:
 
 ```
 components/button/
-  Button.tsx          the component and its ButtonProps
-  Button.module.css   its styles, tokens only
-  index.ts            export { Button } and export type { ButtonProps }
+  Button.tsx          the component, nothing else
+  Button.props.ts     ButtonProps and every type its props need (types only: they vanish at runtime)
+  Button.enums.ts     ButtonKindEnum, ButtonSizeEnum: runtime values used by props, styles and callers
+  Button.css.ts       its styles: a recipe for variants, plain styles otherwise
 ```
 
+Each file exists only when the component has props, enums or styles of its own. There is **no `index.ts` per
+folder**: other files import the component file directly, and `ui/src/index.ts` is the only public entry. Enums are
+never declared anywhere else than an `.enums.ts` file: the styles import them without depending on the props, and
+the props import them as types. The only other file a component may have is data it draws: `Icon.paths.ts`.
+
+**Internal building blocks** (`ui/src/internal/`) follow the same recipe. Such a block owns the root element and every
+class it styles, and receives the rest as children, so no class crosses from one folder to another. It is never
+exported from `index.ts`.
+
 - **One component per file, named exports only,** never `export default`.
-- **Props are an `interface XxxProps`** next to the component. React Aria props are extended, not copied.
-- **Behaviour comes from React Aria Components.** We write markup and CSS; focus, keyboard, Esc, outside press and
+- **Props live in their own file,** with every type that composes them, so the component file holds only the
+  component. React Aria props are extended, not copied.
+- **Variant props are enums** (`kind={ButtonKindEnum.Primary}`), declared in the enums file and used as the
+  recipe's keys. No boolean piles (`primary`, `small`, `danger`).
+- **Behaviour comes from React Aria Components.** We write markup and styles; focus, keyboard, Esc, outside press and
   screen-reader semantics are React Aria's. A component never reimplements them.
-- **Styles use tokens only** (`var(--spacing-05)`, `var(--interactive)`). No raw colours, sizes or spacing, and no
-  inline `style` except values computed at runtime, such as a progress width.
-- **States are styled through React Aria's `data-*` attributes** (`[data-hovered]`, `[data-focus-visible]`,
-  `[data-disabled]`, `[data-invalid]`), not with extra props.
-- **Text comes through props.** The library has no messages. Labels, titles and errors are passed in already
-  translated.
-- **Variants are a typed union prop** (`kind: "primary" | "secondary" | …`) mapped to one CSS class each. No boolean
-  piles (`primary`, `small`, `danger`).
+- **Text comes through props, as strings.** The library has no messages. Labels, titles and errors are passed in
+  already translated, with `useIntl().formatMessage`, never as `<FormattedMessage>` elements.
+- **Placeholders never carry needed information:** their colour is the low-contrast placeholder token of `DESIGN.md`,
+  so anything a person needs goes in the label or the helper text.
+- **No component is defined inside another component's file,** pages included: each has its own folder and is
+  imported.
 
 ### Patterns are compound components
 
@@ -65,26 +133,40 @@ A pattern with several regions exposes them as parts, so the caller composes it 
 
 ```tsx
 <Dialog>
-  <Dialog.Header context="In Holidays 2026" title="New folder" />
+  <Dialog.Header
+    context="In Holidays 2026"
+    title="New folder"
+  />
+
   <Dialog.Body>
     <TextField label="Folder name" />
   </Dialog.Body>
+
   <Dialog.Actions>
-    <Button kind="secondary" slot="close">Cancel</Button>
-    <Button kind="primary" type="submit">Create</Button>
+    <Button
+      kind={ButtonKindEnum.Secondary}
+      slot="close"
+    >
+      Cancel
+    </Button>
+    <Button
+      kind={ButtonKindEnum.Primary}
+      type="submit"
+    >
+      Create
+    </Button>
   </Dialog.Actions>
 </Dialog>
 ```
 
 The same goes for `PageHeader` (`.Crumbs`, `.Title`, `.Meta`, `.Actions`), `SettingsRow` (`.Text`, `.Controls`),
 `AppFrame` (`.Header`, `.Side`, `.Content`) and `Table`. Parts live in the pattern's folder, one file each, and are
-attached in its `index.ts`.
+attached to the pattern in the pattern's own file.
 
-### Layout is never hand-written in pages
+### Pages compose, they do not style
 
-Spacing between things comes from `layout`: `<Stack gap="07">`, `<Inline gap="03" align="end">`,
-`<Grid columns={{ sm: 1, md: 2, lg: 4 }}>`. The `gap` values are the spacing tokens. Pages and feature components
-therefore need a CSS module only for what is truly theirs.
+Text in pages comes from `Heading` and `Text`, spacing from the layout components once the first page brings them,
+everything else from patterns. A page or feature component has a `.css.ts` only for what is truly its own.
 
 ## `@paco-drive/core`: what the native app will reuse
 
@@ -158,15 +240,29 @@ web/src/
   app/          App.tsx, router.tsx (the whole route tree), config.ts, the api instance
   frame/        DriveFrame, AccountMenu: the signed-in chrome
   features/
-    auth/       pages/, queries.ts
-    drive/      pages/, components/, dialogs/, queries.ts, search.ts, types.ts
-    account/    pages/, components/, queries.ts
-    admin/      pages/, components/, dialogs/, queries.ts
-    status/     pages/: unreachable, update required, not found, error
-  shared/       i18n/, errors/, forms/, preferences/, hooks/
-  dev/          the component gallery, development only
+    drive/
+      pages/
+        folder/             FolderPage.tsx, FolderPage.css.ts, its enums and props: one folder per page
+      components/
+        folder/             the components of the folder page only
+          folder-tiles/
+          sort-control/
+        shared/             components used by several pages of this feature
+      dialogs/
+      queries.ts, search.ts, types.ts
+    auth/, account/, admin/, status/   the same shape
+  shared/       i18n/, errors/, forms/, preferences/, hooks/, components/ (used by several features)
+  dev/          pages/gallery/ and components/gallery/: the component gallery, development only
   main.tsx
 ```
+
+- **One folder per page,** even when a feature has a single page: a page grows its own styles, enums and props.
+  The page file is `<Name>Page.tsx` inside `pages/<name>/`.
+- **Components are grouped by the page that uses them** (`components/<page>/<component>/`), so opening a page
+  tells you where its pieces are. A component used by several pages of the feature goes to `components/shared/`;
+  one used by several features goes to `web/src/shared/components/`; one that knows nothing about Drive goes to
+  `@paco/ui`.
+- **Folder names say what the thing is,** not where it sits: `folder-tiles/`, not `folder-tiles-section/`.
 
 - **A feature folder holds what changes together:** a screen, its dialogs, its components and the queries they use.
   Removing a feature means removing its folder and its routes.
@@ -181,15 +277,16 @@ web/src/
 - **Data is asked for at the top and passed down.** Pages and a few connected components call queries. Feature
   components receive data and callbacks as props, so they appear in the gallery with plain values and two pages can
   reuse them.
-- **Pages assemble.** A page reads its route, its queries and its preferences, then composes patterns and feature
-  components. It contains no fetching logic and almost no CSS.
+- **Pages assemble, and hold only the page.** Pages live in `pages/`. A page reads its route, its queries and its
+  preferences, then composes patterns and feature components imported from `components/`. It defines no component
+  of its own, contains no fetching logic and almost no styles.
 - **One component for every screen size.** Breakpoints are CSS. `useBreakpoint` is used only where the structure
   really differs, such as the account menu opening inside the page on phones.
 - **Forms use React Hook Form** with our fields. Each form is a component in its feature, validated by core rules;
   `shared/forms` maps the server's `errors[].field` onto its fields.
 - **User-facing text** lives in one file per language (`shared/i18n/messages/<lang>.json`), keyed by feature
-  (`drive.newFolder.title`), so a third language is one new file. Components get text through `useIntl` or
-  `<FormattedMessage>`, never from string literals.
+  (`drive.newFolder.title`), so a third language is one new file. Components get text through `useIntl`, never from
+  string literals.
 
 ## Types, values and support code
 
@@ -251,10 +348,8 @@ export enum SortFieldEnum {
 - **`web/src/app/config.ts`**: the app's own settings (`API_BASE_URL = "/api/v1"`, `SUPPORTED_API_MAJOR = 1`,
   `SERVER_RETRY_MS = 30_000`).
 - **A constant used by one module** stays in that module, named (`RECENT_FOLDERS_MAX = 5` in `recentFolders.ts`).
-- **Design values** are tokens, in CSS. The few the JavaScript also needs live in
-  `ui/src/foundations/breakpoints.ts`. `foundations/media.css` declares the same numbers as `@custom-media` rules for
-  CSS. These are the only values written twice, because CSS cannot import JavaScript; each file says where the other
-  one is.
+- **Design values** are tokens in `vars`. Breakpoints are numbers in `ui/src/foundations/breakpoints.ts`, read by
+  JavaScript and by styles (through `media`), so they exist once.
 
 ### Route state
 
@@ -277,7 +372,24 @@ export enum SortFieldEnum {
 - **Feature-only types** that are neither API types nor props go in `features/<feature>/types.ts`.
 - **Static files** (favicon, web manifest) go in `web/public/`. Fonts come from `@fontsource` through `@paco/ui`, never
   from a CDN.
-- **`web/src/vite-env.d.ts`** types `import.meta.env` and CSS Modules.
+- **`web/src/vite-env.d.ts`** types `import.meta.env`.
+
+## Automatic checks
+
+`npm run check` runs Biome's linter, `scripts/check-structure.mjs` and the type check. The structure script fails on:
+
+- a component folder without `Name.tsx`, or with a file that does not belong to it;
+- a page outside its own folder, or not named `<Name>Page.tsx`;
+- more than one component in a file, or a `function` declaration;
+- an enum outside an `.enums.ts` file, or an enum not named `…Enum`;
+- a folder name that is not kebab-case;
+- a raw colour (`#…`, `rgb()`, `hsl()`), size (`px`, `rem`, `em`) or duration (`ms`) in a `.css.ts` file other
+  than the tokens, or an inline `style` in a `.tsx` file;
+- an import that breaks the layers: `foundations` importing anything above it, `internal` importing `components`,
+  `components` importing `patterns`, a feature importing another feature, `shared/` importing a feature, `ui`
+  importing a Paco Drive package, `core` importing React or the DOM.
+
+Every rule a machine can check belongs there, so reviews spend their time on what only a person sees.
 
 ## Naming
 
@@ -304,7 +416,30 @@ export enum SortFieldEnum {
 - **Read top to bottom:** guard clauses first, the main path unindented, early returns over nested conditions.
 - **No clever one-liners.** Intermediate results get a named variable. `switch` over chains of `if` on one value.
 - **No magic values:** numbers and strings with meaning are named constants next to their owner.
+- **Constants first, then code.** All constants of a block are declared together at its top (a blank line only
+  between different logical groups), then a blank line, then the logic. Constants and logic are never interleaved.
 - **One decision, one place.** A rule, a mapping or a branch exists once and is called; it is never copied.
 - **Small files:** a file past about 150 lines usually holds two components; split it.
 - **Comments say why, briefly.** No banners, no restating the code.
 - **Types are exact:** discriminated unions narrowed on their tag; no `any`, no non-null `!` without a comment why.
+- **Arrow functions everywhere:** components, helpers and handlers are `const name = (…) => …`. No `function`
+  declarations.
+
+### JSX layout
+
+There is no formatter: no tool can produce this layout, so it is written by hand. Biome only lints.
+
+- **One prop per line** when an element has more than one. An element with a single prop stays on one line.
+- **Children on their own lines,** text included: `<Label className={styles.label}>`, then `{label}`, then `</Label>`.
+- **A blank line between sibling blocks** of a component: a label, a row, a message.
+- **Conditionals without parentheses,** the element on the line below:
+
+  ```tsx
+  {isInvalid &&
+    <FieldError className={styles.error}>
+      {error}
+    </FieldError>
+  }
+  ```
+
+- **Lists the same way:** `{items.map((item) =>`, the element on the next line, then `)}`.

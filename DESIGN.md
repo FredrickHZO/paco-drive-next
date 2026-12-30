@@ -6,13 +6,18 @@ colors:
   layer-01: "#f3f3f3"
   layer-02: "#ffffff"
   layer-accent-01: "#e1e1e1"
+  layer-hover-01: "#e8e8e8"
   field-01: "#f3f3f3"
+  field-hover-01: "#e8e8e8"
   border-subtle-01: "#e1e1e1"
   border-strong-01: "#909090"
+  border-disabled: "#c9c9c9"
   text-primary: "#131313"
   text-secondary: "#575757"
   text-helper: "#575757"
   text-placeholder: "#acacac"
+  text-disabled: "#acacac"
+  text-on-color-disabled: "#909090"
   text-on-color: "#ffffff"
   text-error: "#d11b41"
   icon-primary: "#131313"
@@ -23,9 +28,22 @@ colors:
   shell-hover: "#3d3d3d"
   evergreen: "#004a30"
   evergreen-hover: "#003823"
+  evergreen-active: "#002a19"
   evergreen-link: "#237a57"
   evergreen-highlight: "#dff7ea"
+  evergreen-transfer: "#237a57"
   button-secondary: "#3d3d3d"
+  button-disabled: "#c9c9c9"
+  button-secondary-hover: "#262626"
+  button-secondary-active: "#131313"
+  button-danger-hover: "#a4002d"
+  button-danger-active: "#77001e"
+  button-warning: "#f6d732"
+  button-warning-hover: "#c6ac06"
+  button-warning-active: "#a79000"
+  focus-danger: "#d11b41"
+  focus-warning: "#857300"
+  layer-active-01: "#c9c9c9"
   support-error: "#d11b41"
   support-success: "#028b36"
   support-warning: "#f6d732"
@@ -123,6 +141,8 @@ components:
     height: "48px"
   button-primary-hover:
     backgroundColor: "{colors.evergreen-hover}"
+  button-primary-active:
+    backgroundColor: "{colors.evergreen-active}"
   button-secondary:
     backgroundColor: "{colors.button-secondary}"
     textColor: "{colors.text-on-color}"
@@ -138,13 +158,18 @@ components:
     textColor: "{colors.text-on-color}"
     rounded: "{rounded.none}"
     height: "48px"
+  button-warning:
+    backgroundColor: "{colors.button-warning}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.none}"
+    height: "48px"
   text-field:
     backgroundColor: "{colors.field-01}"
     textColor: "{colors.text-primary}"
     typography: "{typography.body-compact-01}"
     rounded: "{rounded.none}"
     padding: "0 16px"
-    height: "48px"
+    height: "40px"
   folder-tile:
     backgroundColor: "{colors.layer-01}"
     textColor: "{colors.text-primary}"
@@ -216,14 +241,17 @@ mark what needs attention.
 Each person can choose their accent in Account › Appearance. The choice is kept **on the device**, like the language.
 Each entry defines the same four roles (button/interactive, link, highlight, hover), with contrast checked to WCAG AA:
 
-| Accent | Interactive | Link | Highlight |
-|---|---|---|---|
-| Evergreen (default) | #004a30 | #237a57 | #dff7ea |
-| Persimmon | #b45300 | #893e00 | #fff0e8 |
-| Rust | #b2532b | #8d3913 | #fff0ea |
-| Plum | #9356a6 | #733c83 | #fbeeff |
-| Petrol | #1c7f9b | #006178 | #e3f7ff |
-| Moss | #6d7c18 | #525e00 | #f1f7e0 |
+| Accent | Interactive | Hover | Pressed | Link | Highlight | Transfer line |
+|---|---|---|---|---|---|---|
+| Evergreen (default) | #004a30 | #003823 | #002a19 | #237a57 | #dff7ea | #237a57 |
+| Persimmon | #b45300 | #893e00 | #632a00 | #893e00 | #fff0e8 | #e16900 |
+| Rust | #b2532b | #8d3913 | #692401 | #8d3913 | #fff0ea | #d4724a |
+| Plum | #9356a6 | #733c83 | #542761 | #733c83 | #fbeeff | #b374c6 |
+| Petrol | #1c7f9b | #006178 | #004456 | #006178 | #e3f7ff | #439eba |
+| Moss | #6d7c18 | #525e00 | #3a4200 | #525e00 | #f1f7e0 | #8a9a3d |
+
+The transfer line uses step 50 of the colour, one step lighter than the buttons, so it stands out under the dark
+header.
 
 ### Status
 - **Crimson** (#d11b41): errors, failed transfers, destructive buttons. Background #ffefef.
@@ -264,6 +292,17 @@ in the transfer cards, support codes.
 - **Label** (label-01, 12/16, 0.32px): field labels, metadata, helper text.
 - **Numbers** (code-02, Plex Mono 14/20): every size, percentage and code.
 
+### Headings and text in pages
+
+Pages never style text. Two library components carry the scale:
+
+- **Heading:** `level` H1–H6 (the structure screen readers follow; required) and `size` Display, PageTitle,
+  Section or Subsection. The size follows the level by default (H1 PageTitle, H2 Section, H3–H6 Subsection) and can
+  be changed.
+- **Text:** `size` Body (default), BodyCompact, BodyLarge, Label or Number (Plex Mono); `colour` Primary (default),
+  Secondary, Helper, Error or Disabled; `as` paragraph (default), span or label; `truncate` for one line cut with an
+  ellipsis.
+
 Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatted with `Intl` in the chosen language.
 
 ## Layout
@@ -280,7 +319,12 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
 - **Tablet (md):** the desktop composition with fewer columns. The transfers band keeps its summary on the left
   (220px) and one column of cards.
 - **Vertical alignment:** the first navigation indicator lines up with the cap line of the content's first text.
-- **Touch:** targets at least 44 × 44px, and nothing depends on hover.
+- **Touch:** targets at least 44 × 44px, and nothing depends on hover. On phones every button and field is 48px
+  tall (the large size); the 32px and 40px sizes exist from tablets up. No invisible enlarged touch areas: two of them
+  side by side would catch each other's taps.
+- **Motion:** one curve for everything, `cubic-bezier(.2, 0, .38, .9)` (fast start, soft stop). Colour changes
+  (hover, press) take 110ms; panels, menus and dialogs open in 240ms; the spinner turns once every 690ms. With reduced
+  motion every duration is zero.
 
 ## Elevation & Depth
 
@@ -288,7 +332,11 @@ The interface is flat and uses tonal layers: white page, #f3f3f3 layer, #e1e1e1 
 above the page cast a shadow.
 
 **Shadow Vocabulary:**
-- `0 2px 6px rgba(0,0,0,.3)`: menus (account, row), dialogs, toasts, drag label. Nothing else.
+- `0 2px 6px rgba(0,0,0,.3)`: dialogs, toasts and the drag label. Nothing else.
+
+**The Flat List Rule.** Everything that floats over the page as a list or a panel (row menu, account menu, select
+list, search suggestions, filter panel) is white with a real 1px gray 50 border (`border-strong-01`) and no shadow. The
+border is a border, not an inset shadow, so a highlighted row never covers it.
 
 **The Flat Band Rule.** Content that opens inside the page (the transfers band, the phone account menu, filter panels)
 casts no shadow. It is a light gray band with white blocks, and it pushes the content down.
@@ -302,12 +350,82 @@ inset ring in the accent.
 ## Components
 
 - **Buttons:** 48px (lg), 40px (md) and 32px (sm), label left and icon right, square. Kinds are primary (accent),
-  secondary (#3d3d3d), tertiary (outlined accent), ghost (text) and danger (crimson). Disabled buttons use gray, and
-  focus is a 2px inset ring. In dialogs, buttons fill the bottom edge with the main one on the right.
-- **Fields:** gray fill with a 1px bottom rule. The label sits above (12px) and the helper or error below.
-  An error shows a 2px crimson ring, a warning icon and a message saying how to fix it.
+  secondary (#3d3d3d), tertiary (outlined accent), ghost (text), danger (crimson) and warning (yellow with dark text).
+  Danger is for actions that cannot be undone without the trash; warning for actions that stop or pause something the
+  person started, such as pausing every upload. In dialogs, buttons fill the bottom edge with the main one on the
+  right. States, as in section 11 of the design document:
+  - **Hover:** one step darker on the scale (primary, secondary, danger); tertiary fills with the accent; ghost gets
+    a light gray layer.
+  - **Pressed:** one more step darker than hover, only while the pointer or key is held down (tertiary: the pressed
+    accent; ghost: `layer-active-01`).
+  - **Focus:** a 2px inset ring with a 1px white line inside it, in the accent. Danger and warning keep their own
+    colour: a crimson ring (`focus-danger`) and a dark yellow one (`focus-warning`).
+  - **Disabled:** primary, secondary, danger and warning get a gray 30 fill (`button-disabled`) and gray 50 text
+    (`text-on-color-disabled`). Tertiary and ghost stay transparent with gray 40 text (`text-disabled`); tertiary
+    keeps a gray 30 border (`border-disabled`). No hover; on hover the pointer becomes the not-allowed cursor.
+  - **Loading:** while waiting for the server a small spinner replaces the icon on the right, in the button's text
+    colour; the label stays and the width does not change. The button cannot be pressed again and is announced as
+    busy. With reduced motion the spinner does not turn.
+  - **Labels** are never cut: a label too long for its width wraps onto two lines and the button grows. Labels stay
+    short, one to three words.
+- **Text field and number field:** library components that each product configures; both share one frame.
+  - **Frame:** label above (12px), the box (gray fill, 1px bottom rule, 40px from tablets up and 48px on phones),
+    and one line under it for help or error. On hover the fill becomes `field-hover-01` (#e8e8e8).
+  - **Text field types:** text, password, email, URL, phone and search. Same look; the phone shows the matching
+    keyboard.
+  - **Number field:** takes numbers in the format of the interface language (1,000 in English, 1.000 in Italian).
+    An optional unit sits after the box ("GB", "days"). Optional − and + buttons sit at the end of the box, off by
+    default.
+  - **Required or optional,** chosen once per product: not shown (the library default), a red asterisk after the
+    label of required fields, or "(optional)" after the label of optional fields. **Paco Drive marks optional
+    fields.**
+  - **Password reveal:** password fields have an eye button at the end of the box that shows and hides the text
+    ("Show password", "Hide password" for screen readers). On by default; a field can turn it off.
+  - **Error:** a 2px crimson ring, a warning icon at the end of the box, and the message in place of the help text,
+    repeating the rule. When the person comes back to the field, the accent focus ring replaces the red one; the
+    icon and the message stay.
+  - **Disabled:** gray text, no bottom rule, the not-allowed cursor on hover.
+- **Checkbox:** a 16px square, label on the right; the whole row is the target. Ticked: accent fill, white tick.
+  States: off, on, mixed ("some selected", for a header over a list), hover (the box gets `layer-hover-01`), focus
+  (2px accent outline), disabled (gray 30 border, gray 40 label, not-allowed cursor on the box too), error in a group
+  (crimson border and a message under the group). On phones the row is 48px tall.
+- **Switch:** 48 × 24px; off: gray 50 track, on: the accent; the white knob moves in 110ms. For settings that apply at
+  once, never for a choice that needs a Save. Options: label none (a screen-reader name is then required), on the right
+  (the library default when a label is given) or on the left with the switch at the end of the row (Paco Drive's lists
+  of settings); help text under the label; "On"/"Off" text, off by default.
+- **Segmented control:** two to four segments, 40px (48px on phones), 1px gray 50 border. The chosen segment is filled
+  with ink (#131313) and white text, so the accent stays for actions. Hover: half-step gray; focus: 2px accent inside;
+  arrow keys move the choice.
+- **Colour choice:** a radio group of tiles: swatch (the colour and its highlight), name, and a tick when chosen.
+  Chosen: 2px accent ring and highlight fill; hover: half-step gray. Tiles wrap when narrow; the tick keeps its column.
+- **Select and multiselect:** closed, the field frame with a chevron. Open from tablets up, a flat list right under the
+  field: white, 1px gray 50 border, no shadow, 40px items, the chosen item bold with a tick. On phones the list rises
+  from the bottom edge as a sheet with 48px items (the multiselect adds Done). The multiselect list has a checkbox per
+  item and stays open while ticking. Options: show the count in an ink chip, or one chip per choice (the default);
+  with chips, past a limit (2 by default) the other choices fold into a "+N" ink chip.
+- **Chip:** a 24px pill for a choice the person made. Two kinds, each with button-like states:
+  - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). It has no "on": being there means
+    chosen, and removing it is the way off.
+  - **Selectable:** the whole chip toggles. Off: gray 20; hover gray 30; pressed gray 40; focus: 2px accent ring
+    outside; on: its colour and a tick, so on never relies on colour alone; disabled: gray text, not-allowed cursor.
+  - No action chip: the small ghost button does that job.
+- **Colours for tags and chips:** one enum, `ColourEnum`, passed as a prop; without it a tag or chip is Gray. Named by
+  hue, not meaning: Gray (default; neutral), Accent (what is active; the default "on" colour of selectable chips),
+  Green, Yellow, Red and Cyan (in tags they mean success, attention, error and information), Ink (counts such as
+  "+N"). Every colour keeps 13:1 contrast or more for its text.
+- **Interaction states, everywhere:** hover is the half-step gray (`layer-hover-01`, #e8e8e8), press is one step
+  darker (gray 20, `layer-accent-01`), keyboard focus is a 2px accent ring.
+- **Side column:** rows 36px; the current page has a 2px accent bar on the left, bold ink text; the others are gray 70
+  and turn ink on hover, with the hover gray; pressed gray 20; focus a 2px accent ring inside the row. The whole row is
+  the target.
+- **Menus:** items 40px (48px on phones) with an optional icon and shortcut; mouse highlight is the hover gray;
+  keyboard highlight is the hover gray plus a 2px accent ring, so the two never look alike; danger items are crimson;
+  a disabled item is gray with the not-allowed cursor (Paco Drive hides actions the account cannot perform instead).
+- **Tables:** header 48px, 600 weight, ink rule under it. Only the sorted column shows its arrow (up ascending, down
+  descending); another sortable column shows a faint arrow while pointed at; a click sorts, a second click reverses.
+  Rows 48px: hover gray, selected highlight, keyboard focus a 2px accent ring around the whole row.
 - **Folder tiles:** a compact gray tile (64px, two-row grid) with icon, name, counts ("3 folders · 1204 files") and an
-  arrow. The large variant is 144px. Hover darkens the tile. A tile receiving a drop gets the highlight fill and the
+  arrow. The large variant is 144px. Hover: `layer-hover-01` (#e8e8e8); pressed: gray 20; focus: a 2px accent ring. A tile receiving a drop gets the highlight fill and the
   accent ring. An upload into a folder shows a 3px progress bar along its bottom edge.
 - **File list:** 48px rows (40px compact) with checkbox, type icon, name, modified and size (Mono), and a ⋯ menu.
   Folders come first. Selected rows use the highlight colour. An uploading row shows its bar under the name and the
@@ -322,10 +440,28 @@ inset ring in the accent.
   allowed actions (Download as ZIP, Move, Move to trash, Share link for one item) and has Cancel.
 - **Filter bar and panel:** the Filter button, chips for active filters and a panel with Name contains (this folder
   only), Type, Modified, Uploaded and Size. Date and size fields appear only for Custom.
-- **Dialogs:** title with its context, content, and buttons along the bottom edge. Esc and × close without changes.
+- **Dialogs:** title with its context, content, and buttons along the bottom edge, the main one on the right.
+  - **Sizes:** S 480px (confirmations), M 600px (forms, pickers), L 800px (richer content); M is the library default;
+    Paco Drive uses S for confirmations and M for the rest. On phones every size is full width and rises from the
+    bottom edge.
+  - **Long content:** only the content scrolls; the title and the buttons stay in place.
+  - **Opening:** fades in and rises 16px in 240ms with the standard curve; with reduced motion it appears at once.
+  - **Closing:** Esc, the × and a click on the scrim close without changes.
 - **Toasts:** dark (#161616), bottom right. They say what happened in one sentence and list only what needs
-  attention. With problems they stay until closed; without problems they leave after eight seconds.
-- **Notifications:** inline, with a coloured left bar and tinted background per status.
+  attention.
+  - **Stays or leaves:** by default errors and warnings stay until closed and the others leave by themselves; a prop
+    changes it per toast.
+  - **Duration:** a leaving toast goes after 8 seconds by default; a prop sets the seconds.
+  - **Several at once:** up to three stacked, the newest nearest the corner; past three the oldest fold into one
+    "+N more" line that shows them again.
+- **Notifications:** inline, full width of their area, with a coloured left bar and tinted background per status.
+  Actions are links right after the text. The × is optional by prop: a notification that must stay while its state
+  lasts, such as "Storage unreachable", has none.
+- **Save bar:** settings pages save on request, not on every key press. When something changes, a full-width bar
+  appears at the bottom with Discard and Save changes side by side (phones too). Four states: "Unsaved changes: …";
+  "Saving…" (Save pending with its spinner, Discard disabled); "✓ Changes saved" on the success tint, after which
+  the bar leaves in 2.5 seconds; "Not saved: <reason>" on the error tint, with Save still available. Leaving the page
+  with unsaved changes asks "Discard your changes?".
 - **Account menu:** avatar, name, username, space used, then My account, Appearance, Language, Administration
   (admin only) and Sign out.
 - **Preview:** full screen on #161616. A top bar carries name, details, position, Download, Share link, Details and
@@ -347,7 +483,7 @@ inset ring in the accent.
 ### Don't:
 - **Don't** add side panels, right panels, a folder tree or an application shell.
 - **Don't** add dark mode.
-- **Don't** round corners beyond avatars, toggles and tags.
-- **Don't** use shadows except on floating menus, dialogs, toasts and the drag label.
+- **Don't** round corners beyond avatars, switches, tags and chips.
+- **Don't** use shadows except on dialogs, toasts and the drag label; floating lists and panels get a border.
 - **Don't** show numbers the API does not give (no folder sizes, no server disk figures, no per-type counts).
 - **Don't** mention or reuse another company's brand in the product or its documents.
