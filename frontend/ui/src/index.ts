@@ -11,6 +11,7 @@ import "./foundations/base.css";
 export { AccentEnum } from "./foundations/accent.enums";
 export { breakpoint, media } from "./foundations/breakpoints";
 export { ACCENTS, DEFAULT_ACCENT } from "./foundations/accents";
+export { ColourEnum } from "./foundations/colour.enums";
 export { SpaceEnum } from "./foundations/space.enums";
 export { vars } from "./foundations/theme.css";
 
@@ -55,6 +56,9 @@ export { IconNameEnum, IconSizeEnum } from "./primitives/icon/Icon.enums";
 export type { IconProps } from "./primitives/icon/Icon.props";
 
 export { Spinner } from "./primitives/spinner/Spinner";
+
+export { Tag } from "./primitives/tag/Tag";
+export type { TagProps } from "./primitives/tag/Tag.props";
 
 export { Text } from "./primitives/text/Text";
 export { TextColourEnum, TextElementEnum, TextSizeEnum } from "./primitives/text/Text.enums";

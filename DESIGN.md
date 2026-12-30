@@ -461,7 +461,8 @@ not look heavy.
 - **Colours for tags and chips:** one enum, `ColourEnum`, passed as a prop; without it a tag or chip is Gray. Named by
   hue, not meaning: Gray (default; neutral), Accent (what is active; the default "on" colour of selectable chips),
   Green, Yellow, Red and Cyan (in tags they mean success, attention, error and information), Ink (counts such as
-  "+N"). Every colour keeps 13:1 contrast or more for its text.
+  "+N"). Every colour keeps 13:1 contrast or more for its text. A tag is never wider than its column: a long text is
+  cut with an ellipsis.
 - **Interaction states, everywhere:** hover is the half-step gray (`layer-hover-01`, #e8e8e8), press is one step
   darker (gray 20, `layer-accent-01`), keyboard focus is a 2px accent ring.
 - **Side column:** rows 36px; the current page has a 2px accent bar on the left, bold ink text; the others are gray 70

@@ -11,6 +11,7 @@ import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
 import { Swatches } from "../../components/gallery/swatches/Swatches";
 import { Switches } from "../../components/gallery/switches/Switches";
+import { Tags } from "../../components/gallery/tags/Tags";
 import { TextFields } from "../../components/gallery/text-fields/TextFields";
 import { Type } from "../../components/gallery/type/Type";
 import * as styles from "./GalleryPage.css";
@@ -50,6 +51,8 @@ export const GalleryPage = () => (
       <Swatches />
 
       <Selects />
+
+      <Tags />
     </Stack>
   </main>
 );
