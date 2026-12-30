@@ -10,8 +10,12 @@ import "./foundations/base.css";
 
 export { AccentEnum } from "./foundations/accent.enums";
 export { breakpoint, media } from "./foundations/breakpoints";
-export { DEFAULT_ACCENT } from "./foundations/accents";
+export { ACCENTS, DEFAULT_ACCENT } from "./foundations/accents";
+export { SpaceEnum } from "./foundations/space.enums";
 export { vars } from "./foundations/theme.css";
+
+export { Stack } from "./layout/stack/Stack";
+export type { StackProps } from "./layout/stack/Stack.props";
 
 export { Heading } from "./components/heading/Heading";
 export { HeadingLevelEnum, HeadingSizeEnum } from "./components/heading/Heading.enums";

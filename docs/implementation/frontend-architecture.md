@@ -332,7 +332,8 @@ export enum SortFieldEnum {
   matches with no conversion and discriminated unions still narrow (`type: NodeTypeEnum.Folder`).
 - **Named with the `Enum` suffix,** as in the backend; members in PascalCase. The value follows where it ends up:
   the contract's exact string for API enums, the real tag for element enums (`"h1"`, `"p"`), lowercase kebab-case
-  for the library's variants (`"page-title"`), since those surface in class names and the inspector.
+  for the library's variants (`"page-title"`), since those surface in class names and the inspector. Spacing steps
+  are the exception: `SpaceEnum.Step05 = "05"` is its key in `vars.space`, so `vars.space[step]` needs no conversion.
 - **No `const enum` and no numeric enums:** Vite compiles one file at a time, which breaks `const enum`, and numbers
   would not match the contract's strings.
 - Each domain's enums live in **`core/<domain>/values.ts`** (`RoleEnum`, `NodeTypeEnum`, `SortFieldEnum`,
