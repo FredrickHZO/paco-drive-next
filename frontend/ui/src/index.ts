@@ -21,6 +21,10 @@ export { Button } from "./components/button/Button";
 export { ButtonKindEnum, ButtonSizeEnum } from "./components/button/Button.enums";
 export type { ButtonProps } from "./components/button/Button.props";
 
+export { TextField } from "./components/text-field/TextField";
+export { TextFieldTypeEnum } from "./components/text-field/TextField.enums";
+export type { TextFieldProps } from "./components/text-field/TextField.props";
+
 export { Heading } from "./primitives/heading/Heading";
 export { HeadingLevelEnum, HeadingSizeEnum } from "./primitives/heading/Heading.enums";
 export type { HeadingProps } from "./primitives/heading/Heading.props";
