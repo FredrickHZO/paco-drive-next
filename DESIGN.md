@@ -439,6 +439,9 @@ not look heavy.
   or the arrow keys change it; disabled and read only change nothing.
 - **Colour choice:** a radio group of tiles: swatch (the colour and its highlight), name, and a tick when chosen.
   Chosen: 2px accent ring and highlight fill; hover: half-step gray. Tiles wrap when narrow; the tick keeps its column.
+  The caller passes the options (value, name, colour, highlight); the library knows no palette. An optional label sits
+  above and help under. Disabled: gray names, and the chosen tile keeps a gray ring without the highlight. Behaviour:
+  a click or the arrow keys change the choice; disabled and read only change nothing.
 - **Select and multiselect:** closed, the field frame with a chevron. Open from tablets up, a flat list right under the
   field: white, 1px gray 50 border, no shadow, 40px items, the chosen item bold with a tick. On phones the list rises
   from the bottom edge as a sheet with 48px items (the multiselect adds Done). The multiselect list has a checkbox per

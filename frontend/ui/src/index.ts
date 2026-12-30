@@ -33,6 +33,9 @@ export type { NumberFieldProps } from "./components/number-field/NumberField.pro
 export { SegmentedControl } from "./components/segmented-control/SegmentedControl";
 export type { SegmentedControlProps, SegmentedOption } from "./components/segmented-control/SegmentedControl.props";
 
+export { SwatchPicker } from "./components/swatch-picker/SwatchPicker";
+export type { SwatchOption, SwatchPickerProps } from "./components/swatch-picker/SwatchPicker.props";
+
 export { Switch } from "./components/switch/Switch";
 export type { SwitchProps } from "./components/switch/Switch.props";
 

@@ -8,6 +8,7 @@ import { NumberFields } from "../../components/gallery/number-fields/NumberField
 import { Segmented } from "../../components/gallery/segmented/Segmented";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
+import { Swatches } from "../../components/gallery/swatches/Swatches";
 import { Switches } from "../../components/gallery/switches/Switches";
 import { TextFields } from "../../components/gallery/text-fields/TextFields";
 import { Type } from "../../components/gallery/type/Type";
@@ -44,6 +45,8 @@ export const GalleryPage = () => (
       <Switches />
 
       <Segmented />
+
+      <Swatches />
     </Stack>
   </main>
 );
