@@ -31,6 +31,9 @@ export type { CheckboxGroupProps } from "./components/checkbox-group/CheckboxGro
 export { Chip } from "./components/chip/Chip";
 export type { ChipProps } from "./components/chip/Chip.props";
 
+export { ChipGroup } from "./components/chip-group/ChipGroup";
+export type { ChipGroupItem, ChipGroupProps } from "./components/chip-group/ChipGroup.props";
+
 export { NumberField } from "./components/number-field/NumberField";
 export type { NumberFieldProps } from "./components/number-field/NumberField.props";
 

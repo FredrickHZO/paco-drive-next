@@ -453,8 +453,13 @@ not look heavy.
   shows); a click, Enter, Space or Down opens the list; the arrows move, Enter chooses, Esc or a click outside closes;
   typing a letter jumps to the matching item.
 - **Chip:** a 24px pill for a choice the person made. Two kinds, each with button-like states:
-  - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). It has no "on": being there means
-    chosen, and removing it is the way off.
+  - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). Under the pointer its 16px circle
+    takes a share of the chip's text colour, 15% on hover and 30% pressed, so the × stands out on every colour, Ink
+    included; a disabled chip is gray whatever its colour, like a disabled selectable chip. It has no "on": being there means
+    chosen, and removing it is the way off. Removable chips live in a group, side by side and wrapping, with an
+    optional label above. Behaviour: the × removes its chip, and so do Delete and Backspace on a chip focused from the
+    keyboard (the arrows move between chips); the caller takes the removed values out of its list; a disabled chip
+    cannot be removed. A long label is cut with an ellipsis.
   - **Selectable:** the whole chip toggles. Off: gray 20; hover gray 30; pressed gray 40; focus: 2px accent ring
     outside; on: its colour and a tick, so on never relies on colour alone; disabled: gray text, not-allowed cursor,
     and gray even when on. Under the pointer a chip that is on keeps its colour, one step darker; focus is an outline,

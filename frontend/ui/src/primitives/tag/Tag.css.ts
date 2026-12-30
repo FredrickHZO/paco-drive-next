@@ -1,7 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
-import { colourFill } from "../../foundations/colour.css";
-import { ColourEnum } from "../../foundations/colour.enums";
+import { colourVariants } from "../../foundations/colour.css";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -18,15 +17,7 @@ export const root = recipe({
     borderRadius: vars.radius.pill,
   },
   variants: {
-    colour: {
-      [ColourEnum.Gray]: colourFill[ColourEnum.Gray],
-      [ColourEnum.Accent]: colourFill[ColourEnum.Accent],
-      [ColourEnum.Green]: colourFill[ColourEnum.Green],
-      [ColourEnum.Yellow]: colourFill[ColourEnum.Yellow],
-      [ColourEnum.Red]: colourFill[ColourEnum.Red],
-      [ColourEnum.Cyan]: colourFill[ColourEnum.Cyan],
-      [ColourEnum.Ink]: colourFill[ColourEnum.Ink],
-    },
+    colour: colourVariants,
   },
 });
 

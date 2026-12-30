@@ -20,3 +20,14 @@ export const colourStyle = {
 };
 
 export const colourFill = styleVariants(colourStyle);
+
+// The same classes as recipe variants, one per colour, for components that always show their colour.
+export const colourVariants = {
+  [ColourEnum.Gray]: colourFill[ColourEnum.Gray],
+  [ColourEnum.Accent]: colourFill[ColourEnum.Accent],
+  [ColourEnum.Green]: colourFill[ColourEnum.Green],
+  [ColourEnum.Yellow]: colourFill[ColourEnum.Yellow],
+  [ColourEnum.Red]: colourFill[ColourEnum.Red],
+  [ColourEnum.Cyan]: colourFill[ColourEnum.Cyan],
+  [ColourEnum.Ink]: colourFill[ColourEnum.Ink],
+};
