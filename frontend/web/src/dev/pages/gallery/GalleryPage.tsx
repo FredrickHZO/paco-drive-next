@@ -6,6 +6,7 @@ import { Colours } from "../../components/gallery/colours/Colours";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
 import { Segmented } from "../../components/gallery/segmented/Segmented";
+import { Selects } from "../../components/gallery/selects/Selects";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
 import { Swatches } from "../../components/gallery/swatches/Swatches";
@@ -47,6 +48,8 @@ export const GalleryPage = () => (
       <Segmented />
 
       <Swatches />
+
+      <Selects />
     </Stack>
   </main>
 );

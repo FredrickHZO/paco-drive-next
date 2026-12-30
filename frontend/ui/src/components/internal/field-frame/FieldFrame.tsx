@@ -16,45 +16,59 @@ export const FieldFrame = ({
   isInvalid,
   errors,
   isDisabled,
+  control,
   placeholder,
   unit,
   trailing,
-}: FieldFrameProps) => (
-  <div className={styles.root}>
-    {label !== undefined &&
-      <FieldLabel
-        label={label}
-        marking={marking}
-        markingText={markingText}
-      />
-    }
+}: FieldFrameProps) => {
+  // Only when it holds something: an empty block would still take its gap from the typing width.
+  const hasEnd = isInvalid || (trailing !== undefined && trailing !== null);
 
-    <div className={styles.boxRow}>
-      <div className={styles.box({ isInvalid, isDisabled })}>
-        <Input
-          className={styles.input}
-          placeholder={placeholder ?? undefined}
+  return (
+    <div className={styles.root}>
+      {label !== undefined &&
+        <FieldLabel
+          label={label}
+          marking={marking}
+          markingText={markingText}
         />
+      }
 
-        {isInvalid &&
-          <span className={styles.errorIcon}>
-            <Icon name={IconNameEnum.Warning} />
+      <div className={styles.boxRow}>
+        <div className={styles.box({ isInvalid, isDisabled })}>
+          {control === undefined &&
+            <Input
+              className={styles.input}
+              placeholder={placeholder ?? undefined}
+            />
+          }
+
+          {control}
+
+          {hasEnd &&
+            <span className={styles.end}>
+              {isInvalid &&
+                <span className={styles.errorIcon}>
+                  <Icon name={IconNameEnum.Warning} />
+                </span>
+              }
+
+              {trailing}
+            </span>
+          }
+        </div>
+
+        {unit !== undefined &&
+          <span className={styles.unit}>
+            {unit}
           </span>
         }
-
-        {trailing}
       </div>
 
-      {unit !== undefined &&
-        <span className={styles.unit}>
-          {unit}
-        </span>
-      }
+      <FieldMessages
+        helpText={helpText}
+        errors={errors}
+      />
     </div>
-
-    <FieldMessages
-      helpText={helpText}
-      errors={errors}
-    />
-  </div>
-);
+  );
+};

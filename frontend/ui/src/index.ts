@@ -1,5 +1,5 @@
 // The public entry of @paco/ui. Importing it once loads the fonts, the tokens and the base styles.
-// The weights of WEIGHT in foundations/type.css.ts.
+// The weights of `weight` in foundations/type.css.ts.
 import "@fontsource/ibm-plex-sans/300.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/600.css";
@@ -35,6 +35,9 @@ export type { SegmentedControlProps, SegmentedOption } from "./components/segmen
 
 export { SwatchPicker } from "./components/swatch-picker/SwatchPicker";
 export type { SwatchOption, SwatchPickerProps } from "./components/swatch-picker/SwatchPicker.props";
+
+export { Select } from "./components/select/Select";
+export type { SelectProps } from "./components/select/Select.props";
 
 export { Switch } from "./components/switch/Switch";
 export type { SwitchProps } from "./components/switch/Switch.props";

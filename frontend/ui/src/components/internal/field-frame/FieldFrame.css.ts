@@ -31,6 +31,7 @@ export const unit = style({
 export const box = recipe({
   base: {
     ...colourTransition,
+    position: "relative",
     flex: 1,
     minWidth: 0,
     display: "flex",
@@ -114,6 +115,14 @@ export const input = style({
       WebkitTextFillColor: "currentColor",
     },
   },
+});
+
+// The warning, then the field's own controls, always at the end of the box.
+export const end = style({
+  display: "flex",
+  alignItems: "center",
+  gap: vars.space["03"],
+  marginLeft: "auto",
 });
 
 export const errorIcon = style({

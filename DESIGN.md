@@ -446,7 +446,13 @@ not look heavy.
   field: white, 1px gray 50 border, no shadow, 40px items, the chosen item bold with a tick. On phones the list rises
   from the bottom edge as a sheet with 48px items (the multiselect adds Done). The multiselect list has a checkbox per
   item and stays open while ticking. Options: show the count in an ink chip, or one chip per choice (the default);
-  with chips, past a limit (2 by default) the other choices fold into a "+N" ink chip.
+  with chips, past a limit (2 by default) the other choices fold into a "+N" ink chip. The list shows at most eight
+  items, then scrolls; it opens above the field when there is no room below. In the box the warning comes before the
+  chevron, and a click anywhere on the box opens the list. Behaviour: the caller passes the options (value, text,
+  disabled) and may hold the choice (none is allowed; a placeholder then shows); a click, Enter, Space or Down opens
+  the list; the arrows move, Enter chooses, Esc or a click outside closes; typing a letter jumps to the matching
+  item. On phones the list is a sheet from the bottom over a dimmed page, closed by choosing, tapping the dimmed page
+  or going back.
 - **Chip:** a 24px pill for a choice the person made. Two kinds, each with button-like states:
   - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). It has no "on": being there means
     chosen, and removing it is the way off.
