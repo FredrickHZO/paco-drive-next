@@ -119,7 +119,9 @@ exported from `index.ts`.
 
 - **One component per file, named exports only,** never `export default`.
 - **Props live in their own file,** with every type that composes them, so the component file holds only the
-  component. React Aria props are extended, not copied.
+  component. React Aria props are picked by name (`Pick<AriaButtonProps, "onPress" | "isDisabled" | …>`), never
+  copied and never inherited wholesale: every prop a component offers is written in its props file, and a new one is
+  added by name when needed.
 - **Variant props are enums** (`kind={ButtonKindEnum.Primary}`), declared in the enums file and used as the
   recipe's keys. No boolean piles (`primary`, `small`, `danger`); a single on/off switch such as `truncate` stays a
   boolean.

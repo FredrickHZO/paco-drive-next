@@ -371,8 +371,10 @@ not look heavy.
   tile, the × of dialogs and notifications, the phone menu) are square, as wide as they are tall, with a 16px icon in
   the middle and a name that shows as a tooltip on hover and focus; same kinds and states, except that a ghost
   icon-only button draws its icon in ink (`icon-primary`), not in the accent. **Tooltip:** ink (#131313) with gray 10
-  text in label-01, 4px by 8px inside, 8px under the button, fading in over 110ms. States, as in section 11 of the
-  design document:
+  text in label-01, 4px by 8px inside, 8px under the button, fading in over 110ms. It appears 100ms after the
+  pointer reaches the button, at once when the pointer moves on to the next button or keyboard focus lands on it, and
+  leaves at once when the pointer or the focus leaves or Esc is pressed. Pressing the button hides it until the pointer
+  comes back; a disabled button has none. States, as in section 11 of the design document:
   - **Hover:** one step darker on the scale (primary, secondary, danger); tertiary fills with the accent; ghost gets
     a light gray layer.
   - **Pressed:** one more step darker than hover, only while the pointer or key is held down (tertiary: the pressed

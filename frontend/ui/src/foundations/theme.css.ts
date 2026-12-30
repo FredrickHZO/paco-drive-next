@@ -56,6 +56,7 @@ export const vars = createGlobalThemeContract(
       support: { error: null, success: null, warning: null, info: null },
       notification: { errorBackground: null, successBackground: null, warningBackground: null, infoBackground: null },
       progressTrack: null,
+      tooltip: { background: null, text: null },
       // The contract only takes the keys: the roles every accent defines.
       accent: ACCENTS[DEFAULT_ACCENT],
     },
@@ -137,6 +138,7 @@ createGlobalTheme(":root", vars, {
       infoBackground: "#e2f8ff",
     },
     progressTrack: "#e1e1e1",
+    tooltip: { background: "#131313", text: "#f3f3f3" },
     accent: ACCENTS[DEFAULT_ACCENT],
   },
   space: {

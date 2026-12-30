@@ -1,31 +1,43 @@
 import { Button as AriaButton } from "react-aria-components";
+import { Tooltip } from "../../internal/tooltip/Tooltip";
 import { Icon } from "../icon/Icon";
 import { Spinner } from "../spinner/Spinner";
 import * as styles from "./Button.css";
 import { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 import type { ButtonProps } from "./Button.props";
 
-export const Button = ({ kind = ButtonKindEnum.Primary, size = ButtonSizeEnum.Lg, icon, children, ...props }: ButtonProps) => (
-  <AriaButton
-    {...props}
-    className={styles.root({ kind, size })}
-  >
-    {({ isPending }) =>
-      <>
-        {children}
+export const Button = ({ kind = ButtonKindEnum.Primary, size = ButtonSizeEnum.Lg, icon, label, children, ...props }: ButtonProps) => {
+  const iconOnly = label !== undefined;
 
-        {isPending &&
-          <span className={styles.icon}>
-            <Spinner />
-          </span>
-        }
+  const button = (
+    <AriaButton
+      {...props}
+      aria-label={label}
+      className={styles.root({ kind, size, iconOnly })}
+    >
+      {children}
 
-        {!isPending && icon !== undefined &&
-          <span className={styles.icon}>
-            <Icon name={icon} />
-          </span>
-        }
-      </>
-    }
-  </AriaButton>
-);
+      {props.isPending &&
+        <span className={styles.icon({ iconOnly })}>
+          <Spinner />
+        </span>
+      }
+
+      {!props.isPending && icon !== undefined &&
+        <span className={styles.icon({ iconOnly })}>
+          <Icon name={icon} />
+        </span>
+      }
+    </AriaButton>
+  );
+
+  if (!iconOnly) {
+    return button;
+  }
+
+  return (
+    <Tooltip label={label}>
+      {button}
+    </Tooltip>
+  );
+};

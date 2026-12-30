@@ -1,4 +1,3 @@
-import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 import { media } from "../../foundations/breakpoints";
 import { colourTransition, disabledCursor, focusRing, pendingCursor, stateSelector } from "../../foundations/interaction";
@@ -127,15 +126,56 @@ export const root = recipe({
         "@media": { [media.belowMd]: { minHeight: vars.size.lg, paddingBlock: vars.space["03"] } },
       },
     },
+    // Square, the icon in the middle.
+    iconOnly: {
+      true: {
+        justifyContent: "center",
+        padding: 0,
+      },
+    },
   },
+  compoundVariants: [
+    {
+      variants: { iconOnly: true, size: ButtonSizeEnum.Lg },
+      style: { width: vars.size.lg },
+    },
+    {
+      variants: { iconOnly: true, size: ButtonSizeEnum.Md },
+      style: {
+        width: vars.size.md,
+        "@media": { [media.belowMd]: { width: vars.size.lg } },
+      },
+    },
+    {
+      variants: { iconOnly: true, size: ButtonSizeEnum.Sm },
+      style: {
+        width: vars.size.sm,
+        "@media": { [media.belowMd]: { width: vars.size.lg } },
+      },
+    },
+    // A ghost icon draws in ink, not in the accent.
+    {
+      variants: { iconOnly: true, kind: ButtonKindEnum.Ghost },
+      style: { color: vars.color.icon.primary },
+    },
+  ],
 });
 
-// The icon or the spinner, pinned 16px from the outer right edge (the position starts inside the border) and centred
-// on the height.
-export const icon = style({
-  position: "absolute",
-  right: `calc(${vars.space["05"]} - ${vars.border.width})`,
-  top: "50%",
-  display: "flex",
-  transform: "translateY(-50%)",
+// The icon or the spinner. Next to a label it is pinned 16px from the outer right edge (the position starts inside the
+// border) and centred on the height; alone it sits in the middle of the square.
+export const icon = recipe({
+  base: {
+    display: "flex",
+  },
+  variants: {
+    iconOnly: {
+      false: {
+        position: "absolute",
+        right: `calc(${vars.space["05"]} - ${vars.border.width})`,
+        top: "50%",
+        transform: "translateY(-50%)",
+      },
+      true: {},
+    },
+  },
 });

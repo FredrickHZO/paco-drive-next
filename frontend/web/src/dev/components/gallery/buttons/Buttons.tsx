@@ -68,6 +68,30 @@ export const Buttons = () => (
             Disabled
           </Button>
 
+          {Object.values(ButtonSizeEnum).map((size) =>
+            <Button
+              key={size}
+              kind={kind}
+              size={size}
+              icon={IconNameEnum.More}
+              label="More actions"
+            />
+          )}
+
+          <Button
+            kind={kind}
+            icon={IconNameEnum.Close}
+            label="Close"
+            isPending
+          />
+
+          <Button
+            kind={kind}
+            icon={IconNameEnum.Close}
+            label="Close"
+            isDisabled
+          />
+
           <div className={styles.narrow}>
             <Button kind={kind}>
               Download everything as ZIP
