@@ -1,2 +1,13 @@
-// The public entry of @paco/ui: every component is exported from here.
-export {};
+// The public entry of @paco/ui. Importing it once loads the fonts, the tokens and the base styles.
+// The weights of WEIGHT in foundations/type.css.ts.
+import "@fontsource/ibm-plex-sans/300.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "./foundations/theme.css";
+import "./foundations/base.css";
+
+export { AccentEnum } from "./foundations/accent.enums";
+export { breakpoint, media } from "./foundations/breakpoints";
+export { DEFAULT_ACCENT } from "./foundations/accents";
+export { vars } from "./foundations/theme.css";
