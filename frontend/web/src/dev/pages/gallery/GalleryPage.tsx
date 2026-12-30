@@ -1,0 +1,25 @@
+import { Heading, HeadingLevelEnum, SpaceEnum, Stack } from "@paco/ui";
+import { Accents } from "../../components/gallery/accents/Accents";
+import { Colours } from "../../components/gallery/colours/Colours";
+import { Spacing } from "../../components/gallery/spacing/Spacing";
+import { Type } from "../../components/gallery/type/Type";
+import * as styles from "./GalleryPage.css";
+
+// Every component of @paco/ui and its states, for the owner to try. A development page, so its text is not translated.
+export const GalleryPage = () => (
+  <main className={styles.root}>
+    <Stack gap={SpaceEnum.Step10}>
+      <Heading level={HeadingLevelEnum.H1}>
+        Gallery
+      </Heading>
+
+      <Colours />
+
+      <Accents />
+
+      <Type />
+
+      <Spacing />
+    </Stack>
+  </main>
+);
