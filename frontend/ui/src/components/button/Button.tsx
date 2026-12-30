@@ -1,7 +1,7 @@
 import { Button as AriaButton } from "react-aria-components";
-import { Tooltip } from "../../internal/tooltip/Tooltip";
-import { Icon } from "../icon/Icon";
-import { Spinner } from "../spinner/Spinner";
+import { Tooltip } from "../internal/tooltip/Tooltip";
+import { Icon } from "../../primitives/icon/Icon";
+import { Spinner } from "../../primitives/spinner/Spinner";
 import * as styles from "./Button.css";
 import { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 import type { ButtonProps } from "./Button.props";

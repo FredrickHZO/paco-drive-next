@@ -1,5 +1,5 @@
 import type { ButtonProps as AriaButtonProps } from "react-aria-components";
-import type { IconNameEnum } from "../icon/Icon.enums";
+import type { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import type { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 
 // The React Aria props this button offers; add a name here when a new one is needed.

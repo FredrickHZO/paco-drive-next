@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ROOTS = ["ui/src", "core/src", "web/src"];
-const COMPONENT_ANCESTORS = ["components", "patterns", "layout", "internal", "dialogs", "frame"];
+const COMPONENT_ANCESTORS = ["primitives", "components", "patterns", "layout", "internal", "dialogs", "frame"];
 const COMPONENT_SUFFIXES = [".tsx", ".props.ts", ".enums.ts", ".css.ts", ".paths.ts"];
 const PART_SUFFIXES = [".tsx", ".props.ts", ".css.ts"];
 const PAGE_SUFFIXES = ["Page.tsx", "Page.props.ts", "Page.enums.ts", "Page.css.ts"];
@@ -40,16 +40,20 @@ const RAW_VALUES = [
   [/\b\d+(\.\d+)?ms\b/, "raw duration"],
 ];
 
-// Each layer may not import the layers listed after it. Layout sits beside components.
+// Each layer may not import the layers listed after it. Whether a block is public is decided by index.ts alone, so
+// private blocks (components/internal) follow the components' rule.
 const LAYER_RULES = [
-  ["ui/src/foundations/", ["ui/src/internal/", "ui/src/components/", "ui/src/patterns/", "ui/src/layout/"]],
+  ["ui/src/foundations/", ["ui/src/primitives/", "ui/src/layout/", "ui/src/components/", "ui/src/patterns/"]],
+  ["ui/src/primitives/", ["ui/src/layout/", "ui/src/components/", "ui/src/patterns/"]],
   ["ui/src/layout/", ["ui/src/components/", "ui/src/patterns/"]],
-  ["ui/src/internal/", ["ui/src/components/", "ui/src/patterns/", "ui/src/layout/"]],
   ["ui/src/components/", ["ui/src/patterns/"]],
   ["web/src/shared/", ["web/src/features/"]],
 ];
+const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", "/index.ts"];
 
 const problems = [];
+// file → the project files it imports, to find import cycles.
+const importGraph = new Map();
 
 const toPosix = (path) => path.split(sep).join("/");
 
@@ -169,9 +173,22 @@ const checkPageFile = (file) => {
   }
 };
 
+// The project file an import points at: the path as written, or with the extension or index.ts it leaves out.
+const resolveImport = (target) => {
+  for (const suffix of RESOLVE_SUFFIXES) {
+    const candidate = `${target}${suffix}`;
+    if (knownFiles.has(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
+};
+
 const checkImports = (file, code) => {
   const path = projectPath(file);
   const feature = featureOf(path);
+
+  importGraph.set(path, []);
 
   for (const match of code.matchAll(IMPORT_SOURCE)) {
     const { specifier } = match.groups;
@@ -181,6 +198,11 @@ const checkImports = (file, code) => {
 
     const target = projectPath(resolve(dirname(file), specifier));
     const targetFeature = featureOf(target);
+    const targetFile = resolveImport(target);
+
+    if (targetFile !== undefined) {
+      importGraph.get(path).push(targetFile);
+    }
 
     for (const [layer, forbidden] of LAYER_RULES) {
       const breaksLayer = path.startsWith(layer) && forbidden.some((other) => target.startsWith(other));
@@ -275,14 +297,52 @@ const checkFolders = (files, sourceRoot) => {
   }
 };
 
+// A file that imports itself through other files: the one real danger the layers guard against.
+const findCycle = (start) => {
+  const stack = [[start, [start]]];
+  const seen = new Set();
+
+  while (stack.length > 0) {
+    const [current, trail] = stack.pop();
+    for (const next of importGraph.get(current) ?? []) {
+      if (next === start) {
+        return [...trail, start];
+      }
+      if (!seen.has(next)) {
+        seen.add(next);
+        stack.push([next, [...trail, next]]);
+      }
+    }
+  }
+  return undefined;
+};
+
+const sourceFiles = [];
 for (const sourceRoot of SOURCE_ROOTS) {
   const allFiles = walk(join(ROOT, sourceRoot));
   const files = allFiles.filter((file) => SOURCE_FILE.test(file));
+  sourceFiles.push({ sourceRoot, files });
+}
 
+const knownFiles = new Set();
+for (const { files } of sourceFiles) {
+  for (const file of files) {
+    knownFiles.add(projectPath(file));
+  }
+}
+
+for (const { sourceRoot, files } of sourceFiles) {
   for (const file of files) {
     checkSourceFile(file);
   }
   checkFolders(files, sourceRoot);
+}
+
+for (const file of importGraph.keys()) {
+  const cycle = findCycle(file);
+  if (cycle !== undefined) {
+    report(join(ROOT, file), `import cycle: ${cycle.join(" → ")}`);
+  }
 }
 
 const unique = [...new Set(problems)];

@@ -1,6 +1,6 @@
 import { keyframes, style } from "@vanilla-extract/css";
-import { vars } from "../../foundations/theme.css";
-import { type } from "../../foundations/type.css";
+import { vars } from "../../../foundations/theme.css";
+import { type } from "../../../foundations/type.css";
 
 const fadeIn = keyframes({
   from: { opacity: 0 },

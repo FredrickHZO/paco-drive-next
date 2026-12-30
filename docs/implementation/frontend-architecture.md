@@ -26,17 +26,22 @@ check: if a component's name or props mention a file, it belongs to the app.
 ui/src/
   foundations/   the style foundation: theme.css.ts (tokens), type.css.ts, interaction.ts, breakpoints.ts,
                  accents, base.css.ts
-  internal/      building blocks shared by components, never exported: the field frame…
-  components/    single-purpose controls and text: Button, TextField, Checkbox, Heading, Text, Icon…
+  primitives/    what everything draws with, using only the foundations: Icon, Spinner, Heading, Text
+  components/    single-purpose controls: Button, TextField, Checkbox…
+    internal/    private building blocks of the components, never exported: the tooltip, the field frame…
   patterns/      compositions of components: Dialog, Menu, Toast, Notification, PageHeader, SettingsRow, LinkTile,
                  Table, SaveBar, EmptyState, StatusPage, AppFrame, AppHeader, SideNav
   layout/        Stack, Inline, Grid: added with the first page that needs them, not before
   index.ts       the only public entry
 ```
 
-Dependencies only point downwards: `patterns` → `components` → `internal` → `foundations` (`layout` sits beside
-`components`). A component never imports a pattern, and a pattern never redefines what a component already does. If
-a pattern needs a button, it uses `Button`.
+Dependencies only point downwards: `patterns` → `components` → `layout` → `primitives` → `foundations`. Inside
+`components`, a control may use another one or a private block, and a private block may use a control, as long as no
+file ends up importing itself: the structure script fails on any import cycle. A component never imports a pattern,
+and a pattern never redefines what a component already does. If a pattern needs a button, it uses `Button`.
+
+**Public or private is a separate question,** answered by `index.ts` alone: a block is private because it is not
+exported. Where a block sits says what it may use; whether it is exported says who may use it.
 
 **Nothing is built before something uses it.** No helper, layout component or gallery page exists until a real
 component or page needs it. The gallery returns with the first component, organised like any other page.
@@ -113,9 +118,9 @@ component with a blank line between groups. Enums are never declared anywhere el
 styles import them without depending on the props, and the props import them as types. The only other file a component
 may have is data it draws: `Icon.paths.ts`.
 
-**Internal building blocks** (`ui/src/internal/`) follow the same recipe. Such a block owns the root element and every
-class it styles, and receives the rest as children, so no class crosses from one folder to another. It is never
-exported from `index.ts`.
+**Private building blocks** (`ui/src/components/internal/`) follow the same recipe. Such a block owns the root element
+and every class it styles, and receives the rest as children, so no class crosses from one folder to another. It is
+never exported from `index.ts`.
 
 - **One component per file, named exports only,** never `export default`.
 - **Props live in their own file,** with every type that composes them, so the component file holds only the
@@ -336,6 +341,9 @@ export enum SortFieldEnum {
   the contract's exact string for API enums, the real tag for element enums (`"h1"`, `"p"`), lowercase kebab-case
   for the library's variants (`"page-title"`), since those surface in class names and the inspector. Spacing steps
   are the exception: `SpaceEnum.Step05 = "05"` is its key in `vars.space`, so `vars.space[step]` needs no conversion.
+- **Enums replace `as const` arrays, where they make sense.** When one only gets in the way, such as a public prop whose
+  values belong to a private block, a string literal union is the plain choice: `marking?: "none" | "required" |
+  "optional"`.
 - **No `const enum` and no numeric enums:** Vite compiles one file at a time, which breaks `const enum`, and numbers
   would not match the contract's strings.
 - Each domain's enums live in **`core/<domain>/values.ts`** (`RoleEnum`, `NodeTypeEnum`, `SortFieldEnum`,
@@ -396,9 +404,9 @@ export enum SortFieldEnum {
 - a `.css.ts` file imported by a component other than as `* as styles`;
 - a raw colour (`#…`, `rgb()`, `hsl()`), size (`px`, `rem`, `em`) or duration (`ms`) in a `.css.ts` file other
   than the tokens, or an inline `style` in a `.tsx` file;
-- an import that breaks the layers: `foundations` importing anything above it, `internal` importing `components`,
-  `components` importing `patterns`, a feature importing another feature, `shared/` importing a feature, `ui`
-  importing a Paco Drive package, `core` importing React or the DOM.
+- an import that breaks the layers: `foundations` importing anything above it, `primitives` importing `layout`,
+  `components` or `patterns`, `components` importing `patterns`, any import cycle, a feature importing another
+  feature, `shared/` importing a feature, `ui` importing a Paco Drive package, `core` importing React or the DOM.
 
 Every rule a machine can check belongs there, so reviews spend their time on what only a person sees.
 
