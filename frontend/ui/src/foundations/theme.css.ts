@@ -1,0 +1,182 @@
+import { assignVars, createGlobalTheme, createGlobalThemeContract, globalStyle } from "@vanilla-extract/css";
+import { AccentEnum } from "./accent.enums";
+import { ACCENTS, DEFAULT_ACCENT } from "./accents";
+
+// The tokens of DESIGN.md. Components read them as `vars.…`, so a misspelt token does not compile; the CSS variables
+// keep readable names (--color-state-hover).
+
+// camelCase token paths become kebab-case CSS variables, as DESIGN.md names them: layerAccent01 → layer-accent-01.
+const LOWER_THEN_UPPER = /([a-z])([A-Z])/g;
+const LETTER_THEN_DIGIT = /([a-zA-Z])(\d)/g;
+
+const SANS = '"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif';
+const MONO = '"IBM Plex Mono", Menlo, Consolas, monospace';
+
+const toKebabCase = (segment: string) => {
+  const splitWords = segment.replace(LOWER_THEN_UPPER, "$1-$2");
+  const splitNumbers = splitWords.replace(LETTER_THEN_DIGIT, "$1-$2");
+  return splitNumbers.toLowerCase();
+};
+
+export const vars = createGlobalThemeContract(
+  {
+    font: { sans: null, mono: null },
+    color: {
+      background: null,
+      layer01: null,
+      layer02: null,
+      layerAccent01: null,
+      layerActive01: null,
+      field01: null,
+      borderSubtle01: null,
+      borderStrong01: null,
+      text: { primary: null, secondary: null, helper: null, placeholder: null, onColor: null, error: null },
+      icon: { primary: null, secondary: null },
+      shell: { background: null, text: null, secondary: null, hover: null },
+      button: {
+        secondary: null,
+        secondaryHover: null,
+        secondaryPressed: null,
+        dangerHover: null,
+        dangerPressed: null,
+        warningHover: null,
+        warningPressed: null,
+      },
+      state: {
+        hover: null,
+        pressed: null,
+        focus: null,
+        focusDanger: null,
+        focusWarning: null,
+        disabledFill: null,
+        disabledBorder: null,
+        disabledText: null,
+        disabledTextOnColor: null,
+      },
+      support: { error: null, success: null, warning: null, info: null },
+      notification: { errorBackground: null, successBackground: null, warningBackground: null, infoBackground: null },
+      progressTrack: null,
+      // The contract only takes the keys: the roles every accent defines.
+      accent: ACCENTS[DEFAULT_ACCENT],
+    },
+    space: {
+      "01": null,
+      "02": null,
+      "03": null,
+      "04": null,
+      "05": null,
+      "06": null,
+      "07": null,
+      "08": null,
+      "09": null,
+      "10": null,
+      "11": null,
+      "12": null,
+    },
+    size: { sm: null, md: null, lg: null },
+    radius: { none: null, pill: null, round: null },
+    border: { width: null, focusWidth: null },
+    motion: { fast: null, moderate: null, spinner: null, easing: null },
+    shadow: { float: null },
+  },
+  (_value, path) => {
+    const words = path.map(toKebabCase);
+    return words.join("-");
+  },
+);
+
+createGlobalTheme(":root", vars, {
+  font: { sans: SANS, mono: MONO },
+  color: {
+    background: "#ffffff",
+    layer01: "#f3f3f3",
+    layer02: "#ffffff",
+    layerAccent01: "#e1e1e1",
+    layerActive01: "#c9c9c9",
+    field01: "#f3f3f3",
+    borderSubtle01: "#e1e1e1",
+    borderStrong01: "#909090",
+    text: {
+      primary: "#131313",
+      secondary: "#575757",
+      helper: "#575757",
+      placeholder: "#acacac",
+      onColor: "#ffffff",
+      error: "#d11b41",
+    },
+    icon: { primary: "#131313", secondary: "#575757" },
+    shell: { background: "#131313", text: "#f3f3f3", secondary: "#c9c9c9", hover: "#3d3d3d" },
+    // Danger and warning rest on the fixed status colours below.
+    button: {
+      secondary: "#3d3d3d",
+      secondaryHover: "#262626",
+      secondaryPressed: "#131313",
+      dangerHover: "#a4002d",
+      dangerPressed: "#77001e",
+      warningHover: "#c6ac06",
+      warningPressed: "#a79000",
+    },
+    // Shared by every interactive component. Focus follows the person's accent; danger and warning keep their own.
+    state: {
+      hover: "#e8e8e8",
+      pressed: vars.color.layerAccent01,
+      focus: vars.color.accent.interactive,
+      focusDanger: "#d11b41",
+      focusWarning: "#857300",
+      disabledFill: "#c9c9c9",
+      disabledBorder: "#c9c9c9",
+      disabledText: "#acacac",
+      disabledTextOnColor: "#909090",
+    },
+    // Fixed, whatever the accent.
+    support: { error: "#d11b41", success: "#028b36", warning: "#f6d732", info: "#00809a" },
+    notification: {
+      errorBackground: "#ffefef",
+      successBackground: "#e2fbe5",
+      warningBackground: "#fbf4d4",
+      infoBackground: "#e2f8ff",
+    },
+    progressTrack: "#e1e1e1",
+    accent: ACCENTS[DEFAULT_ACCENT],
+  },
+  space: {
+    "01": "2px",
+    "02": "4px",
+    "03": "8px",
+    "04": "12px",
+    "05": "16px",
+    "06": "24px",
+    "07": "32px",
+    "08": "40px",
+    "09": "48px",
+    "10": "64px",
+    "11": "80px",
+    "12": "96px",
+  },
+  // Control heights; phones always use lg.
+  size: { sm: "32px", md: "40px", lg: "48px" },
+  radius: { none: "0", pill: "12px", round: "50%" },
+  border: { width: "1px", focusWidth: "2px" },
+  motion: { fast: "110ms", moderate: "240ms", spinner: "690ms", easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },
+  // Dialogs, toasts and the drag label only.
+  shadow: { float: "0 2px 6px rgba(0, 0, 0, 0.3)" },
+});
+
+for (const accent of Object.values(AccentEnum)) {
+  globalStyle(`:root[data-accent="${accent}"]`, {
+    vars: assignVars(vars.color.accent, ACCENTS[accent]),
+  });
+}
+
+// Every transition and animation uses these durations, so zero here means no movement anywhere.
+globalStyle(":root", {
+  "@media": {
+    "(prefers-reduced-motion: reduce)": {
+      vars: {
+        [vars.motion.fast]: "0ms",
+        [vars.motion.moderate]: "0ms",
+        [vars.motion.spinner]: "0ms",
+      },
+    },
+  },
+});
