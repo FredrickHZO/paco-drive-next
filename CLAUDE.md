@@ -5,7 +5,8 @@ A self-hosted file drive for a household, running on the LAN. This is a full rew
 Monorepo:
 - `/docs`: contract and documentation.
 - `/backend`: Java + Quarkus API (PostgreSQL).
-- `/frontend`: React + Vite single-page application (not started yet).
+- `/frontend`: React + Vite single-page application, an npm workspace with `ui` (`@paco/ui`, the Paco suite's
+  component library), `core` (`@paco-drive/core`, platform-free API client and rules) and `web` (`@paco-drive/web`).
 
 ## Read before working
 
@@ -14,6 +15,8 @@ Monorepo:
 - `docs/implementation/backend.md` or `docs/implementation/frontend.md`: non-obvious behaviour and traps, for the side you are working on.
 - Backend work: `docs/implementation/backend-architecture.md` (structure, layers, naming and code style; binding) and
   `docs/implementation/database.md` (schema).
+- Frontend work: `docs/implementation/frontend-architecture.md` (structure, layers, recipe, naming and code style;
+  binding) and `DESIGN.md` (tokens and visual rules; binding).
 - Plans of the work in progress: `docs/superpowers/plans/` (the newest plan is the next thing to execute).
 
 ## Rules

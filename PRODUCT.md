@@ -77,7 +77,12 @@ The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is t
 ## Brand Commitments
 
 - Name: Paco Drive.
-- No logo or other assets have been confirmed for carrying over.
+- Logo: a square with a "P" whose bowl is cut like a folder tab, white on the accent (accepted for now). Nothing is
+  carried over from the old app.
+- Visual system: `DESIGN.md` (formal, square, quiet; one accent, light theme only, no dark mode).
+- **Personal appearance:** each person picks their accent from a fixed palette (Evergreen by default), the folder
+  tile size, recent folders and space used in the side column, the default file view, density and language. These
+  preferences are kept on the device, like the language; nothing is sent to the server. Status colours never change.
 
 ## Evidence on Hand
 
