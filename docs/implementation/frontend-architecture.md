@@ -55,7 +55,7 @@ One typed object from `foundations/theme.css.ts`, in groups:
 | `color` | surfaces, text, icons, borders, the fixed status colours, and `color.accent` (the personal colour) | `vars.color.text.secondary` |
 | `color.state` | the shared interaction colours: hover (#e8e8e8), pressed (gray 20), disabled fill, disabled text, focus | `vars.color.state.hover` |
 | `space` | the spacing scale, 2 to 96px | `vars.space["05"]` |
-| `size` | control heights (32, 40, 48) and icon sizes | `vars.size.md` |
+| `size` | control heights (32, 40, 48) and icon sizes (16, 20, 32, 48) | `vars.size.md`, `vars.size.icon.sm` |
 | `radius`, `border` | the few round shapes; line and focus widths | `vars.border.focusWidth` |
 | `motion` | durations (110, 240, 690ms) and the one curve; all zero with reduced motion | `vars.motion.fast` |
 | `shadow` | the one shadow, for dialogs, toasts and the drag label | `vars.shadow.float` |

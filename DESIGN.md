@@ -347,6 +347,17 @@ Square corners (0px) everywhere: buttons, fields, tiles, cards, dialogs, menus. 
 (circle), toggles (12px), tags (12px pill) and the video scrubber knob. Borders are 1px. Selection and focus use a 2px
 inset ring in the accent.
 
+## Icons
+
+Four sizes, never others. `Icon` takes `size` (Sm by default); each component that holds an icon picks its own.
+
+| Size | Value | Where |
+|---|---|---|
+| Sm | 16px | Inside controls: buttons, fields (password eye, error warning), menu items, chips, sort arrows, table rows |
+| Md | 20px | The frame: dark header, side navigation, folder tiles, notifications and toasts |
+| Lg | 32px | Status pages and empty states on narrow screens, large tiles |
+| Xl | 48px | Status pages and empty states on wide screens |
+
 ## Components
 
 - **Buttons:** 48px (lg), 40px (md) and 32px (sm), label left and icon right, square. Kinds are primary (accent),
