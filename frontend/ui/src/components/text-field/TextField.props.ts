@@ -1,5 +1,5 @@
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
-import type { FieldMarking } from "../internal/field-frame/FieldFrame.props";
+import type { FieldMarking } from "../internal/field-label/FieldLabel.props";
 import type { TextFieldTypeEnum } from "./TextField.enums";
 
 // The React Aria props this field offers; add a name here when a new one is needed.

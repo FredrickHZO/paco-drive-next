@@ -5,25 +5,10 @@ import { colourTransition, disabledCursor, focusRing } from "../../../foundation
 import { vars } from "../../../foundations/theme.css";
 import { type } from "../../../foundations/type.css";
 
-// 8px between label and box, 4px between box and the line under it.
+// The label and the line under the box bring their own space.
 export const root = style({
   display: "flex",
   flexDirection: "column",
-  gap: vars.space["02"],
-});
-
-export const label = style({
-  ...type.label01,
-  paddingBottom: vars.space["02"],
-  color: vars.color.text.secondary,
-});
-
-export const asterisk = style({
-  color: vars.color.text.error,
-});
-
-export const markingText = style({
-  color: vars.color.text.helper,
 });
 
 // The box and, after it, the field's unit.
@@ -134,14 +119,4 @@ export const input = style({
 export const errorIcon = style({
   display: "flex",
   color: vars.color.support.error,
-});
-
-export const helpText = style({
-  ...type.label01,
-  color: vars.color.text.helper,
-});
-
-export const errorText = style({
-  ...type.label01,
-  color: vars.color.text.error,
 });

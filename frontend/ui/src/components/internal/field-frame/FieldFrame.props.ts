@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-// What the label says about filling the field: nothing, a red asterisk, or the caller's text such as "(optional)".
-export type FieldMarking = "none" | "required" | "optional";
+import type { FieldMarking } from "../field-label/FieldLabel.props";
 
 export type FieldFrameProps = {
   label?: string;

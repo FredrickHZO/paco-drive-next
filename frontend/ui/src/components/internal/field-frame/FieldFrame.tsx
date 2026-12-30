@@ -1,6 +1,8 @@
-import { Input, Label, Text } from "react-aria-components";
+import { Input } from "react-aria-components";
 import { IconNameEnum } from "../../../primitives/icon/Icon.enums";
 import { Icon } from "../../../primitives/icon/Icon";
+import { FieldLabel } from "../field-label/FieldLabel";
+import { FieldMessages } from "../field-messages/FieldMessages";
 import * as styles from "./FieldFrame.css";
 import type { FieldFrameProps } from "./FieldFrame.props";
 
@@ -17,74 +19,42 @@ export const FieldFrame = ({
   placeholder,
   unit,
   trailing,
-}: FieldFrameProps) => {
-  const hasErrors = errors !== undefined && errors.length > 0;
+}: FieldFrameProps) => (
+  <div className={styles.root}>
+    {label !== undefined &&
+      <FieldLabel
+        label={label}
+        marking={marking}
+        markingText={markingText}
+      />
+    }
 
-  return (
-    <div className={styles.root}>
-      {label !== undefined &&
-        <Label className={styles.label}>
-          {label}
+    <div className={styles.boxRow}>
+      <div className={styles.box({ isInvalid, isDisabled })}>
+        <Input
+          className={styles.input}
+          placeholder={placeholder ?? undefined}
+        />
 
-          {marking === "required" &&
-            <span className={styles.asterisk}>
-              {" *"}
-            </span>
-          }
-
-          {marking === "optional" && markingText !== undefined &&
-            <span className={styles.markingText}>
-              {` ${markingText}`}
-            </span>
-          }
-        </Label>
-      }
-
-      <div className={styles.boxRow}>
-        <div className={styles.box({ isInvalid, isDisabled })}>
-          <Input
-            className={styles.input}
-            placeholder={placeholder ?? undefined}
-          />
-
-          {isInvalid &&
-            <span className={styles.errorIcon}>
-              <Icon name={IconNameEnum.Warning} />
-            </span>
-          }
-
-          {trailing}
-        </div>
-
-        {unit !== undefined &&
-          <span className={styles.unit}>
-            {unit}
+        {isInvalid &&
+          <span className={styles.errorIcon}>
+            <Icon name={IconNameEnum.Warning} />
           </span>
         }
+
+        {trailing}
       </div>
 
-      {hasErrors &&
-        <Text
-          slot="errorMessage"
-          elementType="div"
-          className={styles.errorText}
-        >
-          {errors.map((error) =>
-            <div key={error}>
-              {error}
-            </div>
-          )}
-        </Text>
-      }
-
-      {!hasErrors && helpText !== undefined &&
-        <Text
-          slot="description"
-          className={styles.helpText}
-        >
-          {helpText}
-        </Text>
+      {unit !== undefined &&
+        <span className={styles.unit}>
+          {unit}
+        </span>
       }
     </div>
-  );
-};
+
+    <FieldMessages
+      helpText={helpText}
+      errors={errors}
+    />
+  </div>
+);

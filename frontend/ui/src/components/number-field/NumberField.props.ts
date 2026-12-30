@@ -1,5 +1,5 @@
 import type { NumberFieldProps as AriaNumberFieldProps } from "react-aria-components";
-import type { FieldMarking } from "../internal/field-frame/FieldFrame.props";
+import type { FieldMarking } from "../internal/field-label/FieldLabel.props";
 
 // The React Aria props this field offers; add a name here when a new one is needed.
 type AriaPickedNumberFieldProps = Pick<
