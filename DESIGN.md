@@ -297,8 +297,8 @@ in the transfer cards, support codes.
 Pages never style text. Two library components carry the scale:
 
 - **Heading:** `level` H1–H6 (the structure screen readers follow; required) and `size` Display, PageTitle,
-  Section or Subsection. The size follows the level by default (H1 PageTitle, H2 Section, H3–H6 Subsection) and can
-  be changed.
+  LargeTitle, Section or Subsection. The size follows the level by default (H1 PageTitle, H2 Section, H3–H6
+  Subsection) and can be changed; LargeTitle is never a default, status pages ask for it.
 - **Text:** `size` Body (default), BodyCompact, BodyLarge, Label or Number (Plex Mono); `colour` Primary (default),
   Secondary, Helper, Error or Disabled; `as` paragraph (default), span or label; `truncate` for one line cut with an
   ellipsis.

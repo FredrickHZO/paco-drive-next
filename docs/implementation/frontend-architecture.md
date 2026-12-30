@@ -70,7 +70,7 @@ inspector stays readable. The personal accent redefines only `vars.color.accent`
   uses one with a single line in its styles (`...type.bodyCompact01`).
 - **Pages never style text.** They use two library components:
   - `Heading`: `level` (H1–H6, the structure screen readers follow; required) and `size` (Display, PageTitle,
-    Section, Subsection; derived from the level by default, overridable).
+    LargeTitle, Section, Subsection; derived from the level by default, overridable).
   - `Text`: `size` (Body, BodyCompact, BodyLarge, Label, Number in Plex Mono), `colour` (Primary, Secondary, Helper,
     Error, Disabled), `as` (paragraph, span, label) and `truncate`; defaults Body, Primary, paragraph.
 
@@ -87,8 +87,11 @@ hover colours and the not-allowed cursor. Components import them; none writes it
 
 ### Variants and states
 
+- **Styles read as styles.** A component imports its own `.css.ts` as `import * as styles from "./Button.css"`, and
+  the file names its exports after the parts they style: `root` for the outer element, then `label`, `icon`… So
+  `className={styles.root(…)}` is plainly a style, never mistaken for any other function.
 - **Variants are recipes keyed by enums.** A component declares them once in a `recipe` with the enum values as keys
-  and calls it: `button({ kind, size })`. Class names are never concatenated by hand.
+  and calls it: `styles.root({ kind, size })`. Class names are never concatenated by hand.
 - **States are React Aria's `data-*` attributes** in `selectors`, through the shared selectors of `interaction.ts`.
 - **No raw values and no inline `style`,** except a value computed at runtime, such as a progress width.
 
@@ -383,6 +386,7 @@ export enum SortFieldEnum {
 - more than one component in a file, or a `function` declaration;
 - an enum outside an `.enums.ts` file, or an enum not named `…Enum`;
 - a folder name that is not kebab-case;
+- a `.css.ts` file imported by a component other than as `* as styles`;
 - a raw colour (`#…`, `rgb()`, `hsl()`), size (`px`, `rem`, `em`) or duration (`ms`) in a `.css.ts` file other
   than the tokens, or an inline `style` in a `.tsx` file;
 - an import that breaks the layers: `foundations` importing anything above it, `internal` importing `components`,

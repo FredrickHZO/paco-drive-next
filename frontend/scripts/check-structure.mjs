@@ -23,6 +23,9 @@ const ENUM_DECLARATION = /^\s*(export\s+)?(declare\s+)?(?<isConst>const\s+)?enum
 // Top-level and nested ones alike, typed (`: FC`) or wrapped in memo/forwardRef.
 const COMPONENT_DECLARATION = /^\s*(export\s+)?const\s+[A-Z]\w*\s*(:[^=]+)?=\s*((memo|forwardRef)\(\s*)?\(/gm;
 const IMPORT_SOURCE = /(?:from\s+|import\s+|import\(\s*)["'](?<specifier>[^"']+)["']/g;
+// A component's styles always arrive as `styles`, so `styles.root(…)` reads as a style.
+const STYLE_IMPORT = /import\s+(?<binding>[^;]+?)\s+from\s+["'][^"']+\.css["']/g;
+const STYLES_BINDING = "* as styles";
 const INLINE_STYLE = /\bstyle=\{/g;
 // The one allowed inline style: a runtime value handed to vanilla-extract, such as a progress width.
 const RUNTIME_STYLE = /\bstyle=\{assignInlineVars\(/g;
@@ -213,6 +216,12 @@ const checkComponentFile = (file, code) => {
 
   if (components.length > 1) {
     report(file, `${components.length} components in one file: give each its own folder`);
+  }
+  for (const match of code.matchAll(STYLE_IMPORT)) {
+    const { binding } = match.groups;
+    if (binding !== STYLES_BINDING) {
+      report(file, `styles imported as "${binding}": use import * as styles`);
+    }
   }
   if (inlineStyles.length > runtimeStyles.length) {
     report(file, "inline style: use the component's .css.ts, or assignInlineVars for a runtime value");

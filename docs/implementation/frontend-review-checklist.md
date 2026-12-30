@@ -26,7 +26,7 @@ When a finding touches something `DESIGN.md` decides, `DESIGN.md` wins. The owne
 
 ## 3. Structure (mostly auto)
 
-- [ ] **(auto)** Component folders: `Name.tsx`, `index.ts`, optional `Name.props.ts`, `Name.enums.ts`, `Name.css.ts`,
+- [ ] **(auto)** Component folders: `Name.tsx`, optional `Name.props.ts`, `Name.enums.ts`, `Name.css.ts`,
       parts of a compound pattern.
 - [ ] **(auto)** Pages in `pages/<name>/<Name>Page.tsx`; one component per file; no `function`; enums only in
       `.enums.ts`.
@@ -39,6 +39,7 @@ When a finding touches something `DESIGN.md` decides, `DESIGN.md` wins. The owne
 
 - [ ] **(auto)** No raw colours or px sizes outside the tokens.
 - [ ] Every value comes from `vars`; values `DESIGN.md` fixes match it.
+- [ ] **(auto)** Styles are imported as `* as styles`; exports are named after the parts they style (`root`, `label`…).
 - [ ] Variants are recipes keyed by enums; class names are never concatenated by hand.
 - [ ] States use React Aria's `data-*` attributes in `selectors`.
 - [ ] Selector order and specificity: the state that must win (focus over error, disabled over hover) comes last or
