@@ -350,6 +350,8 @@ inset ring in the accent.
 ## Icons
 
 Four sizes, never others. `Icon` takes `size` (Sm by default); each component that holds an icon picks its own.
+Lines are drawn on a 24-unit grid with square caps: 1.5 units at Sm and Md, 1.25 at Lg, 1 at Xl, so large icons do
+not look heavy.
 
 | Size | Value | Where |
 |---|---|---|

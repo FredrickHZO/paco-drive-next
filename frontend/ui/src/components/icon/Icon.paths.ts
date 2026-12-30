@@ -1,0 +1,71 @@
+import { IconNameEnum } from "./Icon.enums";
+
+// The drawings, on the grid of VIEW_BOX in Icon.tsx. Shapes used by more than one icon are drawn once here.
+const FOLDER = "M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z";
+const EYE = "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5-9.5-6.5-9.5-6.5z";
+const PUPIL = "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z";
+
+export const ICON_PATHS: Record<IconNameEnum, string[]> = {
+  [IconNameEnum.Archive]: [
+    "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z",
+    "M12 4v2M12 8v2M12 12v2",
+    "M11.1 14h1.8a0.6 0.6 0 0 1 0.6 0.6v1.8a0.6 0.6 0 0 1 -0.6 0.6h-1.8a0.6 0.6 0 0 1 -0.6 -0.6v-1.8a0.6 0.6 0 0 1 0.6 -0.6z",
+  ],
+  [IconNameEnum.ArrowDown]: ["M12 5v14M6.5 13.5 12 19l5.5-5.5"],
+  [IconNameEnum.ArrowUp]: ["M12 19V5M6.5 10.5 12 5l5.5 5.5"],
+  [IconNameEnum.Audio]: ["M9 17V6l10-2v11", "M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z", "M15 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"],
+  [IconNameEnum.Check]: ["M5 12.5l4.5 4.5L19 7.5"],
+  [IconNameEnum.ChevronDown]: ["M6 9l6 6 6-6"],
+  [IconNameEnum.ChevronLeft]: ["M15 6l-6 6 6 6"],
+  [IconNameEnum.ChevronRight]: ["M9 6l6 6-6 6"],
+  [IconNameEnum.ChevronUp]: ["M6 15l6-6 6 6"],
+  [IconNameEnum.Close]: ["M6 6l12 12M18 6 6 18"],
+  [IconNameEnum.Copy]: ["M9 9h10v10H9zM5 15V5h10"],
+  [IconNameEnum.Download]: ["M12 5v11M7.5 11.5 12 16l4.5-4.5M5 19h14"],
+  [IconNameEnum.Eye]: [EYE, PUPIL],
+  [IconNameEnum.EyeOff]: [EYE, PUPIL, "M4 20 20 4"],
+  [IconNameEnum.File]: ["M7 3h7l5 5v13H7z", "M14 3v5h5"],
+  [IconNameEnum.Filter]: ["M4 5h16l-6 7.5V19l-4 1.5v-8z"],
+  [IconNameEnum.Folder]: [FOLDER],
+  [IconNameEnum.Grid]: [
+    "M5.2 4h4.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1 -1.2 1.2h-4.6a1.2 1.2 0 0 1 -1.2 -1.2v-4.6a1.2 1.2 0 0 1 1.2 -1.2z",
+    "M14.2 4h4.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1 -1.2 1.2h-4.6a1.2 1.2 0 0 1 -1.2 -1.2v-4.6a1.2 1.2 0 0 1 1.2 -1.2z",
+    "M5.2 13h4.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1 -1.2 1.2h-4.6a1.2 1.2 0 0 1 -1.2 -1.2v-4.6a1.2 1.2 0 0 1 1.2 -1.2z",
+    "M14.2 13h4.6a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1 -1.2 1.2h-4.6a1.2 1.2 0 0 1 -1.2 -1.2v-4.6a1.2 1.2 0 0 1 1.2 -1.2z",
+  ],
+  [IconNameEnum.Home]: ["M4 11 12 4l8 7v9H4z", "M10 20v-5h4v5"],
+  [IconNameEnum.Image]: [
+    "M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z",
+    "M4 17l5-5 4 4 2.5-2.5L20 17",
+    "M14.1 9.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0z",
+  ],
+  [IconNameEnum.Info]: ["M12 11v6M12 7.5v.5", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"],
+  [IconNameEnum.Link]: ["M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"],
+  [IconNameEnum.List]: ["M9 7h11M9 12h11M9 17h11M4.5 7h.5M4.5 12h.5M4.5 17h.5"],
+  [IconNameEnum.Lock]: ["M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z"],
+  [IconNameEnum.Menu]: ["M4 6h16M4 12h16M4 18h16"],
+  [IconNameEnum.Minus]: ["M5 12h14"],
+  [IconNameEnum.More]: [
+    "M4.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z",
+    "M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z",
+    "M16.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z",
+  ],
+  [IconNameEnum.Move]: [FOLDER, "M9 13h6M12.5 10.5 15 13l-2.5 2.5"],
+  [IconNameEnum.NewFolder]: [FOLDER, "M12 10.5v5M9.5 13h5"],
+  [IconNameEnum.Offline]: ["M3 3l18 18M8.5 8.6A5 5 0 0 0 6 18h11M12.6 7.1A6 6 0 0 1 18.5 12 3 3 0 0 1 20 17"],
+  [IconNameEnum.Pause]: ["M9 6v12M15 6v12"],
+  [IconNameEnum.Play]: ["M8 5v14l11-7z"],
+  [IconNameEnum.Plus]: ["M12 5v14M5 12h14"],
+  [IconNameEnum.Rename]: ["M4 20h4L19 9l-4-4L4 16z", "M13.5 6.5l4 4"],
+  [IconNameEnum.Retry]: ["M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"],
+  [IconNameEnum.Search]: ["M4.5 10.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z", "M15 15l5 5"],
+  [IconNameEnum.Settings]: ["M4 7h9M17 7h3M4 17h3M11 17h9", "M13 5h4v4h-4zM7 15h4v4H7z"],
+  [IconNameEnum.SignOut]: ["M14 4H5v16h9", "M10 12h10M16.5 8.5 20 12l-3.5 3.5"],
+  [IconNameEnum.Sort]: ["M8 5v14M4.5 8.5 8 5l3.5 3.5M16 19V5M12.5 15.5 16 19l3.5-3.5"],
+  [IconNameEnum.Transfer]: ["M7 17V6M3.5 9.5 7 6l3.5 3.5M17 7v11M13.5 14.5 17 18l3.5-3.5"],
+  [IconNameEnum.Trash]: ["M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"],
+  [IconNameEnum.Upload]: ["M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"],
+  [IconNameEnum.User]: ["M8.5 8.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z", "M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"],
+  [IconNameEnum.Video]: ["M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z", "M10.5 9.5v5l4-2.5z"],
+  [IconNameEnum.Warning]: ["M12 4 2.5 20h19z", "M12 10v4.5M12 17.2v.3"],
+};

@@ -1,6 +1,7 @@
 import { Heading, HeadingLevelEnum, SpaceEnum, Stack } from "@paco/ui";
 import { Accents } from "../../components/gallery/accents/Accents";
 import { Colours } from "../../components/gallery/colours/Colours";
+import { Icons } from "../../components/gallery/icons/Icons";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Type } from "../../components/gallery/type/Type";
 import * as styles from "./GalleryPage.css";
@@ -20,6 +21,8 @@ export const GalleryPage = () => (
       <Type />
 
       <Spacing />
+
+      <Icons />
     </Stack>
   </main>
 );
