@@ -21,6 +21,12 @@ export { Button } from "./components/button/Button";
 export { ButtonKindEnum, ButtonSizeEnum } from "./components/button/Button.enums";
 export type { ButtonProps } from "./components/button/Button.props";
 
+export { Checkbox } from "./components/checkbox/Checkbox";
+export type { CheckboxProps } from "./components/checkbox/Checkbox.props";
+
+export { CheckboxGroup } from "./components/checkbox-group/CheckboxGroup";
+export type { CheckboxGroupProps } from "./components/checkbox-group/CheckboxGroup.props";
+
 export { NumberField } from "./components/number-field/NumberField";
 export type { NumberFieldProps } from "./components/number-field/NumberField.props";
 

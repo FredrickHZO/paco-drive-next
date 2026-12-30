@@ -418,7 +418,10 @@ not look heavy.
 - **Checkbox:** a 16px square, label on the right; the whole row is the target. Ticked: accent fill, white tick.
   States: off, on, mixed ("some selected", for a header over a list), hover (the box gets `layer-hover-01`), focus
   (2px accent outline), disabled (gray 30 border, gray 40 label, not-allowed cursor on the box too), error in a group
-  (crimson border and a message under the group). On phones the row is 48px tall.
+  (crimson border and a message under the group). On phones the row is 48px tall. Behaviour: a click anywhere on the
+  row or Space turns it on or off; "mixed" is set by the caller, and a click on a mixed box turns it on. Read only: the box looks as
+  usual but reacts to nothing, with the normal cursor and no hover. On phones the rows of a group touch. A group has a
+  label with its marking, the checkboxes, and its help or errors under them; its value is the list of checked values.
 - **Switch:** 48 × 24px; off: gray 50 track, on: the accent; the white knob moves in 110ms. For settings that apply at
   once, never for a choice that needs a Save. Options: label none (a screen-reader name is then required), on the right
   (the library default when a label is given) or on the left with the switch at the end of the row (Paco Drive's lists

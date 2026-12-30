@@ -1,6 +1,7 @@
 import { Heading, HeadingLevelEnum, SpaceEnum, Stack } from "@paco/ui";
 import { Accents } from "../../components/gallery/accents/Accents";
 import { Buttons } from "../../components/gallery/buttons/Buttons";
+import { Checkboxes } from "../../components/gallery/checkboxes/Checkboxes";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
@@ -35,6 +36,8 @@ export const GalleryPage = () => (
       <TextFields />
 
       <NumberFields />
+
+      <Checkboxes />
     </Stack>
   </main>
 );
