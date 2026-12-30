@@ -456,7 +456,10 @@ not look heavy.
   - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). It has no "on": being there means
     chosen, and removing it is the way off.
   - **Selectable:** the whole chip toggles. Off: gray 20; hover gray 30; pressed gray 40; focus: 2px accent ring
-    outside; on: its colour and a tick, so on never relies on colour alone; disabled: gray text, not-allowed cursor.
+    outside; on: its colour and a tick, so on never relies on colour alone; disabled: gray text, not-allowed cursor,
+    and gray even when on. Under the pointer a chip that is on keeps its colour, one step darker; focus is an outline,
+    so it shows on every colour. A long label is cut with an ellipsis. Behaviour: a click, Space or Enter flips it; the caller may hold the state; its colour when
+    on is a prop, Accent by default.
   - No action chip: the small ghost button does that job.
 - **Colours for tags and chips:** one enum, `ColourEnum`, passed as a prop; without it a tag or chip is Gray. Named by
   hue, not meaning: Gray (default; neutral), Accent (what is active; the default "on" colour of selectable chips),

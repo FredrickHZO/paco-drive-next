@@ -57,6 +57,8 @@ export const vars = createGlobalThemeContract(
       notification: { errorBackground: null, successBackground: null, warningBackground: null, infoBackground: null },
       progressTrack: null,
       tooltip: { background: null, text: null },
+      chipPressed: null,
+      hoverVeil: null,
       // The contract only takes the keys: the roles every accent defines.
       accent: ACCENTS[DEFAULT_ACCENT],
     },
@@ -139,6 +141,10 @@ createGlobalTheme(":root", vars, {
     },
     progressTrack: "#e1e1e1",
     tooltip: { background: "#131313", text: "#f3f3f3" },
+    // Gray 40: a selectable chip held down, one step past its gray 30 hover.
+    chipPressed: "#acacac",
+    // Laid over any colour to take it one step darker under the pointer, as Carbon does for a chosen chip.
+    hoverVeil: "rgba(19, 19, 19, 0.1)",
     accent: ACCENTS[DEFAULT_ACCENT],
   },
   space: {
