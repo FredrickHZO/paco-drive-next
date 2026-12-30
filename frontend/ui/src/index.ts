@@ -11,3 +11,7 @@ export { AccentEnum } from "./foundations/accent.enums";
 export { breakpoint, media } from "./foundations/breakpoints";
 export { DEFAULT_ACCENT } from "./foundations/accents";
 export { vars } from "./foundations/theme.css";
+
+export { Heading } from "./components/heading/Heading";
+export { HeadingLevelEnum, HeadingSizeEnum } from "./components/heading/Heading.enums";
+export type { HeadingProps } from "./components/heading/Heading.props";
