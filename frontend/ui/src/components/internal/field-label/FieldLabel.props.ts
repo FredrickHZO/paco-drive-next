@@ -6,4 +6,6 @@ export type FieldLabelProps = {
   marking: FieldMarking;
   // Shown after the label when the marking is "optional".
   markingText?: string;
+  // "span" where the control is already a <label>, such as a switch, which cannot hold another one.
+  elementType?: "label" | "span";
 };

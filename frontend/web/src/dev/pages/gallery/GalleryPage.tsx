@@ -7,6 +7,7 @@ import { Icons } from "../../components/gallery/icons/Icons";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
+import { Switches } from "../../components/gallery/switches/Switches";
 import { TextFields } from "../../components/gallery/text-fields/TextFields";
 import { Type } from "../../components/gallery/type/Type";
 import * as styles from "./GalleryPage.css";
@@ -38,6 +39,8 @@ export const GalleryPage = () => (
       <NumberFields />
 
       <Checkboxes />
+
+      <Switches />
     </Stack>
   </main>
 );

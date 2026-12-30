@@ -3,8 +3,11 @@ import * as styles from "./FieldLabel.css";
 import type { FieldLabelProps } from "./FieldLabel.props";
 
 // The label of a field or a group, with its marking. React Aria ties it to the control around it.
-export const FieldLabel = ({ label, marking, markingText }: FieldLabelProps) => (
-  <Label className={styles.root}>
+export const FieldLabel = ({ label, marking, markingText, elementType = "label" }: FieldLabelProps) => (
+  <Label
+    elementType={elementType}
+    className={styles.root}
+  >
     {label}
 
     {marking === "required" &&

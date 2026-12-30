@@ -422,10 +422,16 @@ not look heavy.
   row or Space turns it on or off; "mixed" is set by the caller, and a click on a mixed box turns it on. Read only: the box looks as
   usual but reacts to nothing, with the normal cursor and no hover. On phones the rows of a group touch. A group has a
   label with its marking, the checkboxes, and its help or errors under them; its value is the list of checked values.
-- **Switch:** 48 × 24px; off: gray 50 track, on: the accent; the white knob moves in 110ms. For settings that apply at
-  once, never for a choice that needs a Save. Options: label none (a screen-reader name is then required), on the right
-  (the library default when a label is given) or on the left with the switch at the end of the row (Paco Drive's lists
-  of settings); help text under the label; "On"/"Off" text, off by default.
+- **Switch:** as in Carbon. The label sits above, like a field's label (12px, 8px above the switch); under it the
+  48 × 24px track and, after it, the optional state text ("On"/"Off", passed by the caller); the help under them, 4px
+  down. Off: gray 50 track; on: the accent; the white 16px knob sits 4px inside and moves 24px in 110ms. Hover takes
+  the track one step darker (gray 70 off, the accent's hover on); focus is a 2px accent outline; disabled is a gray 30
+  track and gray state text, the label and help keep their colours. The state texts share one place, so flipping
+  never moves anything. On phones the row is 48px tall. For settings that apply at once, never for a choice that needs
+  a Save. Behaviour: a click on the label, the track or the state text, or Space, flips it, and the caller applies
+  the change at once; the empty space beside it does nothing; read only reacts to nothing, with the normal cursor. A
+  settings row with its text on the left and the switch on the right is the settings row's job: it holds a switch
+  with no label of its own.
 - **Segmented control:** two to four segments, 40px (48px on phones), 1px gray 50 border. The chosen segment is filled
   with ink (#131313) and white text, so the accent stays for actions. Hover: half-step gray; focus: 2px accent inside;
   arrow keys move the choice.

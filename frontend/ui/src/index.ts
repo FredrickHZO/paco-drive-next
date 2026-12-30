@@ -30,6 +30,9 @@ export type { CheckboxGroupProps } from "./components/checkbox-group/CheckboxGro
 export { NumberField } from "./components/number-field/NumberField";
 export type { NumberFieldProps } from "./components/number-field/NumberField.props";
 
+export { Switch } from "./components/switch/Switch";
+export type { SwitchProps } from "./components/switch/Switch.props";
+
 export { TextField } from "./components/text-field/TextField";
 export { TextFieldTypeEnum } from "./components/text-field/TextField.enums";
 export type { TextFieldProps } from "./components/text-field/TextField.props";
