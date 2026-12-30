@@ -322,9 +322,9 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
 - **Touch:** targets at least 44 × 44px, and nothing depends on hover. On phones every button and field is 48px
   tall (the large size); the 32px and 40px sizes exist from tablets up. No invisible enlarged touch areas: two of them
   side by side would catch each other's taps.
-- **Motion:** one curve for everything, `cubic-bezier(.2, 0, .38, .9)` (fast start, soft stop). Colour changes
-  (hover, press) take 110ms; panels, menus and dialogs open in 240ms; the spinner turns once every 690ms. With reduced
-  motion every duration is zero.
+- **Motion:** one curve for everything, `cubic-bezier(.2, 0, .38, .9)` (fast start, soft stop). Colour changes (hover,
+  press) take 110ms; panels, menus and dialogs open in 240ms; the spinner turns once every 690ms, at an even speed
+  (the curve would make it pulse). With reduced motion every duration is zero.
 
 ## Elevation & Depth
 

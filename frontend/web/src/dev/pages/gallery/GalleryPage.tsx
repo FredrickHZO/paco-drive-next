@@ -3,6 +3,7 @@ import { Accents } from "../../components/gallery/accents/Accents";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
+import { Spinners } from "../../components/gallery/spinners/Spinners";
 import { Type } from "../../components/gallery/type/Type";
 import * as styles from "./GalleryPage.css";
 
@@ -23,6 +24,8 @@ export const GalleryPage = () => (
       <Spacing />
 
       <Icons />
+
+      <Spinners />
     </Stack>
   </main>
 );

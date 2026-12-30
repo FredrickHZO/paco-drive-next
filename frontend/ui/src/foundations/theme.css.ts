@@ -75,7 +75,7 @@ export const vars = createGlobalThemeContract(
     },
     size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null } },
     radius: { none: null, pill: null, round: null },
-    border: { width: null, focusWidth: null },
+    border: { width: null, focusWidth: null, spinnerWidth: null },
     motion: { fast: null, moderate: null, spinner: null, easing: null },
     shadow: { float: null },
   },
@@ -156,7 +156,7 @@ createGlobalTheme(":root", vars, {
   // Control heights (phones always use lg), and the four icon sizes.
   size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" } },
   radius: { none: "0", pill: "12px", round: "50%" },
-  border: { width: "1px", focusWidth: "2px" },
+  border: { width: "1px", focusWidth: "2px", spinnerWidth: "2px" },
   motion: { fast: "110ms", moderate: "240ms", spinner: "690ms", easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },
   // Dialogs, toasts and the drag label only.
   shadow: { float: "0 2px 6px rgba(0, 0, 0, 0.3)" },

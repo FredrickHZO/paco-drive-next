@@ -25,6 +25,8 @@ export { Icon } from "./components/icon/Icon";
 export { IconNameEnum, IconSizeEnum } from "./components/icon/Icon.enums";
 export type { IconProps } from "./components/icon/Icon.props";
 
+export { Spinner } from "./components/spinner/Spinner";
+
 export { Text } from "./components/text/Text";
 export { TextColourEnum, TextElementEnum, TextSizeEnum } from "./components/text/Text.enums";
 export type { TextProps } from "./components/text/Text.props";
