@@ -72,7 +72,7 @@ inspector stays readable. The personal accent redefines only `vars.color.accent`
   - `Heading`: `level` (H1–H6, the structure screen readers follow; required) and `size` (Display, PageTitle,
     LargeTitle, Section, Subsection; derived from the level by default, overridable).
   - `Text`: `size` (Body, BodyCompact, BodyLarge, Label, Number in Plex Mono), `colour` (Primary, Secondary, Helper,
-    Error, Disabled), `as` (paragraph, span, label) and `truncate`; defaults Body, Primary, paragraph.
+    Error, Disabled), `as` (paragraph, span) and `truncate`; defaults Body, Primary, paragraph.
 
 ### Interaction: written once
 
@@ -107,10 +107,11 @@ components/button/
   Button.css.ts       its styles: a recipe for variants, plain styles otherwise
 ```
 
-Each file exists only when the component has props, enums or styles of its own. There is **no `index.ts` per
-folder**: other files import the component file directly, and `ui/src/index.ts` is the only public entry. Enums are
-never declared anywhere else than an `.enums.ts` file: the styles import them without depending on the props, and
-the props import them as types. The only other file a component may have is data it draws: `Icon.paths.ts`.
+Each file exists only when the component has props, enums or styles of its own. There is **no `index.ts` per folder**:
+other files import the component file directly, and `ui/src/index.ts` is the only public entry, its exports grouped by
+component with a blank line between groups. Enums are never declared anywhere else than an `.enums.ts` file: the
+styles import them without depending on the props, and the props import them as types. The only other file a component
+may have is data it draws: `Icon.paths.ts`.
 
 **Internal building blocks** (`ui/src/internal/`) follow the same recipe. Such a block owns the root element and every
 class it styles, and receives the rest as children, so no class crosses from one folder to another. It is never
@@ -120,7 +121,8 @@ exported from `index.ts`.
 - **Props live in their own file,** with every type that composes them, so the component file holds only the
   component. React Aria props are extended, not copied.
 - **Variant props are enums** (`kind={ButtonKindEnum.Primary}`), declared in the enums file and used as the
-  recipe's keys. No boolean piles (`primary`, `small`, `danger`).
+  recipe's keys. No boolean piles (`primary`, `small`, `danger`); a single on/off switch such as `truncate` stays a
+  boolean.
 - **Behaviour comes from React Aria Components.** We write markup and styles; focus, keyboard, Esc, outside press and
   screen-reader semantics are React Aria's. A component never reimplements them.
 - **Text comes through props, as strings.** The library has no messages. Labels, titles and errors are passed in
@@ -328,7 +330,9 @@ export enum SortFieldEnum {
 
 - **String enums only, valued exactly as in the contract** (`Folder = "folder"`), so the JSON from the server
   matches with no conversion and discriminated unions still narrow (`type: NodeTypeEnum.Folder`).
-- **Named with the `Enum` suffix,** as in the backend; members in PascalCase.
+- **Named with the `Enum` suffix,** as in the backend; members in PascalCase. The value follows where it ends up:
+  the contract's exact string for API enums, the real tag for element enums (`"h1"`, `"p"`), lowercase kebab-case
+  for the library's variants (`"page-title"`), since those surface in class names and the inspector.
 - **No `const enum` and no numeric enums:** Vite compiles one file at a time, which breaks `const enum`, and numbers
   would not match the contract's strings.
 - Each domain's enums live in **`core/<domain>/values.ts`** (`RoleEnum`, `NodeTypeEnum`, `SortFieldEnum`,

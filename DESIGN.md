@@ -300,7 +300,7 @@ Pages never style text. Two library components carry the scale:
   LargeTitle, Section or Subsection. The size follows the level by default (H1 PageTitle, H2 Section, H3–H6
   Subsection) and can be changed; LargeTitle is never a default, status pages ask for it.
 - **Text:** `size` Body (default), BodyCompact, BodyLarge, Label or Number (Plex Mono); `colour` Primary (default),
-  Secondary, Helper, Error or Disabled; `as` paragraph (default), span or label; `truncate` for one line cut with an
+  Secondary, Helper, Error or Disabled; `as` paragraph (default) or span; `truncate` for one line cut with an
   ellipsis.
 
 Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatted with `Intl` in the chosen language.
