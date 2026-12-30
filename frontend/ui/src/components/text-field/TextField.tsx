@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Button as AriaButton, TextField as AriaTextField, Input } from "react-aria-components";
+import { TextField as AriaTextField } from "react-aria-components";
 import { IconNameEnum } from "../../primitives/icon/Icon.enums";
-import { Icon } from "../../primitives/icon/Icon";
+import { FieldButton } from "../internal/field-button/FieldButton";
 import { FieldFrame } from "../internal/field-frame/FieldFrame";
-import * as styles from "./TextField.css";
 import { TextFieldTypeEnum } from "./TextField.enums";
 import type { TextFieldProps } from "./TextField.props";
 
@@ -34,14 +33,11 @@ export const TextField = ({
   const eyeIcon = isRevealed ? IconNameEnum.EyeOff : IconNameEnum.Eye;
 
   const eye = hasEye ? (
-    <AriaButton
-      className={styles.eye}
+    <FieldButton
+      icon={eyeIcon}
       isDisabled={isDisabled}
-      preventFocusOnPress
       onPress={() => setIsRevealed(!isRevealed)}
-    >
-      <Icon name={eyeIcon} />
-    </AriaButton>
+    />
   ) : null;
 
   return (
@@ -59,13 +55,9 @@ export const TextField = ({
         isInvalid={isInvalid}
         errors={errors}
         isDisabled={isDisabled}
+        placeholder={placeholder}
         trailing={eye}
-      >
-        <Input
-          className={styles.input}
-          placeholder={placeholder ?? undefined}
-        />
-      </FieldFrame>
+      />
     </AriaTextField>
   );
 };

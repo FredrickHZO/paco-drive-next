@@ -26,11 +26,28 @@ export const markingText = style({
   color: vars.color.text.helper,
 });
 
+// The box and, after it, the field's unit.
+export const boxRow = style({
+  display: "flex",
+  alignItems: "center",
+  gap: vars.space["03"],
+});
+
+// Never wraps or shrinks: on a narrow screen the box gives way instead.
+export const unit = style({
+  ...type.bodyCompact01,
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+  color: vars.color.text.secondary,
+});
+
 // The gray box with its bottom rule. The border runs all round, transparent except at the bottom, so the shared focus
 // ring can take it over.
 export const box = recipe({
   base: {
     ...colourTransition,
+    flex: 1,
+    minWidth: 0,
     display: "flex",
     alignItems: "center",
     gap: vars.space["03"],
@@ -77,6 +94,41 @@ export const box = recipe({
       style: { borderBottomColor: "transparent" },
     },
   ],
+});
+
+// The input every field types into, the first thing in the box.
+export const input = style({
+  ...type.bodyCompact01,
+  flex: 1,
+  minWidth: 0,
+  alignSelf: "stretch",
+  padding: 0,
+  border: 0,
+  outline: "none",
+  background: "transparent",
+  color: "inherit",
+  cursor: "inherit",
+  "::placeholder": {
+    color: vars.color.text.placeholder,
+    // Firefox makes placeholders paler on its own.
+    opacity: 1,
+  },
+  selectors: {
+    // Edge adds its own password eye; the field has one already.
+    "&::-ms-reveal": { display: "none" },
+    // Chrome, Edge and Safari add a clear button to search fields; the design has none.
+    "&::-webkit-search-cancel-button": { WebkitAppearance: "none" },
+    // Chrome paints autofilled fields light blue; a shadow inside the input covers it with the field's gray.
+    "&:-webkit-autofill": {
+      boxShadow: `inset 0 0 0 ${vars.size.lg} ${vars.color.field01}`,
+      WebkitTextFillColor: vars.color.text.primary,
+    },
+    // Safari on phones fades disabled inputs on its own.
+    "&:disabled": {
+      opacity: 1,
+      WebkitTextFillColor: "currentColor",
+    },
+  },
 });
 
 export const errorIcon = style({

@@ -399,7 +399,11 @@ not look heavy.
     keyboard.
   - **Number field:** takes numbers in the format of the interface language (1,000 in English, 1.000 in Italian).
     An optional unit sits after the box ("GB", "days"). Optional − and + buttons sit at the end of the box, off by
-    default.
+    default. Integers or decimals, as the format options say; optional minimum, maximum and step. Behaviour: the up and
+    down arrows and the − and + change the number by one step, and − or + turns off at the limit; a number is kept exactly
+    as typed, never rounded to the step, and one past a limit is brought back to the limit when it is confirmed (Enter,
+    the arrows, − or +, or leaving the field); the mouse wheel never changes the number; an empty field
+    has no value (null).
   - **Required or optional,** a prop of each field: not shown (the default), a red asterisk after the label, or a
     lighter text after the label such as "(optional)", passed in by the caller. **Paco Drive marks its optional
     fields** and leaves the required ones unmarked.

@@ -3,6 +3,7 @@ import { Accents } from "../../components/gallery/accents/Accents";
 import { Buttons } from "../../components/gallery/buttons/Buttons";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Icons } from "../../components/gallery/icons/Icons";
+import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
 import { TextFields } from "../../components/gallery/text-fields/TextFields";
@@ -32,6 +33,8 @@ export const GalleryPage = () => (
       <Buttons />
 
       <TextFields />
+
+      <NumberFields />
     </Stack>
   </main>
 );

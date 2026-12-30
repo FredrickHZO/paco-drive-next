@@ -13,8 +13,9 @@ export type FieldFrameProps = {
   // Each one on its own line, in place of the help text.
   errors?: string[];
   isDisabled: boolean;
-  // The input, first in the box.
-  children: ReactNode;
-  // Controls at the end of the box, after the warning icon: the password eye, the −/+ buttons.
+  placeholder?: string | null;
+  // Text after the box, such as "GB" or "days".
+  unit?: string;
+  // Controls at the end of the box, after the warning icon: the password eye, the − and + buttons.
   trailing?: ReactNode;
 };
