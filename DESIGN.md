@@ -392,7 +392,7 @@ not look heavy.
     short, one to three words.
   - **Behaviour:** pressing with the mouse, a finger, Enter or Space fires the button's action; a disabled or pending
     button fires nothing. Inside a form a button can submit it. What the action does is the caller's choice.
-- **Text field and number field:** library components that each product configures; both share one frame.
+- **Text field and number field:** library components configured field by field through props; both share one frame.
   - **Frame:** label above (12px), the box (gray fill, 1px bottom rule, 40px from tablets up and 48px on phones),
     and one line under it for help or error. On hover the fill becomes `field-hover-01` (#e8e8e8).
   - **Text field types:** text, password, email, URL, phone and search. Same look; the phone shows the matching
@@ -400,15 +400,17 @@ not look heavy.
   - **Number field:** takes numbers in the format of the interface language (1,000 in English, 1.000 in Italian).
     An optional unit sits after the box ("GB", "days"). Optional − and + buttons sit at the end of the box, off by
     default.
-  - **Required or optional,** chosen once per product: not shown (the library default), a red asterisk after the
-    label of required fields, or "(optional)" after the label of optional fields. **Paco Drive marks optional
-    fields.**
+  - **Required or optional,** a prop of each field: not shown (the default), a red asterisk after the label, or a
+    lighter text after the label such as "(optional)", passed in by the caller. **Paco Drive marks its optional
+    fields** and leaves the required ones unmarked.
   - **Password reveal:** password fields have an eye button at the end of the box that shows and hides the text
     ("Show password", "Hide password" for screen readers). On by default; a field can turn it off.
-  - **Error:** a 2px crimson ring, a warning icon at the end of the box, and the message in place of the help text,
-    repeating the rule. When the person comes back to the field, the accent focus ring replaces the red one; the
-    icon and the message stay.
-  - **Disabled:** gray text, no bottom rule, the not-allowed cursor on hover.
+  - **Error:** a 2px crimson ring, a warning icon at the end of the box (before the eye or the −/+ buttons), and the
+    messages in place of the help text, one per line. The red ring stays while the field is focused, so a selected
+    field never looks fixed when it is not.
+  - **Disabled:** gray text inside the box, no bottom rule, the not-allowed cursor on hover; the label and the help
+    keep their colours.
+  - **Spacing:** 8px between the label and the box, 4px between the box and the line under it.
 - **Checkbox:** a 16px square, label on the right; the whole row is the target. Ticked: accent fill, white tick.
   States: off, on, mixed ("some selected", for a header over a list), hover (the box gets `layer-hover-01`), focus
   (2px accent outline), disabled (gray 30 border, gray 40 label, not-allowed cursor on the box too), error in a group
