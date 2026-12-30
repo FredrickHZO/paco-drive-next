@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 export type TooltipProps = {
   label: string;
-  // The control the tooltip names; it must be a React Aria focusable element, such as its Button.
+  // A disabled control has no tooltip.
+  isDisabled?: boolean;
+  // The control the tooltip names: a button, a radio segment, any control.
   children: ReactNode;
 };

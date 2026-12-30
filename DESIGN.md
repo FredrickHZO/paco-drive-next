@@ -434,7 +434,9 @@ not look heavy.
   with no label of its own.
 - **Segmented control:** two to four segments, 40px (48px on phones), 1px gray 50 border. The chosen segment is filled
   with ink (#131313) and white text, so the accent stays for actions. Hover: half-step gray; focus: 2px accent inside;
-  arrow keys move the choice.
+  arrow keys move the choice. A segment shows text, or an icon alone whose name shows as a tooltip, as on icon-only
+  buttons. An optional label sits above and help under, as on fields. Behaviour: one segment is always chosen; a click
+  or the arrow keys change it; disabled and read only change nothing.
 - **Colour choice:** a radio group of tiles: swatch (the colour and its highlight), name, and a tick when chosen.
   Chosen: 2px accent ring and highlight fill; hover: half-step gray. Tiles wrap when narrow; the tick keeps its column.
 - **Select and multiselect:** closed, the field frame with a chevron. Open from tablets up, a flat list right under the

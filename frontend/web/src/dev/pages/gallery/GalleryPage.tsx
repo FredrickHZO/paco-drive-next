@@ -5,6 +5,7 @@ import { Checkboxes } from "../../components/gallery/checkboxes/Checkboxes";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
+import { Segmented } from "../../components/gallery/segmented/Segmented";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
 import { Switches } from "../../components/gallery/switches/Switches";
@@ -41,6 +42,8 @@ export const GalleryPage = () => (
       <Checkboxes />
 
       <Switches />
+
+      <Segmented />
     </Stack>
   </main>
 );

@@ -36,7 +36,10 @@ export const Button = ({ kind = ButtonKindEnum.Primary, size = ButtonSizeEnum.Lg
   }
 
   return (
-    <Tooltip label={label}>
+    <Tooltip
+      label={label}
+      isDisabled={props.isDisabled}
+    >
       {button}
     </Tooltip>
   );
