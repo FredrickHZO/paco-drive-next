@@ -17,6 +17,10 @@ export { vars } from "./foundations/theme.css";
 export { Stack } from "./layout/stack/Stack";
 export type { StackProps } from "./layout/stack/Stack.props";
 
+export { Button } from "./components/button/Button";
+export { ButtonKindEnum, ButtonSizeEnum } from "./components/button/Button.enums";
+export type { ButtonProps } from "./components/button/Button.props";
+
 export { Heading } from "./components/heading/Heading";
 export { HeadingLevelEnum, HeadingSizeEnum } from "./components/heading/Heading.enums";
 export type { HeadingProps } from "./components/heading/Heading.props";

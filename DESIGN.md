@@ -366,7 +366,13 @@ not look heavy.
   secondary (#3d3d3d), tertiary (outlined accent), ghost (text), danger (crimson) and warning (yellow with dark text).
   Danger is for actions that cannot be undone without the trash; warning for actions that stop or pause something the
   person started, such as pausing every upload. In dialogs, buttons fill the bottom edge with the main one on the
-  right. States, as in section 11 of the design document:
+  right. Inside, 16px on the left and 64px on the right at every size, so labels line up whatever the size; the icon
+  sits 16px from the right edge, and a label that wraps gets 8px above and below (4px at 32px, where 8px would not fit). **Icon-only buttons** (the ⋯ on a
+  tile, the × of dialogs and notifications, the phone menu) are square, as wide as they are tall, with a 16px icon in
+  the middle and a name that shows as a tooltip on hover and focus; same kinds and states, except that a ghost
+  icon-only button draws its icon in ink (`icon-primary`), not in the accent. **Tooltip:** ink (#131313) with gray 10
+  text in label-01, 4px by 8px inside, 8px under the button, fading in over 110ms. States, as in section 11 of the
+  design document:
   - **Hover:** one step darker on the scale (primary, secondary, danger); tertiary fills with the accent; ghost gets
     a light gray layer.
   - **Pressed:** one more step darker than hover, only while the pointer or key is held down (tertiary: the pressed
@@ -377,10 +383,13 @@ not look heavy.
     (`text-on-color-disabled`). Tertiary and ghost stay transparent with gray 40 text (`text-disabled`); tertiary
     keeps a gray 30 border (`border-disabled`). No hover; on hover the pointer becomes the not-allowed cursor.
   - **Loading:** while waiting for the server a small spinner replaces the icon on the right, in the button's text
-    colour; the label stays and the width does not change. The button cannot be pressed again and is announced as
-    busy. With reduced motion the spinner does not turn.
+    colour; the label stays and the width does not change. The button cannot be pressed again, and the pointer shows the
+    progress cursor. With reduced motion
+    the spinner does not turn.
   - **Labels** are never cut: a label too long for its width wraps onto two lines and the button grows. Labels stay
     short, one to three words.
+  - **Behaviour:** pressing with the mouse, a finger, Enter or Space fires the button's action; a disabled or pending
+    button fires nothing. Inside a form a button can submit it. What the action does is the caller's choice.
 - **Text field and number field:** library components that each product configures; both share one frame.
   - **Frame:** label above (12px), the box (gray fill, 1px bottom rule, 40px from tablets up and 48px on phones),
     and one line under it for help or error. On hover the fill becomes `field-hover-01` (#e8e8e8).

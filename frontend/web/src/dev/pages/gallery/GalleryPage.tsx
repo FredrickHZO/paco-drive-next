@@ -1,5 +1,6 @@
 import { Heading, HeadingLevelEnum, SpaceEnum, Stack } from "@paco/ui";
 import { Accents } from "../../components/gallery/accents/Accents";
+import { Buttons } from "../../components/gallery/buttons/Buttons";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
@@ -26,6 +27,8 @@ export const GalleryPage = () => (
       <Icons />
 
       <Spinners />
+
+      <Buttons />
     </Stack>
   </main>
 );

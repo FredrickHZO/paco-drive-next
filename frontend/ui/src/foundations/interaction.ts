@@ -12,16 +12,18 @@ export const stateSelector = {
   invalid: "&[data-invalid]",
 };
 
-// A 2px inset ring with a 1px white line inside it, so it shows on filled controls too. The transparent outline is
-// what Windows high-contrast mode shows, since it removes shadows.
+// A 2px ring at the edge with a 1px white line inside it, for controls with a 1px border: the border takes the ring
+// colour and a shadow inside it adds the second pixel. The transparent outline is what Windows high-contrast mode
+// shows, since it removes shadows.
 const ring = (colour: string) => {
-  const outer = `inset 0 0 0 ${vars.border.focusWidth} ${colour}`;
-  const inner = `inset 0 0 0 calc(${vars.border.focusWidth} + ${vars.border.width}) ${vars.color.background}`;
+  const ringInside = `inset 0 0 0 calc(${vars.border.focusWidth} - ${vars.border.width}) ${colour}`;
+  const whiteLine = `inset 0 0 0 ${vars.border.focusWidth} ${vars.color.background}`;
 
   return {
     outline: `${vars.border.focusWidth} solid transparent`,
     outlineOffset: `calc(-1 * ${vars.border.focusWidth})`,
-    boxShadow: `${outer}, ${inner}`,
+    borderColor: colour,
+    boxShadow: `${ringInside}, ${whiteLine}`,
   };
 };
 
@@ -40,4 +42,8 @@ export const colourTransition = {
 
 export const disabledCursor = {
   cursor: "not-allowed",
+};
+
+export const pendingCursor = {
+  cursor: "progress",
 };
