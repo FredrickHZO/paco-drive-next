@@ -1,4 +1,4 @@
-import { Button, ButtonKindEnum, ButtonSizeEnum, Dialog, DialogSizeEnum, Heading, Stack, Text, TextField } from "@paco/ui";
+import { Button, Dialog, DialogSizeEnum, Heading, Stack, Text, TextField } from "@paco/ui";
 import { type FormEvent, useState } from "react";
 import * as styles from "../buttons/Buttons.css";
 
@@ -53,8 +53,8 @@ export const Dialogs = () => {
           <Text>It cannot be restored.</Text>
         </Dialog.Body>
         <Dialog.Actions>
-          <Button kind={ButtonKindEnum.Secondary} size={ButtonSizeEnum.Lg} onPress={close} isDisabled={isDeleting} autoFocus>Cancel</Button>
-          <Button kind={ButtonKindEnum.Danger} size={ButtonSizeEnum.Lg} onPress={remove} isPending={isDeleting}>Delete</Button>
+          <Button kind="secondary" size="lg" onPress={close} isDisabled={isDeleting} autoFocus>Cancel</Button>
+          <Button kind="danger" size="lg" onPress={remove} isPending={isDeleting}>Delete</Button>
         </Dialog.Actions>
       </Dialog>
 
@@ -65,8 +65,8 @@ export const Dialogs = () => {
             <TextField label="Name" value={name} onChange={setName} isRequired marking="required" isInvalid={nameErrors.length > 0} errors={nameErrors} autoFocus />
           </Dialog.Body>
           <Dialog.Actions>
-            <Button kind={ButtonKindEnum.Secondary} size={ButtonSizeEnum.Lg} onPress={close}>Cancel</Button>
-            <Button size={ButtonSizeEnum.Lg} type="submit">Rename</Button>
+            <Button kind="secondary" size="lg" onPress={close}>Cancel</Button>
+            <Button size="lg" type="submit">Rename</Button>
           </Dialog.Actions>
         </form>
       </Dialog>
@@ -79,8 +79,8 @@ export const Dialogs = () => {
           </Stack>
         </Dialog.Body>
         <Dialog.Actions>
-          <Button kind={ButtonKindEnum.Secondary} size={ButtonSizeEnum.Lg} onPress={close}>Close</Button>
-          <Button size={ButtonSizeEnum.Lg} onPress={close}>Open the folder</Button>
+          <Button kind="secondary" size="lg" onPress={close}>Close</Button>
+          <Button size="lg" onPress={close}>Open the folder</Button>
         </Dialog.Actions>
       </Dialog>
     </Stack>

@@ -1,13 +1,17 @@
 import {
   Button,
-  ButtonKindEnum,
-  ButtonSizeEnum,
+  type ButtonKind,
+  type ButtonSize,
   Heading,
   Stack,
   Text,
 } from "@paco/ui";
 import { ButtonBehaviour } from "../button-behaviour/ButtonBehaviour";
 import * as styles from "./Buttons.css";
+
+const GUESTS = 4;
+const KINDS: ButtonKind[] = ["primary", "secondary", "tertiary", "ghost", "danger", "warning"];
+const SIZES: ButtonSize[] = ["lg", "md", "sm"];
 
 export const Buttons = () => (
   <Stack gap={6}>
@@ -17,7 +21,23 @@ export const Buttons = () => (
 
     <ButtonBehaviour />
 
-    {Object.values(ButtonKindEnum).map((kind) =>
+    <Stack
+      gap={3}
+      direction="row"
+    >
+      <Button data-testid="probe-button">
+        Invite {GUESTS}
+      </Button>
+
+      <Button
+        kind="ghost"
+        icon="more"
+        label="More"
+        data-testid="probe-icon-button"
+      />
+    </Stack>
+
+    {KINDS.map((kind) =>
       <Stack
         key={kind}
         gap={3}
@@ -30,7 +50,7 @@ export const Buttons = () => (
         </Text>
 
         <div className={styles.row}>
-          {Object.values(ButtonSizeEnum).map((size) =>
+          {SIZES.map((size) =>
             <Button
               key={size}
               kind={kind}
@@ -63,7 +83,7 @@ export const Buttons = () => (
             Disabled
           </Button>
 
-          {Object.values(ButtonSizeEnum).map((size) =>
+          {SIZES.map((size) =>
             <Button
               key={size}
               kind={kind}

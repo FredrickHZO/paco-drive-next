@@ -3,7 +3,6 @@ import { media } from "../../foundations/breakpoints";
 import { colorTransition, disabledCursor, focusRing, pendingCursor, stateSelector } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
-import { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 
 // The label sits left at the same distance whatever the size; the right side keeps room for the icon, so the width
 // does not change when the spinner replaces it.
@@ -29,7 +28,7 @@ export const root = recipe({
   },
   variants: {
     kind: {
-      [ButtonKindEnum.Primary]: {
+      primary: {
         background: vars.color.accent.interactive,
         color: vars.color.text.onColor,
         selectors: {
@@ -41,7 +40,7 @@ export const root = recipe({
           },
         },
       },
-      [ButtonKindEnum.Secondary]: {
+      secondary: {
         background: vars.color.button.secondary,
         color: vars.color.text.onColor,
         selectors: {
@@ -53,7 +52,7 @@ export const root = recipe({
           },
         },
       },
-      [ButtonKindEnum.Tertiary]: {
+      tertiary: {
         background: "transparent",
         color: vars.color.accent.interactive,
         borderColor: vars.color.accent.interactive,
@@ -73,7 +72,7 @@ export const root = recipe({
           },
         },
       },
-      [ButtonKindEnum.Ghost]: {
+      ghost: {
         background: "transparent",
         color: vars.color.accent.interactive,
         selectors: {
@@ -85,7 +84,7 @@ export const root = recipe({
           },
         },
       },
-      [ButtonKindEnum.Danger]: {
+      danger: {
         background: vars.color.support.error,
         color: vars.color.text.onColor,
         selectors: {
@@ -98,7 +97,7 @@ export const root = recipe({
           },
         },
       },
-      [ButtonKindEnum.Warning]: {
+      warning: {
         background: vars.color.support.warning,
         color: vars.color.text.primary,
         selectors: {
@@ -114,13 +113,13 @@ export const root = recipe({
     },
     // On phones every size is the large one.
     size: {
-      [ButtonSizeEnum.Lg]: { minHeight: vars.size.lg },
-      [ButtonSizeEnum.Md]: {
+      lg: { minHeight: vars.size.lg },
+      md: {
         minHeight: vars.size.md,
         "@media": { [media.belowMd]: { minHeight: vars.size.lg } },
       },
       // 4px above and below, since 8px plus the 18px line would pass 32px.
-      [ButtonSizeEnum.Sm]: {
+      sm: {
         minHeight: vars.size.sm,
         paddingBlock: vars.space["02"],
         "@media": { [media.belowMd]: { minHeight: vars.size.lg, paddingBlock: vars.space["03"] } },
@@ -136,18 +135,18 @@ export const root = recipe({
   },
   compoundVariants: [
     {
-      variants: { iconOnly: true, size: ButtonSizeEnum.Lg },
+      variants: { iconOnly: true, size: "lg" },
       style: { width: vars.size.lg },
     },
     {
-      variants: { iconOnly: true, size: ButtonSizeEnum.Md },
+      variants: { iconOnly: true, size: "md" },
       style: {
         width: vars.size.md,
         "@media": { [media.belowMd]: { width: vars.size.lg } },
       },
     },
     {
-      variants: { iconOnly: true, size: ButtonSizeEnum.Sm },
+      variants: { iconOnly: true, size: "sm" },
       style: {
         width: vars.size.sm,
         "@media": { [media.belowMd]: { width: vars.size.lg } },
@@ -155,7 +154,7 @@ export const root = recipe({
     },
     // A ghost icon draws in ink, not in the accent.
     {
-      variants: { iconOnly: true, kind: ButtonKindEnum.Ghost },
+      variants: { iconOnly: true, kind: "ghost" },
       style: { color: vars.color.icon.primary },
     },
   ],

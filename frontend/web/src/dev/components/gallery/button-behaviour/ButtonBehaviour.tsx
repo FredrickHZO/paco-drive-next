@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Button,
-  ButtonKindEnum,
   Stack,
   Text,
 } from "@paco/ui";
@@ -37,7 +36,7 @@ export const ButtonBehaviour = () => {
         </Button>
 
         <Button
-          kind={ButtonKindEnum.Tertiary}
+          kind="tertiary"
           icon="check"
           isPending={isSaving}
           onPress={save}
@@ -46,7 +45,7 @@ export const ButtonBehaviour = () => {
         </Button>
 
         <Button
-          kind={ButtonKindEnum.Ghost}
+          kind="ghost"
           isDisabled
           onPress={() => setPresses(0)}
         >

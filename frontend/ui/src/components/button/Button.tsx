@@ -3,10 +3,10 @@ import { Tooltip } from "../internal/tooltip/Tooltip";
 import { Icon } from "../../primitives/icon/Icon";
 import { Spinner } from "../../primitives/spinner/Spinner";
 import * as styles from "./Button.css";
-import { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 import type { ButtonProps } from "./Button.props";
 
-export const Button = ({ kind = ButtonKindEnum.Primary, size = ButtonSizeEnum.Lg, icon, label, children, ...props }: ButtonProps) => {
+// The ref and the data-* attributes reach the button itself, inside the tooltip of an icon-only one.
+export const Button = ({ kind = "primary", size = "lg", icon, label, children, ...props }: ButtonProps) => {
   const iconOnly = label !== undefined;
 
   const button = (

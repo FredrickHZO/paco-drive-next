@@ -21,8 +21,7 @@ export type { StackAlign, StackDirection, StackElement, StackJustify, StackProps
 export type { StackItemElement, StackItemProps } from "./layout/stack/StackItem.props";
 
 export { Button } from "./components/button/Button";
-export { ButtonKindEnum, ButtonSizeEnum } from "./components/button/Button.enums";
-export type { ButtonProps } from "./components/button/Button.props";
+export type { ButtonKind, ButtonProps, ButtonSize } from "./components/button/Button.props";
 
 export { Checkbox } from "./components/checkbox/Checkbox";
 export type { CheckboxProps } from "./components/checkbox/Checkbox.props";
@@ -34,7 +33,7 @@ export { Chip } from "./components/chip/Chip";
 export type { ChipProps } from "./components/chip/Chip.props";
 
 export { ChipGroup } from "./components/chip-group/ChipGroup";
-export type { ChipGroupItem, ChipGroupProps } from "./components/chip-group/ChipGroup.props";
+export type { ChipGroupOption, ChipGroupProps } from "./components/chip-group/ChipGroup.props";
 
 export { Multiselect } from "./components/multiselect/Multiselect";
 export type { MultiselectProps } from "./components/multiselect/Multiselect.props";

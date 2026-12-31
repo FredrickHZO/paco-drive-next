@@ -232,8 +232,9 @@ follows them from the start. Each rule says the problem it solves.
   (`DialogHeaderProps`). A props type exists only when there are props.
 - **Accents are public by name, private by value.** The library exports the `Accent` type, the attribute that sets
   it and, for each accent, the two colours a picker shows (`ACCENT_SWATCHES`); the full palettes stay inside.
-- **Every component forwards `data-*` attributes to its outer element,** for tests and analytics, and nothing else of
-  the DOM: the surface stays closed.
+- **Every component forwards `data-*` attributes to the element its `ref` reaches,** for tests and analytics, and
+  nothing else of the DOM: the surface stays closed. A test then finds the very element it presses or reads, even
+  when the component wraps it (the button inside an icon-only button's tooltip).
 - **No `className` and no `style` from outside.** Placement and spacing come from the layout components, on the
   spacing scale, so every screen stays coherent; what they cannot do is the caller's own element.
 - **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `isWrapping` and `gap` from the scale;
@@ -263,7 +264,8 @@ follows them from the start. Each rule says the problem it solves.
   `<strong>` and a link inside the text all work.
 - **Labels take text and numbers only.** A button, a menu item, a tag or a chip accepts `LabelText` (strings and
   numbers, interpolation included: `Invite {n}`), never elements: a label stays a label, and the library reads its
-  plain text itself (for typing a letter to jump to an item) without asking for a `textValue`.
+  plain text itself (for typing a letter to jump to an item) without asking for a `textValue`. The label of an option
+  (a select's, a chip group's) is data, so it is a plain string.
 - **Text a component needs and cannot see is required,** never defaulted: the ×'s `closeLabel`, an icon-only
   button's `label`. A default in one language would sit unnoticed in an app in another, as Radix chooses too.
 

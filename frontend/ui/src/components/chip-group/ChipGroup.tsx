@@ -1,21 +1,38 @@
+import { useState } from "react";
 import type { Key } from "react-aria-components";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
 import { Icon } from "../../primitives/icon/Icon";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import * as styles from "./ChipGroup.css";
-import type { ChipGroupProps } from "./ChipGroup.props";
+import type { ChipGroupOption, ChipGroupProps } from "./ChipGroup.props";
+
+const NOTHING_CHOSEN: never[] = [];
 
 // The choices the person made, each removable with its × or, when focused, with Delete or Backspace. A chip has no
-// "on": being there means chosen, and removing it is the way off.
-export const ChipGroup = ({ label, chips, onRemove }: ChipGroupProps) => {
-  // React Aria hands over a set of keys; the chips' values are strings.
+// "on": being there means chosen, and removing it is the way off. A field in its value: value, defaultValue and
+// onChange.
+export const ChipGroup = <T extends ChipGroupOption>({
+  label,
+  value,
+  defaultValue = NOTHING_CHOSEN,
+  onChange,
+  ref,
+  ...data
+}: ChipGroupProps<T>) => {
+  const [ownValue, setOwnValue] = useState(defaultValue);
+  const chips = value ?? ownValue;
+
+  // React Aria hands over the keys of the chips to remove; the rest stay, in their order.
   const removeChips = (keys: Set<Key>) => {
-    const values = [...keys].map((key) => String(key));
-    onRemove(values);
+    const left = chips.filter((chip) => !keys.has(chip.value));
+    setOwnValue(left);
+    onChange?.(left);
   };
 
   return (
     <TagGroup
+      {...data}
+      ref={ref}
       onRemove={removeChips}
       className={styles.root}
     >

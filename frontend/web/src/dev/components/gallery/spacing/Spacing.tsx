@@ -1,4 +1,4 @@
-import { Button, ButtonKindEnum, Heading, Stack, Tag, Text, TextField } from "@paco/ui";
+import { Button, Heading, Stack, Tag, Text, TextField } from "@paco/ui";
 import * as styles from "./Spacing.css";
 
 const STEPS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const;
@@ -44,7 +44,7 @@ export const Spacing = () => (
     >
       <Text>Left</Text>
 
-      <Button kind={ButtonKindEnum.Secondary}>Right</Button>
+      <Button kind="secondary">Right</Button>
     </Stack>
 
     <Stack
@@ -70,7 +70,7 @@ export const Spacing = () => (
         <TextField label="Search" />
       </Stack.Item>
 
-      <Button kind={ButtonKindEnum.Secondary}>Filter</Button>
+      <Button kind="secondary">Filter</Button>
     </Stack>
 
     <Stack

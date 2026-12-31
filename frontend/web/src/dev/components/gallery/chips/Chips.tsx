@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Chip, ChipGroup, type ChipGroupItem, Heading, Stack, Text } from "@paco/ui";
+import { Chip, ChipGroup, type ChipGroupOption, Heading, Stack, Text } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
 
 const COLORS = ["gray", "accent", "green", "yellow", "red", "cyan", "ink"] as const;
 
 export const Chips = () => {
   const [isImages, setIsImages] = useState(true);
-  const [filters, setFilters] = useState<ChipGroupItem[]>([
+  const [filters, setFilters] = useState<ChipGroupOption[]>([
     { value: "images", label: "Images" },
     { value: "month", label: "Modified: this month", color: "accent" },
     { value: "big", label: "Size: over 1 GB" },
@@ -14,9 +14,6 @@ export const Chips = () => {
     { value: "locked", label: "Locked", isDisabled: true },
   ]);
 
-  const removeFilters = (values: string[]) => {
-    setFilters(filters.filter((filter) => !values.includes(filter.value)));
-  };
 
   return (
     <Stack gap={6}>
@@ -64,8 +61,18 @@ export const Chips = () => {
 
       <ChipGroup
         label="Active filters"
-        chips={filters}
-        onRemove={removeFilters}
+        value={filters}
+        onChange={setFilters}
+      />
+
+      <Text data-testid="held-filters">
+        {filters.map((filter) => filter.value).join(", ")}
+      </Text>
+
+      <ChipGroup
+        label="Holds its own list"
+        defaultValue={[{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }]}
+        data-testid="own-list"
       />
     </Stack>
   );

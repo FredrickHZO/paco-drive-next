@@ -465,8 +465,9 @@ not look heavy.
     included; a disabled chip is gray whatever its colour, like a disabled selectable chip. It has no "on": being there means
     chosen, and removing it is the way off. Removable chips live in a group, side by side and wrapping, with an
     optional label above. Behaviour: the × removes its chip, and so do Delete and Backspace on a chip focused from the
-    keyboard (the arrows move between chips); the caller takes the removed values out of its list; a disabled chip
-    cannot be removed. A long label is cut with an ellipsis.
+    keyboard (the arrows move between chips); the group is a field in its value, handing back the list left after
+    the removal (`value` and `onChange`, the caller's own objects), or holding its own list from `defaultValue`; a
+    disabled chip cannot be removed. A long label is cut with an ellipsis.
   - **Selectable:** the whole chip toggles. Off: gray 20; hover gray 30; pressed gray 40; focus: 2px accent ring
     outside; on: its colour and a tick, so on never relies on colour alone; disabled: gray text, not-allowed cursor,
     and gray even when on. Under the pointer a chip that is on keeps its colour, one step darker; focus is an outline,
