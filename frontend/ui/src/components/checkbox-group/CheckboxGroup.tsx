@@ -18,6 +18,7 @@ export const CheckboxGroup = ({
   <AriaCheckboxGroup
     {...props}
     isInvalid={isInvalid}
+    validationBehavior="aria"
     className={styles.root}
   >
     {label !== undefined &&

@@ -9,6 +9,8 @@ export const Dialogs = () => {
   const [open, setOpen] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [renamed, setRenamed] = useState(0);
+  const [name, setName] = useState<string | null>("Holidays 2026");
+  const [nameErrors, setNameErrors] = useState<string[]>([]);
 
   const close = () => {
     setOpen(null);
@@ -22,6 +24,11 @@ export const Dialogs = () => {
 
   const rename = (event: FormEvent) => {
     event.preventDefault();
+    if (name === null || name === "") {
+      setNameErrors(["Write a name"]);
+      return;
+    }
+    setNameErrors([]);
     setRenamed((count) => count + 1);
     close();
   };
@@ -55,7 +62,7 @@ export const Dialogs = () => {
         <Dialog.Header title="Rename" context="Holidays 2026" closeLabel="Close" />
         <form onSubmit={rename}>
           <Dialog.Body>
-            <TextField label="Name" defaultValue="Holidays 2026" autoFocus />
+            <TextField label="Name" value={name} onChange={setName} isRequired marking="required" isInvalid={nameErrors.length > 0} errors={nameErrors} autoFocus />
           </Dialog.Body>
           <Dialog.Actions>
             <Button kind={ButtonKindEnum.Secondary} size={ButtonSizeEnum.Lg} onPress={close}>Cancel</Button>

@@ -13,8 +13,9 @@ export const FieldMessages = ({ helpText, errors }: FieldMessagesProps) => {
         elementType="div"
         className={styles.errorText}
       >
-        {errors.map((error) =>
-          <div key={error}>
+        {errors.map((error, index) =>
+          // biome-ignore lint/suspicious/noArrayIndexKey: two errors may read the same, and they never reorder.
+          <div key={index}>
             {error}
           </div>
         )}

@@ -46,6 +46,7 @@ export const TextField = ({
       value={shownValue}
       type={shownType}
       isInvalid={isInvalid}
+      validationBehavior="aria"
     >
       <FieldFrame
         label={label}

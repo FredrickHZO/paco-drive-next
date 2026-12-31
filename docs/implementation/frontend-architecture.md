@@ -74,10 +74,11 @@ inspector stays readable. The personal accent redefines only `vars.color.accent`
   line height, family and letter spacing together, so they are never paired by hand. Inside the library a component
   uses one with a single line in its styles (`...type.bodyCompact01`).
 - **Pages never style text.** They use two library components:
-  - `Heading`: `level` (H1–H6, the structure screen readers follow; required) and `size` (Display, PageTitle,
-    LargeTitle, Section, Subsection; derived from the level by default, overridable).
-  - `Text`: `size` (Body, BodyCompact, BodyLarge, Label, Number in Plex Mono), `colour` (Primary, Secondary, Helper,
-    Error, Disabled), `as` (paragraph, span) and `truncate`; defaults Body, Primary, paragraph.
+  - `Heading`: `level` (1 to 6, the structure screen readers follow; required) and `size` (`"display"`,
+    `"page-title"`, `"large-title"`, `"section"`, `"subsection"`; derived from the level by default, overridable).
+  - `Text`: `size` (`"body"`, `"body-compact"`, `"body-large"`, `"label"`, `"number"` in Plex Mono), `tone`
+    (`"primary"`, `"secondary"`, `"helper"`, `"error"`, `"disabled"`), `as` (paragraph, span) and `isTruncated`;
+    defaults body, primary, paragraph.
 
 ### Interaction: written once
 
@@ -95,8 +96,8 @@ hover colours and the not-allowed cursor. Components import them; none writes it
 - **Styles read as styles.** A component imports its own `.css.ts` as `import * as styles from "./Button.css"`, and
   the file names its exports after the parts they style: `root` for the outer element, then `label`, `icon`… So
   `className={styles.root(…)}` is plainly a style, never mistaken for any other function.
-- **Variants are recipes keyed by enums.** A component declares them once in a `recipe` with the enum values as keys
-  and calls it: `styles.root({ kind, size })`. Class names are never concatenated by hand.
+- **Variants are recipes keyed by the variant's values.** A component declares them once in a `recipe` with the values
+  of its string union as keys and calls it: `styles.root({ kind, size })`. Class names are never concatenated by hand.
 - **States are React Aria's `data-*` attributes** in `selectors`, through the shared selectors of `interaction.ts`.
 - **No raw values and no inline `style`,** except a value computed at runtime, such as a progress width.
 
@@ -107,15 +108,14 @@ Every component and pattern lives in its own folder, named after it, with up to 
 ```
 components/button/
   Button.tsx          the component, nothing else
-  Button.props.ts     ButtonProps and every type its props need (types only: they vanish at runtime)
-  Button.enums.ts     ButtonKindEnum, ButtonSizeEnum: runtime values used by props, styles and callers
+  Button.props.ts     ButtonProps and every type its props need, the variant unions included
   Button.css.ts       its styles: a recipe for variants, plain styles otherwise
 ```
 
-Each file exists only when the component has props, enums or styles of its own. There is **no `index.ts` per folder**:
+Each file exists only when the component has props or styles of its own. There is **no `index.ts` per folder**:
 other files import the component file directly, and `ui/src/index.ts` is the only public entry, its exports grouped by
-component with a blank line between groups. Enums are never declared anywhere else than an `.enums.ts` file: the
-styles import them without depending on the props, and the props import them as types. The only other file a component
+component with a blank line between groups. The library declares no enums: its variant values are string unions in
+the props file (see the public API conventions), which the styles import as types. The only other file a component
 may have is data it draws: `Icon.paths.ts`.
 
 **Private building blocks** (`ui/src/components/internal/`) follow the same recipe. Such a block owns the root element
@@ -127,13 +127,13 @@ never exported from `index.ts`.
   component. React Aria props are picked by name (`Pick<AriaButtonProps, "onPress" | "isDisabled" | …>`), never
   copied and never inherited wholesale: every prop a component offers is written in its props file, and a new one is
   added by name when needed.
-- **Variant props are enums** (`kind={ButtonKindEnum.Primary}`), declared in the enums file and used as the
-  recipe's keys. No boolean piles (`primary`, `small`, `danger`); a single on/off switch such as `truncate` stays a
-  boolean.
+- **Variant props are string unions** (`kind="primary"`), not enums: see the public API conventions below. No
+  boolean piles (`primary`, `small`, `danger`); a single on/off switch such as `isTruncated` stays a boolean.
 - **Behaviour comes from React Aria Components.** We write markup and styles; focus, keyboard, Esc, outside press and
   screen-reader semantics are React Aria's. A component never reimplements them.
-- **Text comes through props, as strings.** The library has no messages. Labels, titles and errors are passed in
-  already translated, with `useIntl().formatMessage`, never as `<FormattedMessage>` elements.
+- **Text comes from the caller.** The library has no messages. Labels, titles and errors are passed in already
+  translated, with `useIntl().formatMessage`, never as `<FormattedMessage>` elements. What a text prop accepts is
+  in the public API conventions below.
 - **Placeholders never carry needed information:** their colour is the low-contrast placeholder token of `DESIGN.md`,
   so anything a person needs goes in the label or the helper text.
 - **No component is defined inside another component's file,** pages included: each has its own folder and is
@@ -156,13 +156,13 @@ A pattern with several regions exposes them as parts, so the caller composes it 
 
   <Dialog.Actions>
     <Button
-      kind={ButtonKindEnum.Secondary}
-      slot="close"
+      kind="secondary"
+      onPress={close}
     >
       Cancel
     </Button>
     <Button
-      kind={ButtonKindEnum.Primary}
+      kind="primary"
       type="submit"
     >
       Create
@@ -179,6 +179,102 @@ attached to the pattern in the pattern's own file.
 
 Text in pages comes from `Heading` and `Text`, spacing from the layout components once the first page brings them,
 everything else from patterns. A page or feature component has a `.css.ts` only for what is truly its own.
+
+## `@paco/ui`: public API conventions
+
+The rules every exported component follows, decided on 2026-12-31 after three reviewers used the library in a vacuum
+and reported its friction. The library is changed to follow them step by step (see the newest plan); a new component
+follows them from the start. Each rule says the problem it solves.
+
+### Values and types
+
+- **Variant values are string unions, never enums.** `kind="primary"`, `size="md"`, `display="chips"`. The editor
+  completes them, a caller imports nothing, and a typo still fails to compile. This is what React Aria, Radix, MUI,
+  Chakra, Mantine, Spectrum and Carbon do. Enums stay for the code of the apps, not for the library's props.
+- **Every type a public prop uses is exported** from `index.ts`, so a caller can name it (`SelectOption`, not
+  `SelectProps["options"][number]`). The structure check enforces it.
+- **A choice returns the caller's own object.** Options are any objects that have at least `value` (a string) and
+  `label`, and may carry anything else. The component is generic over them: `Select` takes `options: T[]` and gives
+  `onChange(option: T | null)`; `Multiselect` gives `T[]`. So a caller gets the whole object back, typed, with no
+  lookup and no cast. The chosen option is recognised by its `value`, not by identity, so an object rebuilt from the
+  server still matches. Every component that returns a choice works this way (select, multiselect, segmented control,
+  swatch picker, checkbox group, chip group).
+- **Empty has one meaning per kind of value,** as in the other libraries: text is `""`, never `null` (a native input
+  refuses `null` and forms start from `""`); a single choice or a number is `null` (a number field never hands out
+  React Aria's `NaN`); several choices are `[]`. `undefined` means "not controlled", as in React. `placeholder` is an
+  optional string, never `null`: it is not a value.
+
+### Names
+
+- **`color`, never `colour`,** in every identifier: props, types, tokens. It is the CSS word and what every other
+  library uses; prose may keep British spelling.
+- **`color` is a hue, `tone` is a role.** A tag or a chip takes `color="gray" | "accent" | "red"…`; running text
+  takes `tone="primary" | "secondary" | "helper" | "error"…`. One prop name never means two different sets.
+- **A destructive action is `kind="danger"`,** on a button and on a menu item alike (`kind?: "default" | "danger"`).
+  The red of a tag stays a hue and the error of a text stays a tone.
+- **A field's choices are `options`, typed `XxxOption`** (`SelectOption` for select and multiselect,
+  `SegmentedOption`, `SwatchOption`, `CheckboxOption`). A component that shows chosen values, such as the removable
+  chips of a chip group, is a field too: `value` and `onChange`, with each object's own colour and disabled state.
+- **Booleans: `is*` for a state or a mode, `has*` for an optional part** (`isTruncated`, `hasSteppers`,
+  `hasPasswordToggle`).
+- **Sizes are the same strings everywhere,** `"sm" | "md" | "lg"` (and `"xl"` where it exists). A heading's sizes
+  are the exception: they are named type levels (`"section"`, `"page-title"`), not steps of one scale.
+- **A heading's level is a number,** `level={2}`, as in React Aria, Spectrum and Chakra.
+- **Props are named interfaces where they can be,** so a hover shows one readable name; a `type` stays where an
+  alternative needs it (a button with a label or with an icon alone).
+- **Each component's default is the one that reads right on its own,** and the props comment says it. A chosen chip
+  is accent by design while a tag starts gray: a deliberate difference, not drift.
+
+### Surface
+
+- **The library exports one way to reach each thing.** A compound part is reached through its pattern
+  (`Dialog.Header`), never also exported alone as a component; its props type is exported like every other
+  (`DialogHeaderProps`). A props type exists only when there are props.
+- **Accents are public by name, private by value.** The library exports the `Accent` type, the attribute that sets
+  it and, for each accent, the one colour a picker shows; the full palettes stay inside.
+- **Every component forwards `data-*` attributes to its outer element,** for tests and analytics, and nothing else of
+  the DOM: the surface stays closed.
+- **No `className` and no `style` from outside.** Placement and spacing come from the layout components, on the
+  spacing scale, so every screen stays coherent; what they cannot do is the caller's own element.
+- **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `wrap` and `gap` from the scale.
+  A grid is its own component.
+- **A dialog that holds a form makes the form itself:** `<Dialog onSubmit={…}>` wraps the body and the actions, so
+  Enter submits and the body still scrolls, with no form written by the caller.
+- **A menu opens from the library's button,** passed as `trigger`. Only a developer can pass something else, and it
+  shows at the first click, so the types do not try to forbid it.
+
+### Fields
+
+- **Every component hands out its `ref`,** on its main element: the input of a field, the button of a button. In
+  React 19 `ref` is a plain prop. A caller needs it to focus the first wrong field or to plug in a form library.
+- **Every control that can sit in a form shares one contract,** the exported `FieldProps`: `label`, `helpText`,
+  `errors`, `isRequired`, `isDisabled`, `name`, `onBlur`, `onFocus`. Text field, number field, select, multiselect,
+  checkbox, checkbox group, switch, segmented control and swatch picker all take it, so a new field cannot drift
+  from its neighbours.
+- **An error is written once:** a field is in error when `errors` holds at least one message, one per line. There
+  is no separate `isInvalid` to keep in step with it.
+- **"Required" is written once:** `isRequired` makes the field required and shows the asterisk. A field that is not
+  required may show `optionalText` (such as "(optional)") beside its label; the types refuse it on a required field.
+
+### Text
+
+- **Running text takes any JSX.** `Text`, `Heading` and a checkbox's label accept `ReactNode`, so `{n} books`,
+  `<strong>` and a link inside the text all work.
+- **Labels take text and numbers only.** A button, a menu item, a tag or a chip accepts `LabelText` (strings and
+  numbers, interpolation included: `Invite {n}`), never elements: a label stays a label, and the library reads its
+  plain text itself (for typing a letter to jump to an item) without asking for a `textValue`.
+- **Text a component needs and cannot see is required,** never defaulted: the ×'s `closeLabel`, an icon-only
+  button's `label`. A default in one language would sit unnoticed in an app in another, as Radix chooses too.
+
+### Behaviour
+
+- **A dialog can be made not dismissable:** `isDismissable` (true by default) turns off Esc, the scrim and the × at
+  once, for example while its action runs (`isDismissable={!isDeleting}`).
+- **Menu items keep their own action.** Most libraries do so (MUI, Radix, Chakra, Mantine); a menu-level `onAction`
+  would only pay off for menus built from data, and a `.map` covers those.
+- **A field's options are data, a menu's items are children.** A component that returns a value takes its choices
+  as an array of options; a list of commands, each doing its own thing (icons, danger, separators), takes its items
+  as children.
 
 ## `@paco-drive/core`: what the native app will reuse
 
@@ -338,12 +434,11 @@ export enum SortFieldEnum {
 - **String enums only, valued exactly as in the contract** (`Folder = "folder"`), so the JSON from the server
   matches with no conversion and discriminated unions still narrow (`type: NodeTypeEnum.Folder`).
 - **Named with the `Enum` suffix,** as in the backend; members in PascalCase. The value follows where it ends up:
-  the contract's exact string for API enums, the real tag for element enums (`"h1"`, `"p"`), lowercase kebab-case
-  for the library's variants (`"page-title"`), since those surface in class names and the inspector. Spacing steps
-  are the exception: `SpaceEnum.Step05 = "05"` is its key in `vars.space`, so `vars.space[step]` needs no conversion.
-- **Enums replace `as const` arrays, where they make sense.** When one only gets in the way, such as a public prop whose
-  values belong to a private block, a string literal union is the plain choice: `marking?: "none" | "required" |
-  "optional"`.
+  the contract's exact string for API enums, the real tag for element enums (`"h1"`, `"p"`).
+- **Enums are for the apps, not for `@paco/ui`.** The library's props take string unions (`kind="primary"`), as its
+  public API conventions say; an app passes its own enum values where they match.
+- **Enums replace `as const` arrays, where they make sense.** When one only gets in the way, a string literal union is
+  the plain choice.
 - **No `const enum` and no numeric enums:** Vite compiles one file at a time, which breaks `const enum`, and numbers
   would not match the contract's strings.
 - Each domain's enums live in **`core/<domain>/values.ts`** (`RoleEnum`, `NodeTypeEnum`, `SortFieldEnum`,
