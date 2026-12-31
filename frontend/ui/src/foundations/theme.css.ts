@@ -59,6 +59,7 @@ export const vars = createGlobalThemeContract(
       tooltip: { background: null, text: null },
       chipPressed: null,
       hoverVeil: null,
+      overlay: null,
       // The contract only takes the keys: the roles every accent defines.
       accent: ACCENTS[DEFAULT_ACCENT],
     },
@@ -76,7 +77,7 @@ export const vars = createGlobalThemeContract(
       "11": null,
       "12": null,
     },
-    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null },
+    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null } },
     radius: { none: null, pill: null, round: null },
     border: { width: null, focusWidth: null, spinnerWidth: null, markWidth: null },
     motion: { fast: null, moderate: null, spinner: null, easing: null },
@@ -145,6 +146,8 @@ createGlobalTheme(":root", vars, {
     chipPressed: "#acacac",
     // Laid over any colour to take it one step darker under the pointer, as Carbon does for a chosen chip.
     hoverVeil: "rgba(19, 19, 19, 0.1)",
+    // Ink at 50%, behind a dialog.
+    overlay: "rgba(19, 19, 19, 0.5)",
     accent: ACCENTS[DEFAULT_ACCENT],
   },
   space: {
@@ -161,8 +164,8 @@ createGlobalTheme(":root", vars, {
     "11": "80px",
     "12": "96px",
   },
-  // Control heights (phones always use lg), and the four icon sizes.
-  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px" },
+  // Control heights (phones always use lg), the four icon sizes and fixed component sizes.
+  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" } },
   radius: { none: "0", pill: "12px", round: "50%" },
   border: { width: "1px", focusWidth: "2px", spinnerWidth: "2px", markWidth: "2px" },
   motion: { fast: "110ms", moderate: "240ms", spinner: "690ms", easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },

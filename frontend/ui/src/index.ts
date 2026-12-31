@@ -56,6 +56,13 @@ export { TextField } from "./components/text-field/TextField";
 export { TextFieldTypeEnum } from "./components/text-field/TextField.enums";
 export type { TextFieldProps } from "./components/text-field/TextField.props";
 
+export { Dialog } from "./patterns/dialog/Dialog";
+export { DialogSizeEnum } from "./patterns/dialog/Dialog.enums";
+export type { DialogProps } from "./patterns/dialog/Dialog.props";
+export type { DialogActionsProps } from "./patterns/dialog/DialogActions.props";
+export type { DialogBodyProps } from "./patterns/dialog/DialogBody.props";
+export type { DialogHeaderProps } from "./patterns/dialog/DialogHeader.props";
+
 export { Heading } from "./primitives/heading/Heading";
 export { HeadingLevelEnum, HeadingSizeEnum } from "./primitives/heading/Heading.enums";
 export type { HeadingProps } from "./primitives/heading/Heading.props";

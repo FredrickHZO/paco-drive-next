@@ -501,10 +501,24 @@ not look heavy.
   only), Type, Modified, Uploaded and Size. Date and size fields appear only for Custom.
 - **Dialogs:** title with its context, content, and buttons along the bottom edge, the main one on the right.
   - **Sizes:** S 480px (confirmations), M 600px (forms, pickers), L 800px (richer content); M is the library default;
-    Paco Drive uses S for confirmations and M for the rest. On phones every size is full width.
+    Paco Drive uses S for confirmations and M for the rest. On phones every size is full width, as tall as its content.
   - **Long content:** only the content scrolls; the title and the buttons stay in place.
   - **Opening:** fades in and rises 16px in 240ms with the standard curve; with reduced motion it appears at once.
   - **Closing:** Esc, the × and a click on the scrim close without changes.
+  - **Context:** an optional line in label-01, gray, above the title, naming what the dialog acts on.
+  - **Look:** white, not gray 10 as in Carbon, so the gray fields keep their look; the dialog shadow over a scrim of
+    ink at 50% (`overlay`).
+  - **Header:** context and title 16px from the top and the left; the × in the corner is a 48px ghost icon-only
+    button whose tooltip text the caller passes.
+  - **Content:** 16px under the title, 16px on the left and the right, 48px under it before the buttons.
+  - **Buttons:** 48px tall along the bottom edge, sharing its width equally, the main one on the right.
+  - **Focus:** on opening, on the first field; in a danger dialog on the secondary button, so Enter never confirms by
+    mistake.
+  - **Waiting:** as in Carbon, while the main button waits it and the secondary button are disabled; Esc, the × and
+    the scrim still close.
+  - **Behaviour:** the caller opens and closes it and composes it from three parts: the header (title, optional
+    context, the ×'s tooltip text), the body and the actions (the library's own buttons, laid along the bottom edge).
+    A form may wrap the body and the actions, so Enter submits.
 - **Toasts:** dark (#161616), bottom right. They say what happened in one sentence and list only what needs
   attention.
   - **Stays or leaves:** by default errors and warnings stay until closed and the others leave by themselves; a prop
