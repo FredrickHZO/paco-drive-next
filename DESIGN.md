@@ -480,6 +480,20 @@ not look heavy.
 - **Menus:** items 40px (48px on phones) with an optional icon and shortcut; mouse highlight is the hover gray;
   keyboard highlight is the hover gray plus a 2px accent ring, so the two never look alike; danger items are crimson;
   a disabled item is gray with the not-allowed cursor (Paco Drive hides actions the account cannot perform instead).
+  - **Width:** as wide as its longest item, from 160 to 288px; a longer text wraps onto more lines, never cut, so
+    an action is always read whole, on phones too. The icon and the shortcut stay beside its first line. A menu taller
+    than the room on screen scrolls inside its border.
+  - **Place:** under the button that opens it, aligned to its right edge; above it when there is no room below. The
+    button stays pressed while the menu is open.
+  - **Opening:** fades in over 240ms without moving; with reduced motion it appears at once.
+  - **Item:** an optional 16px icon on the left, the text, an optional shortcut on the right in `text-secondary`. A
+    danger item under the pointer or the keyboard fills crimson with white text, as in Carbon; the keyboard ring stays
+    the accent, as in Carbon.
+  - **Separator:** a 1px gray 20 line (`border-subtle-01`) between two groups of items.
+  - **Phones:** the same menu, with 48px items.
+  - **Behaviour:** a click, Enter, Space or Down on the button opens it; the arrows move, Enter or a click runs the
+    item's action and closes the menu; Esc or a click outside closes it; typing a letter jumps to the matching item.
+    The caller passes the button and the items, each with its own action.
 - **Tables:** header 48px, 600 weight, ink rule under it. Only the sorted column shows its arrow (up ascending, down
   descending); another sortable column shows a faint arrow while pointed at; a click sorts, a second click reverses.
   Rows 48px: hover gray, selected highlight, keyboard focus a 2px accent ring around the whole row.

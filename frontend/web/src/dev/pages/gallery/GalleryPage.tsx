@@ -5,6 +5,7 @@ import { Checkboxes } from "../../components/gallery/checkboxes/Checkboxes";
 import { Chips } from "../../components/gallery/chips/Chips";
 import { Dialogs } from "../../components/gallery/dialogs/Dialogs";
 import { Colours } from "../../components/gallery/colours/Colours";
+import { Menus } from "../../components/gallery/menus/Menus";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
 import { Segmented } from "../../components/gallery/segmented/Segmented";
@@ -59,6 +60,8 @@ export const GalleryPage = () => (
       <Chips />
 
       <Dialogs />
+
+      <Menus />
     </Stack>
   </main>
 );
