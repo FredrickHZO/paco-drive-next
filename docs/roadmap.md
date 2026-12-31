@@ -47,6 +47,24 @@ discarded), so other devices see them.
    (with the same filters).
 4. Thumbnails. 5. Batch operations and `If-Match`.
 
+## Identity service for the Paco suite (contract v2)
+
+Paco Drive is meant to become the hub of a suite of apps (documents, calendar, notes, a video player) that share one
+set of accounts. Before Paco Drive is exposed outside the home network, sign-in moves to a separate identity service
+that every app of the suite uses, with multi-factor authentication. This replaces `/auth` in the contract, so it is a
+new major version of the API (v2).
+
+- **Candidate:** Ory Kratos, self-hosted: accounts, passwords, passkeys, TOTP, recovery codes, sessions and attempt
+  limits, with no screens of its own (the suite draws them). To be confirmed with a hands-on trial before the work
+  starts; Authelia and Kanidm are the alternatives considered.
+- **Factors:** passkeys (fingerprint, Face ID, security keys; several per account), TOTP as the alternative, and
+  one-time recovery codes. An account can never remove its last factor.
+- **Reset:** no API reachable from the network can reset another account's factors, the admin's included. Kratos's
+  admin API listens only inside the server; a reset is done from the server's shell, like the admin password reset.
+- **Self-service:** each user sees and revokes their own passkeys (name, last use) and regenerates recovery codes.
+- **Not built in the meantime:** no multi-factor authentication inside the current `/auth`; it would be thrown away.
+- **Open:** whether multi-factor authentication is mandatory for every account.
+
 ## Outside the phases
 
 - Production deployment (bind-mounted data, setup scripts, an export script that rebuilds the folder tree with real

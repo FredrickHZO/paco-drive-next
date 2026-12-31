@@ -60,7 +60,10 @@ The API contract is `docs/api/paco-drive.v1.openapi.yaml` (OpenAPI 3.1). It is t
 - **Files:** addressed by stable IDs. Name collisions are auto-renamed (`file (1).jpg`). Uploads are resumable (tus). Downloads are resumable and support streaming (HTTP Range). Folders download as ZIP.
 - **Trash:** deleted items can be restored and are purged after 30 days (admin-configurable).
 - **Download links:** to a file or folder. Login is required by default, and public only if the creator chooses so when creating the link. Expiry and password are optional, and links can be revoked.
-- **Auth:** short-lived access tokens plus rotating refresh tokens, suitable for both the web and native apps.
+- **Auth:** short-lived access tokens plus rotating refresh tokens, suitable for both the web and native apps. Before
+  the drive is exposed outside the home network, sign-in moves to one identity service shared by the whole Paco suite,
+  with passkeys, TOTP and recovery codes, and no way to reset another account's factors over the network (see
+  `docs/roadmap.md`).
 - **Network:** LAN only for now, but it should be safe to expose externally later.
 - **Delivery phases** (`x-phase` in the contract):
   1. Core, including archives (folder and multi-file ZIP downloads).
