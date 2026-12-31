@@ -17,6 +17,7 @@ Monorepo:
   `docs/implementation/database.md` (schema).
 - Frontend work: `docs/implementation/frontend-architecture.md` (structure, layers, recipe, naming and code style;
   binding) and `DESIGN.md` (tokens and visual rules; binding).
+- `docs/roadmap.md`: what the backend implements today and the order of the work ahead.
 - Plans of the work in progress: `docs/superpowers/plans/` (the newest plan is the next thing to execute).
 
 ## Rules

@@ -250,6 +250,11 @@ domain logic free of browser-only assumptions, ideally in a shared package.
   never guess page numbers.
 - **Order:** folder listings always put folders first (sorted by name, in the requested `order`), whatever `sort` is. Search
   results come best match first, the trash most recently deleted first, links newest first. Do not re-sort on the client.
+- **Filters** (folder listing, shared-folder listing and search: the same parameters): send them with every page, like `sort`; changing any of
+  them means starting again without a cursor. Never filter a listing on the client: a page holds only part of the folder.
+  Show `total` as the number of results; `folderCount`/`fileCount` describe the folder and ignore filters. Use the
+  node's `kind` for icons and labels instead of mapping `mimeType` yourself. With a size filter, folders disappear
+  (they have no size); say so in the UI. Keep a filter hidden until the backend serves it (see `docs/roadmap.md`).
 
 ## Edge cases (first verification)
 
