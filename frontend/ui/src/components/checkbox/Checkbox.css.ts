@@ -1,6 +1,7 @@
 import { style } from "@vanilla-extract/css";
 import { media } from "../../foundations/breakpoints";
-import { colourTransition, disabledCursor } from "../../foundations/interaction";
+import { checkboxStyle } from "../../foundations/checkbox.css";
+import { disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -32,17 +33,12 @@ export const root = style({
 
 // A 16px square; its top sits 1px down so it centres on the 18px line of the label.
 export const box = style({
-  ...colourTransition,
-  position: "relative",
-  flex: "none",
-  width: vars.size.checkbox,
-  height: vars.size.checkbox,
+  ...checkboxStyle.box,
   marginTop: vars.border.width,
   "@media": {
     // The row centres the box on phones, so it needs no nudge.
     [media.belowMd]: { marginTop: 0 },
   },
-  border: `${vars.border.width} solid ${vars.color.icon.primary}`,
   selectors: {
     [`${root}[data-hovered]:not([data-readonly]) &`]: {
       background: vars.color.state.hover,
@@ -51,42 +47,14 @@ export const box = style({
       outline: `${vars.border.focusWidth} solid ${vars.color.state.focus}`,
       outlineOffset: vars.border.width,
     },
-    [`${root}[data-selected] &, ${root}[data-indeterminate] &`]: {
-      background: vars.color.accent.interactive,
-      borderColor: vars.color.accent.interactive,
-    },
+    [`${root}[data-selected] &, ${root}[data-indeterminate] &`]: checkboxStyle.on,
     [`${root}[data-invalid] &`]: {
       borderColor: vars.color.support.error,
     },
-    [`${root}[data-disabled] &`]: {
-      borderColor: vars.color.state.disabledBorder,
-    },
-    [`${root}[data-disabled][data-selected] &, ${root}[data-disabled][data-indeterminate] &`]: {
-      background: vars.color.state.disabledFill,
-      borderColor: vars.color.state.disabledFill,
-    },
-    // The tick: two white sides of a small rectangle, turned. Not when mixed too: then the dash wins.
-    [`${root}[data-selected]:not([data-indeterminate]) &::after`]: {
-      content: '""',
-      position: "absolute",
-      // A turned L only looks centred a little above the middle.
-      top: "45%",
-      left: "50%",
-      width: vars.space["03"],
-      height: vars.space["02"],
-      borderLeft: `${vars.border.markWidth} solid ${vars.color.text.onColor}`,
-      borderBottom: `${vars.border.markWidth} solid ${vars.color.text.onColor}`,
-      transform: "translate(-50%, -50%) rotate(-45deg)",
-    },
-    // "Some": a white dash.
-    [`${root}[data-indeterminate] &::after`]: {
-      content: '""',
-      position: "absolute",
-      top: "50%",
-      left: "50%",
-      width: vars.space["03"],
-      borderBottom: `${vars.border.markWidth} solid ${vars.color.text.onColor}`,
-      transform: "translate(-50%, -50%)",
-    },
+    [`${root}[data-disabled] &`]: checkboxStyle.disabled,
+    [`${root}[data-disabled][data-selected] &, ${root}[data-disabled][data-indeterminate] &`]: checkboxStyle.disabledOn,
+    // Not when mixed too: then the dash wins.
+    [`${root}[data-selected]:not([data-indeterminate]) &::after`]: checkboxStyle.tick,
+    [`${root}[data-indeterminate] &::after`]: checkboxStyle.dash,
   },
 });

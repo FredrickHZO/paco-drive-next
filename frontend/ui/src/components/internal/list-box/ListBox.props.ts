@@ -7,4 +7,6 @@ export type ListOption = {
 
 export type ListBoxProps = {
   options: ListOption[];
+  // Several choices: a checkbox before each item instead of the bold text and the tick.
+  isMultiple?: boolean;
 };

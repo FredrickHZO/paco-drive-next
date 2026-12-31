@@ -4,8 +4,8 @@ import { Icon } from "../../../primitives/icon/Icon";
 import * as styles from "./ListBox.css";
 import type { ListBoxProps } from "./ListBox.props";
 
-// The list a select or a multiselect opens. The field around it holds the choice; this only shows it.
-export const ListBox = ({ options }: ListBoxProps) => (
+// The list a select or a multiselect opens. The field around it holds the choices; this only shows them.
+export const ListBox = ({ options, isMultiple = false }: ListBoxProps) => (
   <AriaListBox className={styles.root}>
     {options.map((option) =>
       <ListBoxItem
@@ -13,13 +13,19 @@ export const ListBox = ({ options }: ListBoxProps) => (
         id={option.value}
         textValue={option.label}
         isDisabled={option.isDisabled}
-        className={styles.item}
+        className={styles.item({ isMultiple })}
       >
+        {isMultiple &&
+          <span className={styles.checkbox} />
+        }
+
         {option.label}
 
-        <span className={styles.tick}>
-          <Icon name={IconNameEnum.Check} />
-        </span>
+        {!isMultiple &&
+          <span className={styles.tick}>
+            <Icon name={IconNameEnum.Check} />
+          </span>
+        }
       </ListBoxItem>
     )}
   </AriaListBox>

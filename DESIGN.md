@@ -445,9 +445,10 @@ not look heavy.
   a click or the arrow keys change the choice; disabled and read only change nothing.
 - **Select and multiselect:** closed, the field frame with a chevron. Open, a flat list right under the field on every
   screen, phones included: white, 1px gray 50 border, no shadow, 40px items (48px on phones), the chosen item bold with
-  a tick. The multiselect list has a checkbox per item and stays open while ticking. Options: show the count in an ink
-  chip, or one chip per choice (the default); with chips, past a limit (2 by default) the other choices fold into a
-  "+N" ink chip. The list shows at most eight items, then scrolls; it opens above the field when there is no room
+  a tick. The multiselect list has a checkbox per item, the checkbox's own, and stays open while ticking. Its box shows
+  the choices as gray tags in the list's order, not removable (the box is the button that opens the list; a choice is
+  taken back by unticking it): one tag per choice (the default), past a limit (2 by default) the others fold into a
+  "+N" ink tag; or a single ink tag with the count. The list shows at most eight items, then scrolls; it opens above the field when there is no room
   below. In the box the warning comes before the chevron, and a click anywhere on the box opens the list. Behaviour:
   the caller passes the options (value, text, disabled) and may hold the choice (none is allowed; a placeholder then
   shows); a click, Enter, Space or Down opens the list; the arrows move, Enter chooses, Esc or a click outside closes;

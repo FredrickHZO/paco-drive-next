@@ -1,10 +1,6 @@
 import type { Key } from "react-aria-components";
-import { Select as AriaSelect, Button, Popover, SelectValue } from "react-aria-components";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
-import { Icon } from "../../primitives/icon/Icon";
-import { FieldFrame } from "../internal/field-frame/FieldFrame";
-import { ListBox } from "../internal/list-box/ListBox";
-import * as styles from "./Select.css";
+import { Select as AriaSelect } from "react-aria-components";
+import { SelectFrame } from "../internal/select-frame/SelectFrame";
 import type { SelectProps } from "./Select.props";
 
 export const Select = ({
@@ -29,21 +25,11 @@ export const Select = ({
     onChange?.(changed);
   };
 
-  // React Aria would repeat the whole list item here, tick included; only its text belongs in the box. Its function
-  // children are the one way to reach that text.
-  const trigger = (
-    <Button className={styles.trigger}>
-      <SelectValue className={styles.value}>
-        {({ isPlaceholder, selectedText }) => (isPlaceholder ? placeholder : selectedText)}
-      </SelectValue>
-    </Button>
-  );
-
-  const chevron = (
-    <span className={styles.chevron}>
-      <Icon name={IconNameEnum.ChevronDown} />
-    </span>
-  );
+  // The chosen option's text, or the placeholder.
+  const renderValue = (values: string[]) => {
+    const chosen = options.find((option) => option.value === values[0]);
+    return chosen === undefined ? placeholder : chosen.label;
+  };
 
   return (
     <AriaSelect
@@ -54,7 +40,7 @@ export const Select = ({
       isInvalid={isInvalid}
       validationBehavior="aria"
     >
-      <FieldFrame
+      <SelectFrame
         label={label}
         marking={marking}
         markingText={markingText}
@@ -62,17 +48,10 @@ export const Select = ({
         isInvalid={isInvalid}
         errors={errors}
         isDisabled={isDisabled}
-        control={trigger}
-        trailing={chevron}
+        options={options}
+        isMultiple={false}
+        renderValue={renderValue}
       />
-
-      <Popover
-        className={styles.popover}
-        placement="bottom start"
-        offset={0}
-      >
-        <ListBox options={options} />
-      </Popover>
     </AriaSelect>
   );
 };

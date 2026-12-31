@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
-import { vars } from "../../foundations/theme.css";
-import { type } from "../../foundations/type.css";
+import { vars } from "../../../foundations/theme.css";
+import { type } from "../../../foundations/type.css";
 
 // The button covers the whole box, so a click anywhere opens the list and the list is as wide as the field. The
 // warning and the chevron sit under it, after the text.

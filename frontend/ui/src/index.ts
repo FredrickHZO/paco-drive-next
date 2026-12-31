@@ -34,6 +34,9 @@ export type { ChipProps } from "./components/chip/Chip.props";
 export { ChipGroup } from "./components/chip-group/ChipGroup";
 export type { ChipGroupItem, ChipGroupProps } from "./components/chip-group/ChipGroup.props";
 
+export { Multiselect } from "./components/multiselect/Multiselect";
+export type { MultiselectProps } from "./components/multiselect/Multiselect.props";
+
 export { NumberField } from "./components/number-field/NumberField";
 export type { NumberFieldProps } from "./components/number-field/NumberField.props";
 
