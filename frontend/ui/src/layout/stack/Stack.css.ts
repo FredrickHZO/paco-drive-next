@@ -4,7 +4,10 @@ import { vars } from "../../foundations/theme.css";
 export const root = recipe({
   base: {
     display: "flex",
-    flexDirection: "column",
+    // As a list it keeps no margin, indent or bullets of its own: the gap lays it out.
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
   },
   variants: {
     gap: {
@@ -20,6 +23,26 @@ export const root = recipe({
       10: { gap: vars.space["10"] },
       11: { gap: vars.space["11"] },
       12: { gap: vars.space["12"] },
+    },
+    direction: {
+      column: { flexDirection: "column" },
+      row: { flexDirection: "row" },
+    },
+    align: {
+      start: { alignItems: "flex-start" },
+      center: { alignItems: "center" },
+      end: { alignItems: "flex-end" },
+      stretch: { alignItems: "stretch" },
+      baseline: { alignItems: "baseline" },
+    },
+    justify: {
+      start: { justifyContent: "flex-start" },
+      center: { justifyContent: "center" },
+      end: { justifyContent: "flex-end" },
+      between: { justifyContent: "space-between" },
+    },
+    isWrapping: {
+      true: { flexWrap: "wrap" },
     },
   },
 });

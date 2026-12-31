@@ -308,6 +308,12 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
 ## Layout
 
 - **Grid:** 16 columns, 2x grid. Spacing comes only from the spacing scale (2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96).
+- **Stack:** children in a column (the default) or a row, a step of the spacing scale apart (`gap={6}` is 24px).
+  `align` places them across the direction (start, center, end, stretch by default, baseline), `justify` shares the
+  room along it (start by default, center, end, between), and `isWrapping` lets a row go on to new lines with the same
+  gap. `as` makes it a landmark, a list or a list row (`div` by default, `section`, `nav`, `ul`, `li`…). `Stack.Item` wraps one child
+  that takes the room the others leave (`isGrowing`, such as a search field beside its buttons) or is a list item
+  (`as="li"`). Pages lay out with it, never with margins of their own.
 - **Frame:** dark header (48px) and a 4px transfer line under it. Below them, a plain page list in the left column
   (My drive, Transfers with live percentage and red dot, Links, Trash, then the space used at the bottom), and the
   content. There is no folder tree and no right panel.

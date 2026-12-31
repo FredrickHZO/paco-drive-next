@@ -172,8 +172,8 @@ A pattern with several regions exposes them as parts, so the caller composes it 
 ```
 
 The same goes for `PageHeader` (`.Crumbs`, `.Title`, `.Meta`, `.Actions`), `SettingsRow` (`.Text`, `.Controls`),
-`AppFrame` (`.Header`, `.Side`, `.Content`) and `Table`. Parts live in the pattern's folder, one file each, and are
-attached to the pattern in the pattern's own file.
+`AppFrame` (`.Header`, `.Side`, `.Content`) and `Table`, and for the layout component `Stack` (`.Item`). Parts live
+in the component's folder, one file each, and are attached to the component in its own file.
 
 ### Pages compose, they do not style
 
@@ -236,8 +236,9 @@ follows them from the start. Each rule says the problem it solves.
   the DOM: the surface stays closed.
 - **No `className` and no `style` from outside.** Placement and spacing come from the layout components, on the
   spacing scale, so every screen stays coherent; what they cannot do is the caller's own element.
-- **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `wrap` and `gap` from the scale.
-  A grid is its own component.
+- **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `isWrapping` and `gap` from the scale;
+  `as` makes it a landmark, a list or a list item, and `Stack.Item` wraps a child that takes the room left or is an
+  `li`. A grid is its own component.
 - **A dialog that holds a form makes the form itself:** `<Dialog onSubmit={…}>` wraps the body and the actions, so
   Enter submits and the body still scrolls, with no form written by the caller.
 - **A menu opens from the library's button,** passed as `trigger`. Only a developer can pass something else, and it

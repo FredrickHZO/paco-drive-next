@@ -17,7 +17,8 @@ export type { Space } from "./foundations/space";
 export { vars } from "./foundations/theme.css";
 
 export { Stack } from "./layout/stack/Stack";
-export type { StackProps } from "./layout/stack/Stack.props";
+export type { StackAlign, StackDirection, StackElement, StackJustify, StackProps } from "./layout/stack/Stack.props";
+export type { StackItemElement, StackItemProps } from "./layout/stack/StackItem.props";
 
 export { Button } from "./components/button/Button";
 export { ButtonKindEnum, ButtonSizeEnum } from "./components/button/Button.enums";

@@ -11,7 +11,8 @@ const COMPONENT_SUFFIXES = [".tsx", ".props.ts", ".enums.ts", ".css.ts", ".paths
 const PART_SUFFIXES = [".tsx", ".props.ts", ".css.ts"];
 const PAGE_SUFFIXES = ["Page.tsx", "Page.props.ts", "Page.enums.ts", "Page.css.ts"];
 const PACKAGE_ENTRIES = ["ui/src/index.ts", "core/src/index.ts"];
-const PATTERNS_FOLDER = "ui/src/patterns/";
+// Compound components (Dialog with Dialog.Header, Stack with Stack.Item) keep their parts in their folder.
+const COMPOUND_FOLDERS = ["ui/src/patterns/", "ui/src/layout/"];
 const QUOTES = ["'", '"', "`"];
 
 // Files where raw values are the point: the tokens and the type scale.
@@ -131,10 +132,11 @@ const isComponentFolder = (folder) => {
 };
 
 // A component folder holds Name.tsx and, when needed, Name.props.ts, Name.enums.ts, Name.css.ts, Name.paths.ts. A
-// compound pattern also holds its parts: NamePart.tsx with their own props and styles.
+// compound component (a pattern, or a layout component) also holds its parts: NamePart.tsx with their own props and
+// styles.
 const checkComponentFolder = (folder) => {
   const name = pascalCase(basename(folder));
-  const isPattern = projectPath(folder).startsWith(PATTERNS_FOLDER);
+  const isCompound = COMPOUND_FOLDERS.some((compoundFolder) => projectPath(folder).startsWith(compoundFolder));
   const files = readdirSync(folder).filter((entry) => statSync(join(folder, entry)).isFile());
   const partFile = new RegExp(`^${name}[A-Z]\\w*$`);
 
@@ -144,7 +146,7 @@ const checkComponentFolder = (folder) => {
   for (const file of files) {
     const ownFile = COMPONENT_SUFFIXES.some((suffix) => file === `${name}${suffix}`);
     const partSuffix = PART_SUFFIXES.find((suffix) => file.endsWith(suffix));
-    const isPart = isPattern && partSuffix !== undefined && partFile.test(file.slice(0, -partSuffix.length));
+    const isPart = isCompound && partSuffix !== undefined && partFile.test(file.slice(0, -partSuffix.length));
     // index.ts is reported once, by checkSourceFile.
     if (file !== "index.ts" && !ownFile && !isPart) {
       report(join(folder, file), `file that does not belong to the ${name} component`);
