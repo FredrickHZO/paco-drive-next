@@ -1,8 +1,8 @@
-import { Heading, HeadingLevelEnum, Spinner, Stack } from "@paco/ui";
+import { Heading, Spinner, Stack } from "@paco/ui";
 
 export const Spinners = () => (
   <Stack gap={6}>
-    <Heading level={HeadingLevelEnum.H2}>
+    <Heading level={2}>
       Spinner
     </Heading>
 

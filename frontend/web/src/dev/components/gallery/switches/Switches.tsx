@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, Stack, Switch, Text } from "@paco/ui";
+import { Heading, Stack, Switch, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 export const Switches = () => {
@@ -7,7 +7,7 @@ export const Switches = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Switches
       </Heading>
 

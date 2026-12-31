@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, NumberField, Stack, Text } from "@paco/ui";
+import { Heading, NumberField, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 const DECIMALS = { minimumFractionDigits: 1, maximumFractionDigits: 2 };
@@ -13,7 +13,7 @@ export const NumberFields = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Number fields
       </Heading>
 

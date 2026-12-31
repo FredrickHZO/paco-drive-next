@@ -1,4 +1,4 @@
-import { Button, ButtonKindEnum, ButtonSizeEnum, Dialog, DialogSizeEnum, Heading, HeadingLevelEnum, Stack, Text, TextField } from "@paco/ui";
+import { Button, ButtonKindEnum, ButtonSizeEnum, Dialog, DialogSizeEnum, Heading, Stack, Text, TextField } from "@paco/ui";
 import { type FormEvent, useState } from "react";
 import * as styles from "../buttons/Buttons.css";
 
@@ -35,7 +35,7 @@ export const Dialogs = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Dialogs
       </Heading>
 

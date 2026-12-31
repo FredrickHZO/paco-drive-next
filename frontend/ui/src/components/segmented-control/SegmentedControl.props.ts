@@ -1,5 +1,5 @@
 import type { RadioGroupProps as AriaRadioGroupProps } from "react-aria-components";
-import type { IconNameEnum } from "../../primitives/icon/Icon.enums";
+import type { IconName } from "../../primitives/icon/Icon.props";
 
 // The React Aria props this control offers; add a name here when a new one is needed.
 type AriaPickedSegmentedControlProps = Pick<
@@ -11,7 +11,7 @@ type AriaPickedSegmentedControlProps = Pick<
 export type SegmentedOption = {
   value: string;
   label: string;
-  icon?: IconNameEnum;
+  icon?: IconName;
 };
 
 export type SegmentedControlProps = AriaPickedSegmentedControlProps & {

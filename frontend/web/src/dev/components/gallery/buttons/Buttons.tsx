@@ -3,19 +3,15 @@ import {
   ButtonKindEnum,
   ButtonSizeEnum,
   Heading,
-  HeadingLevelEnum,
-  IconNameEnum,
   Stack,
   Text,
-  TextColourEnum,
-  TextSizeEnum,
 } from "@paco/ui";
 import { ButtonBehaviour } from "../button-behaviour/ButtonBehaviour";
 import * as styles from "./Buttons.css";
 
 export const Buttons = () => (
   <Stack gap={6}>
-    <Heading level={HeadingLevelEnum.H2}>
+    <Heading level={2}>
       Buttons
     </Heading>
 
@@ -27,8 +23,8 @@ export const Buttons = () => (
         gap={3}
       >
         <Text
-          size={TextSizeEnum.Label}
-          colour={TextColourEnum.Secondary}
+          size="label"
+          tone="secondary"
         >
           {kind}
         </Text>
@@ -46,14 +42,14 @@ export const Buttons = () => (
 
           <Button
             kind={kind}
-            icon={IconNameEnum.Upload}
+            icon="upload"
           >
             With icon
           </Button>
 
           <Button
             kind={kind}
-            icon={IconNameEnum.Upload}
+            icon="upload"
             isPending
           >
             Pending
@@ -61,7 +57,7 @@ export const Buttons = () => (
 
           <Button
             kind={kind}
-            icon={IconNameEnum.Upload}
+            icon="upload"
             isDisabled
           >
             Disabled
@@ -72,21 +68,21 @@ export const Buttons = () => (
               key={size}
               kind={kind}
               size={size}
-              icon={IconNameEnum.More}
+              icon="more"
               label="More actions"
             />
           )}
 
           <Button
             kind={kind}
-            icon={IconNameEnum.Close}
+            icon="close"
             label="Close"
             isPending
           />
 
           <Button
             kind={kind}
-            icon={IconNameEnum.Close}
+            icon="close"
             label="Close"
             isDisabled
           />

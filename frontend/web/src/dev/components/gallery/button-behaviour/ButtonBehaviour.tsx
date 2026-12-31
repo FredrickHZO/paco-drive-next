@@ -2,11 +2,8 @@ import { useState } from "react";
 import {
   Button,
   ButtonKindEnum,
-  IconNameEnum,
   Stack,
   Text,
-  TextColourEnum,
-  TextSizeEnum,
 } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
 
@@ -28,8 +25,8 @@ export const ButtonBehaviour = () => {
   return (
     <Stack gap={3}>
       <Text
-        size={TextSizeEnum.Label}
-        colour={TextColourEnum.Secondary}
+        size="label"
+        tone="secondary"
       >
         Behaviour: press with the mouse, or Tab to a button and press Enter or Space
       </Text>
@@ -41,7 +38,7 @@ export const ButtonBehaviour = () => {
 
         <Button
           kind={ButtonKindEnum.Tertiary}
-          icon={IconNameEnum.Check}
+          icon="check"
           isPending={isSaving}
           onPress={save}
         >

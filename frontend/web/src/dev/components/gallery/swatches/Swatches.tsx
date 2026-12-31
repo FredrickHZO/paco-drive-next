@@ -1,4 +1,4 @@
-import { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, type Accent, DEFAULT_ACCENT, Heading, HeadingLevelEnum, Stack, SwatchPicker } from "@paco/ui";
+import { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, type Accent, DEFAULT_ACCENT, Heading, Stack, SwatchPicker } from "@paco/ui";
 
 // The six personal accents as options; choosing one recolours the whole gallery, through the tokens.
 const ACCENTS: Accent[] = ["evergreen", "persimmon", "rust", "plum", "petrol", "moss"];
@@ -14,7 +14,7 @@ const changeAccent = (accent: string) => {
 
 export const Swatches = () => (
   <Stack gap={6}>
-    <Heading level={HeadingLevelEnum.H2}>
+    <Heading level={2}>
       Swatch picker
     </Heading>
 

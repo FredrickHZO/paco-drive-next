@@ -1,5 +1,5 @@
 import type { ButtonProps as AriaButtonProps } from "react-aria-components";
-import type { IconNameEnum } from "../../primitives/icon/Icon.enums";
+import type { IconName } from "../../primitives/icon/Icon.props";
 import type { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 
 // The React Aria props this button offers; add a name here when a new one is needed.
@@ -12,14 +12,14 @@ type CommonButtonProps = AriaPickedButtonProps & {
 
 // A label, and optionally an icon on the right that the spinner replaces while pending.
 type LabelledButtonProps = CommonButtonProps & {
-  icon?: IconNameEnum;
+  icon?: IconName;
   label?: never;
   children: string;
 };
 
 // An icon alone: the button is square and its label shows as a tooltip.
 type IconOnlyButtonProps = CommonButtonProps & {
-  icon: IconNameEnum;
+  icon: IconName;
   label: string;
   children?: never;
 };

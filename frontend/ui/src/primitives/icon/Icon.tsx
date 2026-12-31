@@ -1,14 +1,15 @@
 import * as styles from "./Icon.css";
-import { IconSizeEnum } from "./Icon.enums";
 import type { IconProps } from "./Icon.props";
 import { ICON_PATHS } from "./Icon.paths";
 
 // The drawing grid of every icon; the line width per size lives in Icon.css.ts.
 const VIEW_BOX = "0 0 24 24";
 
-// Decorative: the control around the icon carries the accessible name. It takes the colour of its text.
-export const Icon = ({ name, size = IconSizeEnum.Sm }: IconProps) => (
+// Decorative: the control around the icon carries the accessible name. It takes the color of its text.
+export const Icon = ({ name, size = "sm", ref, ...data }: IconProps) => (
   <svg
+    {...data}
+    ref={ref}
     className={styles.root({ size })}
     viewBox={VIEW_BOX}
     fill="none"

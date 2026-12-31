@@ -1,5 +1,4 @@
 import { ListBox as AriaListBox, ListBoxItem } from "react-aria-components";
-import { IconNameEnum } from "../../../primitives/icon/Icon.enums";
 import { Icon } from "../../../primitives/icon/Icon";
 import * as styles from "./ListBox.css";
 import type { ListBoxProps } from "./ListBox.props";
@@ -23,7 +22,7 @@ export const ListBox = ({ options, isMultiple = false }: ListBoxProps) => (
 
         {!isMultiple &&
           <span className={styles.tick}>
-            <Icon name={IconNameEnum.Check} />
+            <Icon name="check" />
           </span>
         }
       </ListBoxItem>

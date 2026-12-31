@@ -1,11 +1,12 @@
-import { Heading, HeadingLevelEnum, Stack, Tag } from "@paco/ui";
+import { Text, Heading, Stack, Tag } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
 
+const COUNT = 12;
 const COLORS = ["gray", "accent", "green", "yellow", "red", "cyan", "ink"] as const;
 
 export const Tags = () => (
   <Stack gap={6}>
-    <Heading level={HeadingLevelEnum.H2}>
+    <Heading level={2}>
       Tags
     </Heading>
 
@@ -18,6 +19,17 @@ export const Tags = () => (
           {color}
         </Tag>
       )}
+
+      <Tag
+        color="ink"
+        data-testid="count-tag"
+      >
+        {COUNT} new
+      </Tag>
     </div>
+
+    <Text data-testid="count-text">
+      {COUNT} items, <strong>3 GB</strong> in all
+    </Text>
   </Stack>
 );

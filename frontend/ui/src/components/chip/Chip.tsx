@@ -1,5 +1,4 @@
 import { ToggleButton } from "react-aria-components";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import { Icon } from "../../primitives/icon/Icon";
 import * as styles from "./Chip.css";
 import type { ChipProps } from "./Chip.props";
@@ -11,7 +10,7 @@ export const Chip = ({ color = "accent", children, ...props }: ChipProps) => (
     className={styles.root({ color })}
   >
     <span className={styles.tick}>
-      <Icon name={IconNameEnum.Check} />
+      <Icon name="check" />
     </span>
 
     <span className={styles.label}>

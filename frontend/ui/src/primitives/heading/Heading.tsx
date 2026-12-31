@@ -1,22 +1,36 @@
 import * as styles from "./Heading.css";
-import { HeadingLevelEnum, HeadingSizeEnum } from "./Heading.enums";
-import type { HeadingProps } from "./Heading.props";
+import type { HeadingLevel, HeadingProps, HeadingSize } from "./Heading.props";
 
-const SIZE_BY_LEVEL: Record<HeadingLevelEnum, HeadingSizeEnum> = {
-  [HeadingLevelEnum.H1]: HeadingSizeEnum.PageTitle,
-  [HeadingLevelEnum.H2]: HeadingSizeEnum.Section,
-  [HeadingLevelEnum.H3]: HeadingSizeEnum.Subsection,
-  [HeadingLevelEnum.H4]: HeadingSizeEnum.Subsection,
-  [HeadingLevelEnum.H5]: HeadingSizeEnum.Subsection,
-  [HeadingLevelEnum.H6]: HeadingSizeEnum.Subsection,
+type HeadingElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+
+const ELEMENT_BY_LEVEL: Record<HeadingLevel, HeadingElement> = {
+  1: "h1",
+  2: "h2",
+  3: "h3",
+  4: "h4",
+  5: "h5",
+  6: "h6",
 };
 
-export const Heading = ({ level, size, children }: HeadingProps) => {
-  const Element = level;
+const SIZE_BY_LEVEL: Record<HeadingLevel, HeadingSize> = {
+  1: "page-title",
+  2: "section",
+  3: "subsection",
+  4: "subsection",
+  5: "subsection",
+  6: "subsection",
+};
+
+export const Heading = ({ level, size, children, ref, ...data }: HeadingProps) => {
+  const Element = ELEMENT_BY_LEVEL[level];
   const shownSize = size ?? SIZE_BY_LEVEL[level];
 
   return (
-    <Element className={styles.root({ size: shownSize })}>
+    <Element
+      {...data}
+      ref={ref}
+      className={styles.root({ size: shownSize })}
+    >
       {children}
     </Element>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Checkbox, CheckboxGroup, Heading, HeadingLevelEnum, Stack, Text } from "@paco/ui";
+import { Checkbox, CheckboxGroup, Heading, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 const FRUITS = ["Apples", "Pears", "Plums"];
@@ -14,7 +14,7 @@ export const Checkboxes = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Checkboxes
       </Heading>
 

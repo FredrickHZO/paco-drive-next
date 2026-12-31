@@ -1,16 +1,13 @@
 import {
   Heading,
-  HeadingLevelEnum,
   Stack,
   Text,
-  TextColourEnum,
-  TextSizeEnum,
 } from "@paco/ui";
 import * as styles from "./Colours.css";
 
 export const Colours = () => (
   <Stack gap={6}>
-    <Heading level={HeadingLevelEnum.H2}>
+    <Heading level={2}>
       Colours
     </Heading>
 
@@ -23,8 +20,8 @@ export const Colours = () => (
           <div className={className} />
 
           <Text
-            size={TextSizeEnum.Label}
-            colour={TextColourEnum.Secondary}
+            size="label"
+            tone="secondary"
           >
             {name}
           </Text>

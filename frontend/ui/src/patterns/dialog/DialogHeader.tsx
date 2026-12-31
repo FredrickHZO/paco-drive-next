@@ -3,8 +3,6 @@ import { OverlayTriggerStateContext } from "react-aria-components";
 import { Button } from "../../components/button/Button";
 import { ButtonKindEnum, ButtonSizeEnum } from "../../components/button/Button.enums";
 import { Heading } from "../../primitives/heading/Heading";
-import { HeadingLevelEnum } from "../../primitives/heading/Heading.enums";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import * as styles from "./DialogHeader.css";
 import type { DialogHeaderProps } from "./DialogHeader.props";
 
@@ -30,7 +28,7 @@ export const DialogHeader = ({ title, context, closeLabel }: DialogHeaderProps) 
           </span>
         }
 
-        <Heading level={HeadingLevelEnum.H2}>
+        <Heading level={2}>
           {title}
         </Heading>
       </div>
@@ -38,7 +36,7 @@ export const DialogHeader = ({ title, context, closeLabel }: DialogHeaderProps) 
       <Button
         kind={ButtonKindEnum.Ghost}
         size={ButtonSizeEnum.Lg}
-        icon={IconNameEnum.Close}
+        icon="close"
         label={closeLabel}
         onPress={close}
       />

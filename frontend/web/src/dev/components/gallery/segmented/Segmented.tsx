@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, IconNameEnum, SegmentedControl, Stack, Text } from "@paco/ui";
+import { Heading, SegmentedControl, type SegmentedOption, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 const DENSITY = [
@@ -7,9 +7,9 @@ const DENSITY = [
   { value: "compact", label: "Compact" },
 ];
 
-const VIEW = [
-  { value: "list", label: "List", icon: IconNameEnum.List },
-  { value: "grid", label: "Grid", icon: IconNameEnum.Grid },
+const VIEW: SegmentedOption[] = [
+  { value: "list", label: "List", icon: "list" },
+  { value: "grid", label: "Grid", icon: "grid" },
 ];
 
 const PERIOD = [
@@ -24,7 +24,7 @@ export const Segmented = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Segmented controls
       </Heading>
 

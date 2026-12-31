@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, Multiselect, Select, Stack, Text } from "@paco/ui";
+import { Heading, Multiselect, Select, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 const LANGUAGES = [
@@ -27,7 +27,7 @@ export const Selects = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Selects
       </Heading>
 

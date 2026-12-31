@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Chip, ChipGroup, type ChipGroupItem, Heading, HeadingLevelEnum, Stack, Text } from "@paco/ui";
+import { Chip, ChipGroup, type ChipGroupItem, Heading, Stack, Text } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
 
 const COLORS = ["gray", "accent", "green", "yellow", "red", "cyan", "ink"] as const;
@@ -20,7 +20,7 @@ export const Chips = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Chips
       </Heading>
 

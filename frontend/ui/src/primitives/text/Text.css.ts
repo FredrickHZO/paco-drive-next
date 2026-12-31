@@ -1,7 +1,6 @@
 import { recipe } from "@vanilla-extract/recipes";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
-import { TextColourEnum, TextSizeEnum } from "./Text.enums";
 
 export const root = recipe({
   base: {
@@ -10,20 +9,20 @@ export const root = recipe({
   },
   variants: {
     size: {
-      [TextSizeEnum.Body]: type.body01,
-      [TextSizeEnum.BodyCompact]: type.bodyCompact01,
-      [TextSizeEnum.BodyLarge]: type.body02,
-      [TextSizeEnum.Label]: type.label01,
-      [TextSizeEnum.Number]: type.code02,
+      body: type.body01,
+      "body-compact": type.bodyCompact01,
+      "body-large": type.body02,
+      label: type.label01,
+      number: type.code02,
     },
-    colour: {
-      [TextColourEnum.Primary]: { color: vars.color.text.primary },
-      [TextColourEnum.Secondary]: { color: vars.color.text.secondary },
-      [TextColourEnum.Helper]: { color: vars.color.text.helper },
-      [TextColourEnum.Error]: { color: vars.color.text.error },
-      [TextColourEnum.Disabled]: { color: vars.color.state.disabledText },
+    tone: {
+      primary: { color: vars.color.text.primary },
+      secondary: { color: vars.color.text.secondary },
+      helper: { color: vars.color.text.helper },
+      error: { color: vars.color.text.error },
+      disabled: { color: vars.color.state.disabledText },
     },
-    truncate: {
+    isTruncated: {
       // An ellipsis needs a block; inside a flex row the parent also needs minWidth: 0.
       true: {
         display: "block",

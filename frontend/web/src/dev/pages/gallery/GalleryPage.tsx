@@ -1,4 +1,4 @@
-import { Heading, HeadingLevelEnum, Stack } from "@paco/ui";
+import { Heading, Stack } from "@paco/ui";
 import { Buttons } from "../../components/gallery/buttons/Buttons";
 import { Checkboxes } from "../../components/gallery/checkboxes/Checkboxes";
 import { Chips } from "../../components/gallery/chips/Chips";
@@ -22,7 +22,7 @@ import * as styles from "./GalleryPage.css";
 export const GalleryPage = () => (
   <main className={styles.root}>
     <Stack gap={10}>
-      <Heading level={HeadingLevelEnum.H1}>
+      <Heading level={1}>
         Gallery
       </Heading>
 

@@ -71,18 +71,16 @@ export type { MenuProps } from "./patterns/menu/Menu.props";
 export type { MenuItemProps } from "./patterns/menu/MenuItem.props";
 
 export { Heading } from "./primitives/heading/Heading";
-export { HeadingLevelEnum, HeadingSizeEnum } from "./primitives/heading/Heading.enums";
-export type { HeadingProps } from "./primitives/heading/Heading.props";
+export type { HeadingLevel, HeadingProps, HeadingSize } from "./primitives/heading/Heading.props";
 
 export { Icon } from "./primitives/icon/Icon";
-export { IconNameEnum, IconSizeEnum } from "./primitives/icon/Icon.enums";
-export type { IconProps } from "./primitives/icon/Icon.props";
+export type { IconName, IconProps, IconSize } from "./primitives/icon/Icon.props";
 
 export { Spinner } from "./primitives/spinner/Spinner";
+export type { SpinnerProps } from "./primitives/spinner/Spinner.props";
 
 export { Tag } from "./primitives/tag/Tag";
 export type { TagProps } from "./primitives/tag/Tag.props";
 
 export { Text } from "./primitives/text/Text";
-export { TextColourEnum, TextElementEnum, TextSizeEnum } from "./primitives/text/Text.enums";
-export type { TextProps } from "./primitives/text/Text.props";
+export type { TextElement, TextProps, TextSize, TextTone } from "./primitives/text/Text.props";

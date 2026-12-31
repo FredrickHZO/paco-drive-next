@@ -1,5 +1,4 @@
 import { Input } from "react-aria-components";
-import { IconNameEnum } from "../../../primitives/icon/Icon.enums";
 import { Icon } from "../../../primitives/icon/Icon";
 import { FieldLabel } from "../field-label/FieldLabel";
 import { FieldMessages } from "../field-messages/FieldMessages";
@@ -49,7 +48,7 @@ export const FieldFrame = ({
             <span className={styles.end}>
               {isInvalid &&
                 <span className={styles.errorIcon}>
-                  <Icon name={IconNameEnum.Warning} />
+                  <Icon name="warning" />
                 </span>
               }
 

@@ -1,6 +1,5 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { Radio, RadioGroup } from "react-aria-components";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import { Icon } from "../../primitives/icon/Icon";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import { FieldMessages } from "../internal/field-messages/FieldMessages";
@@ -43,7 +42,7 @@ export const SwatchPicker = ({ label, helpText, options, ...props }: SwatchPicke
           {option.label}
 
           <span className={styles.tick}>
-            <Icon name={IconNameEnum.Check} />
+            <Icon name="check" />
           </span>
         </Radio>
       )}

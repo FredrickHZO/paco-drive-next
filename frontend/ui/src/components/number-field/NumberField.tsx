@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { NumberField as AriaNumberField } from "react-aria-components";
 import type { NumberFieldStateOptions } from "react-stately";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import { FieldButton } from "../internal/field-button/FieldButton";
 import { FieldFrame } from "../internal/field-frame/FieldFrame";
 import type { NumberFieldProps } from "./NumberField.props";
@@ -49,12 +48,12 @@ export const NumberField = ({
     <>
       <FieldButton
         slot="decrement"
-        icon={IconNameEnum.Minus}
+        icon="minus"
       />
 
       <FieldButton
         slot="increment"
-        icon={IconNameEnum.Plus}
+        icon="plus"
       />
     </>
   ) : null;

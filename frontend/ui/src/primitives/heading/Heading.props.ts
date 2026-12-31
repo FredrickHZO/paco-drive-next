@@ -1,8 +1,17 @@
-import type { HeadingLevelEnum, HeadingSizeEnum } from "./Heading.enums";
+import type { ReactNode, Ref } from "react";
+import type { DataAttributes } from "../../foundations/props";
 
-export type HeadingProps = {
-  level: HeadingLevelEnum;
+// The heading's place in the page structure, the one screen readers follow.
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+// How the heading looks, independent of its level. "large-title" is for status pages on wide screens; never a
+// default.
+export type HeadingSize = "display" | "page-title" | "large-title" | "section" | "subsection";
+
+export interface HeadingProps extends DataAttributes {
+  level: HeadingLevel;
   // Follows the level when left out (SIZE_BY_LEVEL in Heading.tsx).
-  size?: HeadingSizeEnum;
-  children: string;
-};
+  size?: HeadingSize;
+  children: ReactNode;
+  ref?: Ref<HTMLHeadingElement>;
+}

@@ -1,6 +1,5 @@
 import type { Key } from "react-aria-components";
 import { Button, Popover, SelectValue } from "react-aria-components";
-import { IconNameEnum } from "../../../primitives/icon/Icon.enums";
 import { Icon } from "../../../primitives/icon/Icon";
 import { FieldFrame } from "../field-frame/FieldFrame";
 import { ListBox } from "../list-box/ListBox";
@@ -45,7 +44,7 @@ export const SelectFrame = ({
 
   const chevron = (
     <span className={styles.chevron}>
-      <Icon name={IconNameEnum.ChevronDown} />
+      <Icon name="chevron-down" />
     </span>
   );
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, Stack, TextField, TextFieldTypeEnum } from "@paco/ui";
+import { Heading, Stack, TextField, TextFieldTypeEnum } from "@paco/ui";
 import * as styles from "./TextFields.css";
 
 const NAME_RULE = "A name cannot contain : or end with a dot";
@@ -11,7 +11,7 @@ export const TextFields = () => {
 
   return (
     <Stack gap={6}>
-      <Heading level={HeadingLevelEnum.H2}>
+      <Heading level={2}>
         Text fields
       </Heading>
 

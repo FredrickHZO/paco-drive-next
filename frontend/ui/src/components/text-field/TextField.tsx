@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { TextField as AriaTextField } from "react-aria-components";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import { FieldButton } from "../internal/field-button/FieldButton";
 import { FieldFrame } from "../internal/field-frame/FieldFrame";
 import { TextFieldTypeEnum } from "./TextField.enums";
@@ -30,7 +29,7 @@ export const TextField = ({
   const isDisabled = props.isDisabled ?? false;
 
   const hasEye = isPassword && showPasswordToggle;
-  const eyeIcon = isRevealed ? IconNameEnum.EyeOff : IconNameEnum.Eye;
+  const eyeIcon = isRevealed ? "eye-off" : "eye";
 
   const eye = hasEye ? (
     <FieldButton

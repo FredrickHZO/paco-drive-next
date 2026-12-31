@@ -1,6 +1,5 @@
 import { recipe } from "@vanilla-extract/recipes";
 import { type } from "../../foundations/type.css";
-import { HeadingSizeEnum } from "./Heading.enums";
 
 export const root = recipe({
   base: {
@@ -10,11 +9,11 @@ export const root = recipe({
   },
   variants: {
     size: {
-      [HeadingSizeEnum.Display]: type.heading07,
-      [HeadingSizeEnum.PageTitle]: type.heading06,
-      [HeadingSizeEnum.LargeTitle]: type.heading05,
-      [HeadingSizeEnum.Section]: type.heading03,
-      [HeadingSizeEnum.Subsection]: type.headingCompact02,
+      display: type.heading07,
+      "page-title": type.heading06,
+      "large-title": type.heading05,
+      section: type.heading03,
+      subsection: type.headingCompact02,
     },
   },
 });

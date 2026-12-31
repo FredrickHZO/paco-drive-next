@@ -1,6 +1,5 @@
 import type { Key } from "react-aria-components";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
-import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import { Icon } from "../../primitives/icon/Icon";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import * as styles from "./ChipGroup.css";
@@ -44,7 +43,7 @@ export const ChipGroup = ({ label, chips, onRemove }: ChipGroupProps) => {
               slot="remove"
               className={styles.remove}
             >
-              <Icon name={IconNameEnum.Close} />
+              <Icon name="close" />
             </Button>
           </Tag>
         )}
