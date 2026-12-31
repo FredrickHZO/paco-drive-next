@@ -15,14 +15,14 @@ export const stateSelector = {
 // A 2px ring at the edge with a 1px white line inside it, for controls with a 1px border: the border takes the ring
 // colour and a shadow inside it adds the second pixel. The transparent outline is what Windows high-contrast mode
 // shows, since it removes shadows.
-const ring = (colour: string) => {
-  const ringInside = `inset 0 0 0 calc(${vars.border.focusWidth} - ${vars.border.width}) ${colour}`;
+const ring = (color: string) => {
+  const ringInside = `inset 0 0 0 calc(${vars.border.focusWidth} - ${vars.border.width}) ${color}`;
   const whiteLine = `inset 0 0 0 ${vars.border.focusWidth} ${vars.color.background}`;
 
   return {
     outline: `${vars.border.focusWidth} solid transparent`,
     outlineOffset: `calc(-1 * ${vars.border.focusWidth})`,
-    borderColor: colour,
+    borderColor: color,
     boxShadow: `${ringInside}, ${whiteLine}`,
   };
 };
@@ -34,7 +34,7 @@ export const focusRing = {
 };
 
 // Hover and press change colours in 110ms on the one curve; zero with reduced motion.
-export const colourTransition = {
+export const colorTransition = {
   transitionProperty: "background-color, border-color, color",
   transitionDuration: vars.motion.fast,
   transitionTimingFunction: vars.motion.easing,

@@ -2,7 +2,6 @@ import {
   Heading,
   HeadingLevelEnum,
   HeadingSizeEnum,
-  SpaceEnum,
   Stack,
   Text,
   TextColourEnum,
@@ -13,7 +12,7 @@ const TITLE_SAMPLE = "Holidays 2026";
 const TEXT_SAMPLE = "Items stay in the trash for 30 days, then are deleted for good. 312.4 GB of 1 TB";
 
 export const Type = () => (
-  <Stack gap={SpaceEnum.Step06}>
+  <Stack gap={6}>
     <Heading level={HeadingLevelEnum.H2}>
       Type
     </Heading>
@@ -21,7 +20,7 @@ export const Type = () => (
     {Object.values(HeadingSizeEnum).map((size) =>
       <Stack
         key={size}
-        gap={SpaceEnum.Step02}
+        gap={2}
       >
         <Text
           size={TextSizeEnum.Label}
@@ -42,7 +41,7 @@ export const Type = () => (
     {Object.values(TextSizeEnum).map((size) =>
       <Stack
         key={size}
-        gap={SpaceEnum.Step02}
+        gap={2}
       >
         <Text
           size={TextSizeEnum.Label}

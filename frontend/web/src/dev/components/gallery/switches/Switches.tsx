@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, SpaceEnum, Stack, Switch, Text } from "@paco/ui";
+import { Heading, HeadingLevelEnum, Stack, Switch, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 export const Switches = () => {
   const [isOnline, setIsOnline] = useState(true);
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Switches
       </Heading>
 
       <div className={styles.grid}>
-        <Stack gap={SpaceEnum.Step05}>
+        <Stack gap={5}>
           <Switch
             label="Show hidden files"
             isSelected={isOnline}
@@ -34,7 +34,7 @@ export const Switches = () => {
           defaultSelected
         />
 
-        <Stack gap={SpaceEnum.Step05}>
+        <Stack gap={5}>
           <Switch
             label="Disabled, on"
             isDisabled

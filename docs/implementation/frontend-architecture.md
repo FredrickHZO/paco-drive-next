@@ -231,7 +231,7 @@ follows them from the start. Each rule says the problem it solves.
   (`Dialog.Header`), never also exported alone as a component; its props type is exported like every other
   (`DialogHeaderProps`). A props type exists only when there are props.
 - **Accents are public by name, private by value.** The library exports the `Accent` type, the attribute that sets
-  it and, for each accent, the one colour a picker shows; the full palettes stay inside.
+  it and, for each accent, the two colours a picker shows (`ACCENT_SWATCHES`); the full palettes stay inside.
 - **Every component forwards `data-*` attributes to its outer element,** for tests and analytics, and nothing else of
   the DOM: the surface stays closed.
 - **No `className` and no `style` from outside.** Placement and spacing come from the layout components, on the

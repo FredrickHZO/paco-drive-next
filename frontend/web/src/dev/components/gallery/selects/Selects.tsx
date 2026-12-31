@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, Multiselect, Select, SpaceEnum, Stack, Text } from "@paco/ui";
+import { Heading, HeadingLevelEnum, Multiselect, Select, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 const LANGUAGES = [
@@ -26,13 +26,13 @@ export const Selects = () => {
   const countryErrors = country === null ? ["Choose a country"] : [];
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Selects
       </Heading>
 
       <div className={styles.grid}>
-        <Stack gap={SpaceEnum.Step03}>
+        <Stack gap={3}>
           <Select
             label="Language"
             options={LANGUAGES}
@@ -64,7 +64,7 @@ export const Selects = () => {
           isDisabled
         />
 
-        <Stack gap={SpaceEnum.Step03}>
+        <Stack gap={3}>
           <Multiselect
             label="Visited"
             placeholder="None yet"

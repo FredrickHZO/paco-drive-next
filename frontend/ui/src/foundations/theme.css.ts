@@ -1,6 +1,5 @@
 import { assignVars, createGlobalTheme, createGlobalThemeContract, globalStyle } from "@vanilla-extract/css";
-import { AccentEnum } from "./accent.enums";
-import { ACCENTS, DEFAULT_ACCENT } from "./accents";
+import { ACCENT_ATTRIBUTE, ACCENT_PALETTES, type Accent, DEFAULT_ACCENT } from "./accent";
 
 // The tokens of DESIGN.md. Components read them as `vars.…`, so a misspelt token does not compile; the CSS variables
 // keep readable names (--color-state-hover).
@@ -61,7 +60,7 @@ export const vars = createGlobalThemeContract(
       hoverVeil: null,
       overlay: null,
       // The contract only takes the keys: the roles every accent defines.
-      accent: ACCENTS[DEFAULT_ACCENT],
+      accent: ACCENT_PALETTES[DEFAULT_ACCENT],
     },
     space: {
       "01": null,
@@ -148,7 +147,7 @@ createGlobalTheme(":root", vars, {
     hoverVeil: "rgba(19, 19, 19, 0.1)",
     // Ink at 50%, behind a dialog.
     overlay: "rgba(19, 19, 19, 0.5)",
-    accent: ACCENTS[DEFAULT_ACCENT],
+    accent: ACCENT_PALETTES[DEFAULT_ACCENT],
   },
   space: {
     "01": "2px",
@@ -173,11 +172,19 @@ createGlobalTheme(":root", vars, {
   shadow: { float: "0 2px 6px rgba(0, 0, 0, 0.3)" },
 });
 
-for (const accent of Object.values(AccentEnum)) {
-  globalStyle(`:root[data-accent="${accent}"]`, {
-    vars: assignVars(vars.color.accent, ACCENTS[accent]),
+// Each accent redefines vars.color.accent under the root's attribute.
+const accentRule = (accent: Accent) => {
+  globalStyle(`:root[${ACCENT_ATTRIBUTE}="${accent}"]`, {
+    vars: assignVars(vars.color.accent, ACCENT_PALETTES[accent]),
   });
-}
+};
+
+accentRule("evergreen");
+accentRule("persimmon");
+accentRule("rust");
+accentRule("plum");
+accentRule("petrol");
+accentRule("moss");
 
 // Every transition and animation uses these durations, so zero here means no movement anywhere.
 globalStyle(":root", {

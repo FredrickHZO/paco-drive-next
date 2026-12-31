@@ -345,6 +345,65 @@ for (const file of importGraph.keys()) {
   }
 }
 
+// Every type a public props file names is exported too, so a caller can name it: the types it imports from other
+// library files and the ones it declares for export. Public props files are the .props files index.ts re-exports
+// from directly; index.ts re-exports everything itself, so no other path leads to one.
+const LIBRARY_ENTRY = "ui/src/index.ts";
+const EXPORT_LIST = /export\s+(?:type\s+)?\{(?<names>[^}]+)\}\s+from\s+["'](?<specifier>[^"']+)["']/g;
+// Any form: `import type { X }`, `import { type X }`, `import { a, type X }`, and an enum used as a type.
+const LIBRARY_IMPORT = /import\s+(?:type\s+)?\{(?<names>[^}]+)\}\s+from\s+["'](?<specifier>\.[^"']+)["']/g;
+const DECLARED_EXPORT = /^\s*export\s+(?:type|interface)\s+(?<name>\w+)/gm;
+const TYPE_PREFIX = /^type\s+/;
+// A private block's props file may be re-exported for one shared type; its own props stay private.
+const PRIVATE_BLOCKS = "/components/internal/";
+const ALIAS = /\s+as\s+/;
+
+// The original names of an import or export list: `type X as Y` gives X.
+const namesOf = (list) => {
+  const entries = list.split(",");
+  const trimmed = entries.map((entry) => entry.trim());
+  const named = trimmed.filter((entry) => entry !== "");
+  const plain = named.map((entry) => entry.replace(TYPE_PREFIX, ""));
+  return plain.map((entry) => entry.split(ALIAS)[0]);
+};
+
+const checkPublicTypes = () => {
+  const entry = join(ROOT, LIBRARY_ENTRY);
+  const code = withoutComments(readFileSync(entry, "utf8"));
+  const exported = new Set();
+  const propsFiles = [];
+
+  for (const match of code.matchAll(EXPORT_LIST)) {
+    const { names, specifier } = match.groups;
+    for (const name of namesOf(names)) {
+      exported.add(name);
+    }
+    if (specifier.endsWith(".props")) {
+      propsFiles.push(resolve(dirname(entry), `${specifier}.ts`));
+    }
+  }
+  for (const file of propsFiles) {
+    const props = withoutComments(readFileSync(file, "utf8"));
+    const named = [];
+    for (const match of props.matchAll(LIBRARY_IMPORT)) {
+      named.push(...namesOf(match.groups.names));
+    }
+    const isPrivateBlock = toPosix(file).includes(PRIVATE_BLOCKS);
+    for (const match of props.matchAll(DECLARED_EXPORT)) {
+      if (!isPrivateBlock) {
+        named.push(match.groups.name);
+      }
+    }
+    for (const name of named) {
+      if (!exported.has(name)) {
+        report(file, `public props use ${name}, which ${LIBRARY_ENTRY} does not export`);
+      }
+    }
+  }
+};
+
+checkPublicTypes();
+
 const unique = [...new Set(problems)];
 const lines = unique.map((problem) => `  ${problem}`);
 

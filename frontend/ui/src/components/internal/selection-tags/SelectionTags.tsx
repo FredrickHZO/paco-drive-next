@@ -1,4 +1,3 @@
-import { ColourEnum } from "../../../foundations/colour.enums";
 import { Tag } from "../../../primitives/tag/Tag";
 import * as styles from "./SelectionTags.css";
 import type { SelectionTagsProps } from "./SelectionTags.props";
@@ -13,7 +12,7 @@ export const SelectionTags = ({ chosen, display, chipLimit, placeholder }: Selec
   if (display === "count") {
     return (
       <span className={styles.root}>
-        <Tag colour={ColourEnum.Ink}>
+        <Tag color="ink">
           {String(chosen.length)}
         </Tag>
       </span>
@@ -38,7 +37,7 @@ export const SelectionTags = ({ chosen, display, chipLimit, placeholder }: Selec
 
       {folded > 0 &&
         <span className={styles.more}>
-          <Tag colour={ColourEnum.Ink}>
+          <Tag color="ink">
             {`+${folded}`}
           </Tag>
         </span>

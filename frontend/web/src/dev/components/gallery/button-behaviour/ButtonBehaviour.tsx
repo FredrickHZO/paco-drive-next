@@ -3,7 +3,6 @@ import {
   Button,
   ButtonKindEnum,
   IconNameEnum,
-  SpaceEnum,
   Stack,
   Text,
   TextColourEnum,
@@ -27,7 +26,7 @@ export const ButtonBehaviour = () => {
   };
 
   return (
-    <Stack gap={SpaceEnum.Step03}>
+    <Stack gap={3}>
       <Text
         size={TextSizeEnum.Label}
         colour={TextColourEnum.Secondary}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, IconNameEnum, SegmentedControl, SpaceEnum, Stack, Text } from "@paco/ui";
+import { Heading, HeadingLevelEnum, IconNameEnum, SegmentedControl, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
 const DENSITY = [
@@ -23,13 +23,13 @@ export const Segmented = () => {
   const [density, setDensity] = useState("comfortable");
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Segmented controls
       </Heading>
 
       <div className={styles.grid}>
-        <Stack gap={SpaceEnum.Step03}>
+        <Stack gap={3}>
           <SegmentedControl
             label="Density"
             options={DENSITY}

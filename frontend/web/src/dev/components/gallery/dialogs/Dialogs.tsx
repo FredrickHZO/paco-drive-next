@@ -1,4 +1,4 @@
-import { Button, ButtonKindEnum, ButtonSizeEnum, Dialog, DialogSizeEnum, Heading, HeadingLevelEnum, SpaceEnum, Stack, Text, TextField } from "@paco/ui";
+import { Button, ButtonKindEnum, ButtonSizeEnum, Dialog, DialogSizeEnum, Heading, HeadingLevelEnum, Stack, Text, TextField } from "@paco/ui";
 import { type FormEvent, useState } from "react";
 import * as styles from "../buttons/Buttons.css";
 
@@ -34,7 +34,7 @@ export const Dialogs = () => {
   };
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Dialogs
       </Heading>
@@ -74,7 +74,7 @@ export const Dialogs = () => {
       <Dialog isOpen={open === "lg"} onClose={close} size={DialogSizeEnum.Lg}>
         <Dialog.Header title="30 names were changed" closeLabel="Close" />
         <Dialog.Body>
-          <Stack gap={SpaceEnum.Step03}>
+          <Stack gap={3}>
             {LINES.map((line) => <Text key={line}>{line}</Text>)}
           </Stack>
         </Dialog.Body>

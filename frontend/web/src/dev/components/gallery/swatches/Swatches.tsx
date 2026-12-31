@@ -1,19 +1,19 @@
-import { ACCENTS, AccentEnum, DEFAULT_ACCENT, Heading, HeadingLevelEnum, SpaceEnum, Stack, SwatchPicker } from "@paco/ui";
+import { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, type Accent, DEFAULT_ACCENT, Heading, HeadingLevelEnum, Stack, SwatchPicker } from "@paco/ui";
 
 // The six personal accents as options; choosing one recolours the whole gallery, through the tokens.
-const OPTIONS = Object.values(AccentEnum).map((accent) => ({
+const ACCENTS: Accent[] = ["evergreen", "persimmon", "rust", "plum", "petrol", "moss"];
+const OPTIONS = ACCENTS.map((accent) => ({
   value: accent,
   label: accent.charAt(0).toUpperCase() + accent.slice(1),
-  colour: ACCENTS[accent].interactive,
-  highlight: ACCENTS[accent].highlight,
+  ...ACCENT_SWATCHES[accent],
 }));
 
 const changeAccent = (accent: string) => {
-  document.documentElement.dataset.accent = accent;
+  document.documentElement.setAttribute(ACCENT_ATTRIBUTE, accent);
 };
 
 export const Swatches = () => (
-  <Stack gap={SpaceEnum.Step06}>
+  <Stack gap={6}>
     <Heading level={HeadingLevelEnum.H2}>
       Swatch picker
     </Heading>
@@ -29,7 +29,7 @@ export const Swatches = () => (
     <SwatchPicker
       label="Disabled"
       options={OPTIONS}
-      defaultValue={AccentEnum.Plum}
+      defaultValue="plum"
       isDisabled
     />
   </Stack>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heading, HeadingLevelEnum, SpaceEnum, Stack, TextField, TextFieldTypeEnum } from "@paco/ui";
+import { Heading, HeadingLevelEnum, Stack, TextField, TextFieldTypeEnum } from "@paco/ui";
 import * as styles from "./TextFields.css";
 
 const NAME_RULE = "A name cannot contain : or end with a dot";
@@ -10,7 +10,7 @@ export const TextFields = () => {
   const nameErrors = name !== null && (name.includes(":") || name.endsWith(".")) ? [NAME_RULE] : [];
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Text fields
       </Heading>

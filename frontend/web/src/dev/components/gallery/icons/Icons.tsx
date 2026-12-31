@@ -4,7 +4,6 @@ import {
   Icon,
   IconNameEnum,
   IconSizeEnum,
-  SpaceEnum,
   Stack,
   Text,
   TextColourEnum,
@@ -13,7 +12,7 @@ import {
 import * as styles from "./Icons.css";
 
 export const Icons = () => (
-  <Stack gap={SpaceEnum.Step06}>
+  <Stack gap={6}>
     <Heading level={HeadingLevelEnum.H2}>
       Icons
     </Heading>
@@ -21,7 +20,7 @@ export const Icons = () => (
     {Object.values(IconSizeEnum).map((size) =>
       <Stack
         key={size}
-        gap={SpaceEnum.Step03}
+        gap={3}
       >
         <Text
           size={TextSizeEnum.Label}

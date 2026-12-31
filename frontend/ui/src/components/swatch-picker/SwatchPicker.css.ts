@@ -1,10 +1,10 @@
 import { createVar, style } from "@vanilla-extract/css";
-import { colourTransition, disabledCursor } from "../../foundations/interaction";
+import { colorTransition, disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
 // Each tile's two colours come from the caller at runtime.
-export const colourVar = createVar();
+export const colorVar = createVar();
 export const highlightVar = createVar();
 
 export const root = style({
@@ -22,7 +22,7 @@ export const tiles = style({
 // Swatch, name and tick; the tick keeps its own column, so names line up.
 export const tile = style({
   ...type.bodyCompact01,
-  ...colourTransition,
+  ...colorTransition,
   display: "grid",
   gridTemplateColumns: `${vars.space["08"]} 1fr ${vars.size.icon.md}`,
   alignItems: "center",
@@ -67,8 +67,8 @@ export const swatch = style({
   height: vars.space["08"],
 });
 
-export const swatchColour = style({
-  background: colourVar,
+export const swatchColor = style({
+  background: colorVar,
 });
 
 export const swatchHighlight = style({

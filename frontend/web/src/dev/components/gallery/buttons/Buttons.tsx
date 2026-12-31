@@ -5,7 +5,6 @@ import {
   Heading,
   HeadingLevelEnum,
   IconNameEnum,
-  SpaceEnum,
   Stack,
   Text,
   TextColourEnum,
@@ -15,7 +14,7 @@ import { ButtonBehaviour } from "../button-behaviour/ButtonBehaviour";
 import * as styles from "./Buttons.css";
 
 export const Buttons = () => (
-  <Stack gap={SpaceEnum.Step06}>
+  <Stack gap={6}>
     <Heading level={HeadingLevelEnum.H2}>
       Buttons
     </Heading>
@@ -25,7 +24,7 @@ export const Buttons = () => (
     {Object.values(ButtonKindEnum).map((kind) =>
       <Stack
         key={kind}
-        gap={SpaceEnum.Step03}
+        gap={3}
       >
         <Text
           size={TextSizeEnum.Label}

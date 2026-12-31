@@ -1,6 +1,6 @@
-import type { ColourEnum } from "../../foundations/colour.enums";
+import type { Color } from "../../foundations/color";
 
 export type TagProps = {
-  colour?: ColourEnum;
+  color?: Color;
   children: string;
 };

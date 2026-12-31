@@ -31,11 +31,11 @@ export const SwatchPicker = ({ label, helpText, options, ...props }: SwatchPicke
           <span
             className={styles.swatch}
             style={assignInlineVars({
-              [styles.colourVar]: option.colour,
+              [styles.colorVar]: option.color,
               [styles.highlightVar]: option.highlight,
             })}
           >
-            <span className={styles.swatchColour} />
+            <span className={styles.swatchColor} />
 
             <span className={styles.swatchHighlight} />
           </span>

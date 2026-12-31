@@ -1,7 +1,7 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 import { media } from "../../../foundations/breakpoints";
-import { colourTransition, disabledCursor, focusRing } from "../../../foundations/interaction";
+import { colorTransition, disabledCursor, focusRing } from "../../../foundations/interaction";
 import { vars } from "../../../foundations/theme.css";
 import { type } from "../../../foundations/type.css";
 
@@ -30,7 +30,7 @@ export const unit = style({
 // ring can take it over.
 export const box = recipe({
   base: {
-    ...colourTransition,
+    ...colorTransition,
     position: "relative",
     flex: 1,
     minWidth: 0,

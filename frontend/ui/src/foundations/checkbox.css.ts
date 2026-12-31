@@ -1,12 +1,12 @@
 import type { StyleRule } from "@vanilla-extract/css";
-import { colourTransition } from "./interaction";
+import { colorTransition } from "./interaction";
 import { vars } from "./theme.css";
 
 // The 16px box with its tick or dash, as plain styles: a checkbox draws it next to its label, a multiselect's list
 // next to each item. Each applies them under its own states.
 export const checkboxStyle = {
   box: {
-    ...colourTransition,
+    ...colorTransition,
     position: "relative",
     flex: "none",
     width: vars.size.checkbox,

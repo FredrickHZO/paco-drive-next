@@ -8,11 +8,12 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "./foundations/theme.css";
 import "./foundations/base.css";
 
-export { AccentEnum } from "./foundations/accent.enums";
 export { breakpoint, media } from "./foundations/breakpoints";
-export { ACCENTS, DEFAULT_ACCENT } from "./foundations/accents";
-export { ColourEnum } from "./foundations/colour.enums";
-export { SpaceEnum } from "./foundations/space.enums";
+export { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, DEFAULT_ACCENT } from "./foundations/accent";
+export type { Accent, AccentSwatch } from "./foundations/accent";
+export type { Color } from "./foundations/color";
+export type { DataAttributes, LabelText } from "./foundations/props";
+export type { Space } from "./foundations/space";
 export { vars } from "./foundations/theme.css";
 
 export { Stack } from "./layout/stack/Stack";
@@ -48,6 +49,8 @@ export type { SwatchOption, SwatchPickerProps } from "./components/swatch-picker
 
 export { Select } from "./components/select/Select";
 export type { SelectProps } from "./components/select/Select.props";
+export type { ListOption } from "./components/internal/list-box/ListBox.props";
+export type { FieldMarking } from "./components/internal/field-label/FieldLabel.props";
 
 export { Switch } from "./components/switch/Switch";
 export type { SwitchProps } from "./components/switch/Switch.props";

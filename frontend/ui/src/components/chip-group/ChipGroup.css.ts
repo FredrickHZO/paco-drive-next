@@ -1,7 +1,7 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
-import { colourVariants } from "../../foundations/colour.css";
-import { colourTransition, disabledCursor } from "../../foundations/interaction";
+import { colorFill } from "../../foundations/color.css";
+import { colorTransition, disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -50,7 +50,7 @@ export const chip = recipe({
     },
   },
   variants: {
-    colour: colourVariants,
+    color: colorFill,
   },
 });
 
@@ -62,7 +62,7 @@ export const label = style({
 
 // A 16px circle around the ×: hover, pressed, focus ring, disabled.
 export const remove = style({
-  ...colourTransition,
+  ...colorTransition,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

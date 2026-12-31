@@ -1,6 +1,6 @@
 import type { StyleRule } from "@vanilla-extract/css";
 import { media } from "./breakpoints";
-import { colourTransition, disabledCursor } from "./interaction";
+import { colorTransition, disabledCursor } from "./interaction";
 import { vars } from "./theme.css";
 import { type } from "./type.css";
 
@@ -9,7 +9,7 @@ import { type } from "./type.css";
 export const listItemStyle = {
   item: {
     ...type.bodyCompact01,
-    ...colourTransition,
+    ...colorTransition,
     display: "flex",
     alignItems: "center",
     gap: vars.space["04"],

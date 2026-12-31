@@ -1,7 +1,6 @@
 import {
   Heading,
   HeadingLevelEnum,
-  SpaceEnum,
   Stack,
   Text,
   TextColourEnum,
@@ -10,7 +9,7 @@ import {
 import * as styles from "./Colours.css";
 
 export const Colours = () => (
-  <Stack gap={SpaceEnum.Step06}>
+  <Stack gap={6}>
     <Heading level={HeadingLevelEnum.H2}>
       Colours
     </Heading>
@@ -19,7 +18,7 @@ export const Colours = () => (
       {Object.entries(styles.fill).map(([name, className]) =>
         <Stack
           key={name}
-          gap={SpaceEnum.Step02}
+          gap={2}
         >
           <div className={className} />
 

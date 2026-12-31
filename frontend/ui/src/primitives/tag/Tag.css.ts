@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
-import { colourVariants } from "../../foundations/colour.css";
+import { colorFill } from "../../foundations/color.css";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -17,7 +17,7 @@ export const root = recipe({
     borderRadius: vars.radius.pill,
   },
   variants: {
-    colour: colourVariants,
+    color: colorFill,
   },
 });
 

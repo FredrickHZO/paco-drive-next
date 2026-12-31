@@ -1,6 +1,5 @@
 import type { Key } from "react-aria-components";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
-import { ColourEnum } from "../../foundations/colour.enums";
 import { IconNameEnum } from "../../primitives/icon/Icon.enums";
 import { Icon } from "../../primitives/icon/Icon";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
@@ -35,7 +34,7 @@ export const ChipGroup = ({ label, chips, onRemove }: ChipGroupProps) => {
             id={chip.value}
             textValue={chip.label}
             isDisabled={chip.isDisabled}
-            className={styles.chip({ colour: chip.colour ?? ColourEnum.Gray })}
+            className={styles.chip({ color: chip.color ?? "gray" })}
           >
             <span className={styles.label}>
               {chip.label}

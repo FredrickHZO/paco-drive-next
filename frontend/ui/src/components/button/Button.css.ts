@@ -1,6 +1,6 @@
 import { recipe } from "@vanilla-extract/recipes";
 import { media } from "../../foundations/breakpoints";
-import { colourTransition, disabledCursor, focusRing, pendingCursor, stateSelector } from "../../foundations/interaction";
+import { colorTransition, disabledCursor, focusRing, pendingCursor, stateSelector } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 import { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
@@ -10,7 +10,7 @@ import { ButtonKindEnum, ButtonSizeEnum } from "./Button.enums";
 export const root = recipe({
   base: {
     ...type.bodyCompact01,
-    ...colourTransition,
+    ...colorTransition,
     position: "relative",
     display: "inline-flex",
     alignItems: "center",

@@ -1,4 +1,4 @@
-import { Button, ButtonKindEnum, Heading, HeadingLevelEnum, IconNameEnum, Menu, SpaceEnum, Stack, Text } from "@paco/ui";
+import { Button, ButtonKindEnum, Heading, HeadingLevelEnum, IconNameEnum, Menu, Stack, Text } from "@paco/ui";
 import { useState } from "react";
 import * as styles from "../buttons/Buttons.css";
 
@@ -6,7 +6,7 @@ export const Menus = () => {
   const [last, setLast] = useState("none");
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Menus
       </Heading>

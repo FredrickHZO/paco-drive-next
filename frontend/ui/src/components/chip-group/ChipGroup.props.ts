@@ -1,10 +1,10 @@
-import type { ColourEnum } from "../../foundations/colour.enums";
+import type { Color } from "../../foundations/color";
 
 // One choice the person made, shown as a removable chip.
 export type ChipGroupItem = {
   value: string;
   label: string;
-  colour?: ColourEnum;
+  color?: Color;
   isDisabled?: boolean;
 };
 

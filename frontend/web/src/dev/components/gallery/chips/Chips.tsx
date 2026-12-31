@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { Chip, ChipGroup, ColourEnum, Heading, HeadingLevelEnum, SpaceEnum, Stack, Text } from "@paco/ui";
+import { Chip, ChipGroup, type ChipGroupItem, Heading, HeadingLevelEnum, Stack, Text } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
+
+const COLORS = ["gray", "accent", "green", "yellow", "red", "cyan", "ink"] as const;
 
 export const Chips = () => {
   const [isImages, setIsImages] = useState(true);
-  const [filters, setFilters] = useState([
+  const [filters, setFilters] = useState<ChipGroupItem[]>([
     { value: "images", label: "Images" },
-    { value: "month", label: "Modified: this month", colour: ColourEnum.Accent },
+    { value: "month", label: "Modified: this month", color: "accent" },
     { value: "big", label: "Size: over 1 GB" },
-    { value: "more", label: "+3", colour: ColourEnum.Ink },
+    { value: "more", label: "+3", color: "ink" },
     { value: "locked", label: "Locked", isDisabled: true },
   ]);
 
@@ -17,7 +19,7 @@ export const Chips = () => {
   };
 
   return (
-    <Stack gap={SpaceEnum.Step06}>
+    <Stack gap={6}>
       <Heading level={HeadingLevelEnum.H2}>
         Chips
       </Heading>
@@ -34,13 +36,13 @@ export const Chips = () => {
           Videos
         </Chip>
 
-        {Object.values(ColourEnum).map((colour) =>
+        {COLORS.map((color) =>
           <Chip
-            key={colour}
-            colour={colour}
+            key={color}
+            color={color}
             defaultSelected
           >
-            {colour}
+            {color}
           </Chip>
         )}
 

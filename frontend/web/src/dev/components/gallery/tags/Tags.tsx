@@ -1,19 +1,21 @@
-import { ColourEnum, Heading, HeadingLevelEnum, SpaceEnum, Stack, Tag } from "@paco/ui";
+import { Heading, HeadingLevelEnum, Stack, Tag } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
 
+const COLORS = ["gray", "accent", "green", "yellow", "red", "cyan", "ink"] as const;
+
 export const Tags = () => (
-  <Stack gap={SpaceEnum.Step06}>
+  <Stack gap={6}>
     <Heading level={HeadingLevelEnum.H2}>
       Tags
     </Heading>
 
     <div className={styles.row}>
-      {Object.values(ColourEnum).map((colour) =>
+      {COLORS.map((color) =>
         <Tag
-          key={colour}
-          colour={colour}
+          key={color}
+          color={color}
         >
-          {colour}
+          {color}
         </Tag>
       )}
     </div>

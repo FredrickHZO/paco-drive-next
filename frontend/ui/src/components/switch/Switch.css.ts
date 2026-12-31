@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { media } from "../../foundations/breakpoints";
-import { colourTransition, disabledCursor } from "../../foundations/interaction";
+import { colorTransition, disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -45,7 +45,7 @@ export const control = style({
 
 // The 16px knob sits 4px inside and travels 24px.
 export const track = style({
-  ...colourTransition,
+  ...colorTransition,
   position: "relative",
   flex: "none",
   width: vars.size.switch.width,

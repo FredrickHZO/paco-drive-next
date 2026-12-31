@@ -1,8 +1,7 @@
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
-import { colourStyle } from "../../foundations/colour.css";
-import { ColourEnum } from "../../foundations/colour.enums";
-import { colourTransition, disabledCursor } from "../../foundations/interaction";
+import { colorStyle } from "../../foundations/color.css";
+import { colorTransition, disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -11,7 +10,7 @@ import { type } from "../../foundations/type.css";
 export const root = recipe({
   base: {
     ...type.label01,
-    ...colourTransition,
+    ...colorTransition,
     display: "inline-flex",
     alignItems: "center",
     gap: vars.space["02"],
@@ -45,14 +44,14 @@ export const root = recipe({
     },
   },
   variants: {
-    colour: {
-      [ColourEnum.Gray]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Gray] } },
-      [ColourEnum.Accent]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Accent] } },
-      [ColourEnum.Green]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Green] } },
-      [ColourEnum.Yellow]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Yellow] } },
-      [ColourEnum.Red]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Red] } },
-      [ColourEnum.Cyan]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Cyan] } },
-      [ColourEnum.Ink]: { selectors: { "&[data-selected]:not([data-disabled])": colourStyle[ColourEnum.Ink] } },
+    color: {
+      gray: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.gray } },
+      accent: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.accent } },
+      green: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.green } },
+      yellow: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.yellow } },
+      red: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.red } },
+      cyan: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.cyan } },
+      ink: { selectors: { "&[data-selected]:not([data-disabled])": colorStyle.ink } },
     },
   },
 });

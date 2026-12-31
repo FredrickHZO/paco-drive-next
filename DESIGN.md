@@ -467,7 +467,7 @@ not look heavy.
     so it shows on every colour. A long label is cut with an ellipsis. Behaviour: a click, Space or Enter flips it; the caller may hold the state; its colour when
     on is a prop, Accent by default.
   - No action chip: the small ghost button does that job.
-- **Colours for tags and chips:** one enum, `ColourEnum`, passed as a prop; without it a tag or chip is Gray. Named by
+- **Colours for tags and chips:** one prop, `color` (`"gray"`, `"accent"`…); without it a tag or chip is gray. Named by
   hue, not meaning: Gray (default; neutral), Accent (what is active; the default "on" colour of selectable chips),
   Green, Yellow, Red and Cyan (in tags they mean success, attention, error and information), Ink (counts such as
   "+N"). Every colour keeps 13:1 contrast or more for its text. A tag is never wider than its column: a long text is

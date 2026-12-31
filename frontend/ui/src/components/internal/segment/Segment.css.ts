@@ -1,13 +1,13 @@
 import { style } from "@vanilla-extract/css";
 import { media } from "../../../foundations/breakpoints";
-import { colourTransition, disabledCursor } from "../../../foundations/interaction";
+import { colorTransition, disabledCursor } from "../../../foundations/interaction";
 import { vars } from "../../../foundations/theme.css";
 import { type } from "../../../foundations/type.css";
 
 // 40px, 48px on phones. The chosen one is filled with ink, so the accent stays for actions.
 export const root = style({
   ...type.bodyCompact01,
-  ...colourTransition,
+  ...colorTransition,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

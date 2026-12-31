@@ -10,7 +10,7 @@ type AriaPickedSwatchPickerProps = Pick<
 export type SwatchOption = {
   value: string;
   label: string;
-  colour: string;
+  color: string;
   highlight: string;
 };
 
