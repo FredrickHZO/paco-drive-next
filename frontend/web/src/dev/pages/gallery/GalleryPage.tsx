@@ -6,6 +6,7 @@ import { Dialogs } from "../../components/gallery/dialogs/Dialogs";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Menus } from "../../components/gallery/menus/Menus";
 import { Icons } from "../../components/gallery/icons/Icons";
+import { Notifications } from "../../components/gallery/notifications/Notifications";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
 import { Segmented } from "../../components/gallery/segmented/Segmented";
 import { Selects } from "../../components/gallery/selects/Selects";
@@ -15,6 +16,7 @@ import { Swatches } from "../../components/gallery/swatches/Swatches";
 import { Switches } from "../../components/gallery/switches/Switches";
 import { Tags } from "../../components/gallery/tags/Tags";
 import { TextFields } from "../../components/gallery/text-fields/TextFields";
+import { Toasts } from "../../components/gallery/toasts/Toasts";
 import { Type } from "../../components/gallery/type/Type";
 import * as styles from "./GalleryPage.css";
 
@@ -57,6 +59,10 @@ export const GalleryPage = () => (
       <Chips />
 
       <Dialogs />
+
+      <Notifications />
+
+      <Toasts />
 
       <Menus />
     </Stack>

@@ -56,8 +56,19 @@ export const vars = createGlobalThemeContract(
       notification: { errorBackground: null, successBackground: null, warningBackground: null, infoBackground: null },
       progressTrack: null,
       tooltip: { background: null, text: null },
+      toast: {
+        background: null,
+        text: null,
+        secondary: null,
+        raised: null,
+        pressed: null,
+        error: null,
+        warning: null,
+        success: null,
+      },
       chipPressed: null,
       hoverVeil: null,
+      pressedVeil: null,
       overlay: null,
       // The contract only takes the keys: the roles every accent defines.
       accent: ACCENT_PALETTES[DEFAULT_ACCENT],
@@ -76,9 +87,9 @@ export const vars = createGlobalThemeContract(
       "11": null,
       "12": null,
     },
-    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null }, menu: { min: null, max: null } },
+    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null }, menu: { min: null, max: null }, toast: null, progressTrack: null, underlineOffset: null },
     radius: { none: null, pill: null, round: null },
-    border: { width: null, focusWidth: null, spinnerWidth: null, markWidth: null },
+    border: { width: null, focusWidth: null, spinnerWidth: null, markWidth: null, statusWidth: null },
     motion: { fast: null, moderate: null, spinner: null, easing: null },
     shadow: { float: null },
   },
@@ -141,10 +152,25 @@ createGlobalTheme(":root", vars, {
     },
     progressTrack: "#e1e1e1",
     tooltip: { background: "#131313", text: "#f3f3f3" },
+    // The shell's grays, and the support colours of a dark theme, the ones that read on it.
+    toast: {
+      background: vars.color.shell.background,
+      text: vars.color.shell.text,
+      secondary: vars.color.shell.secondary,
+      // One step lighter: the progress track, the "+N more" line, the × under the pointer.
+      raised: vars.color.shell.hover,
+      // Gray 60, the × held down.
+      pressed: "#575757",
+      error: "#fa4d56",
+      warning: "#f1c21b",
+      success: "#42be65",
+    },
     // Gray 40: a selectable chip held down, one step past its gray 30 hover.
     chipPressed: "#acacac",
-    // Laid over any colour to take it one step darker under the pointer, as Carbon does for a chosen chip.
+    // Laid over any colour to take it one step darker under the pointer (a chosen chip, the × of a notification), and
+    // two steps while held down.
     hoverVeil: "rgba(19, 19, 19, 0.1)",
+    pressedVeil: "rgba(19, 19, 19, 0.2)",
     // Ink at 50%, behind a dialog.
     overlay: "rgba(19, 19, 19, 0.5)",
     accent: ACCENT_PALETTES[DEFAULT_ACCENT],
@@ -164,9 +190,9 @@ createGlobalTheme(":root", vars, {
     "12": "96px",
   },
   // Control heights (phones always use lg), the four icon sizes and fixed component sizes.
-  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" }, menu: { min: "160px", max: "288px" } },
+  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" }, menu: { min: "160px", max: "288px" }, toast: "400px", progressTrack: "4px", underlineOffset: "3px" },
   radius: { none: "0", pill: "12px", round: "50%" },
-  border: { width: "1px", focusWidth: "2px", spinnerWidth: "2px", markWidth: "2px" },
+  border: { width: "1px", focusWidth: "2px", spinnerWidth: "2px", markWidth: "2px", statusWidth: "3px" },
   motion: { fast: "110ms", moderate: "240ms", spinner: "690ms", easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },
   // Dialogs, toasts and the drag label only.
   shadow: { float: "0 2px 6px rgba(0, 0, 0, 0.3)" },

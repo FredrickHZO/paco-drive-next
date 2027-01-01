@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ROOTS = ["ui/src", "core/src", "web/src"];
 const COMPONENT_ANCESTORS = ["primitives", "components", "patterns", "layout", "internal", "dialogs", "frame"];
-const COMPONENT_SUFFIXES = [".tsx", ".props.ts", ".enums.ts", ".css.ts", ".paths.ts", ".context.ts"];
+const COMPONENT_SUFFIXES = [".tsx", ".props.ts", ".enums.ts", ".css.ts", ".paths.ts", ".context.ts", ".state.ts"];
 const PART_SUFFIXES = [".tsx", ".props.ts", ".css.ts"];
 const PAGE_SUFFIXES = ["Page.tsx", "Page.props.ts", "Page.enums.ts", "Page.css.ts"];
 const PACKAGE_ENTRIES = ["ui/src/index.ts", "core/src/index.ts"];

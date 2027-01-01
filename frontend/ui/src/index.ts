@@ -12,7 +12,7 @@ export { breakpoint, media } from "./foundations/breakpoints";
 export { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, DEFAULT_ACCENT } from "./foundations/accent";
 export type { Accent, AccentSwatch } from "./foundations/accent";
 export type { Color } from "./foundations/color";
-export type { DataAttributes, FieldErrors, FieldProps, LabelText } from "./foundations/props";
+export type { DataAttributes, FieldErrors, FieldProps, LabelText, Surface } from "./foundations/props";
 export type { Space } from "./foundations/space";
 export { vars } from "./foundations/theme.css";
 
@@ -66,6 +66,14 @@ export { Menu } from "./patterns/menu/Menu";
 export type { MenuProps } from "./patterns/menu/Menu.props";
 export type { MenuItemKind, MenuItemProps } from "./patterns/menu/MenuItem.props";
 export type { MenuSeparatorProps } from "./patterns/menu/MenuSeparator.props";
+
+export type { ActionLink } from "./components/internal/action-links/ActionLinks.props";
+export { Notification } from "./patterns/notification/Notification";
+export type { NotificationKind, NotificationProps } from "./patterns/notification/Notification.props";
+
+export { createToastQueue } from "./patterns/toast/Toast.state";
+export { ToastRegion } from "./patterns/toast/ToastRegion";
+export type { ToastChanges, ToastContent, ToastKind, ToastQueue, ToastRegionProps } from "./patterns/toast/ToastRegion.props";
 
 export { Heading } from "./primitives/heading/Heading";
 export type { HeadingLevel, HeadingProps, HeadingSize } from "./primitives/heading/Heading.props";

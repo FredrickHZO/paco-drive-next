@@ -53,6 +53,14 @@ colors:
   notification-warning-bg: "#fbf4d4"
   notification-info-bg: "#e2f8ff"
   progress-track: "#e1e1e1"
+  toast: "#131313"
+  text-on-toast: "#f3f3f3"
+  toast-secondary: "#c9c9c9"
+  toast-raised: "#3d3d3d"
+  toast-pressed: "#575757"
+  toast-error: "#fa4d56"
+  toast-warning: "#f1c21b"
+  toast-success: "#42be65"
 typography:
   heading-07:
     fontFamily: "IBM Plex Sans, Helvetica Neue, Arial, sans-serif"
@@ -287,7 +295,8 @@ in the transfer cards, support codes.
 - **Page title** (heading-06, 300, 42/50): the open folder, Transfers, Trash, Links.
 - **Large title** (heading-05, 400, 32/40): status pages on wide screens.
 - **Section** (heading-03, 400, 20/28): "Folders", "Files", dialog titles.
-- **Compact headings** (600, 16/22 and 14/18): file names in cards, notification titles.
+- **Compact headings** (600, 16/22 and 14/18): file names in cards. Notification and toast titles are body text in
+  600, 14/20, since the text runs on after them.
 - **Body** (body-01 14/20, body-compact-01 14/18, body-02 16/24): text, table cells, menus, buttons.
 - **Label** (label-01, 12/16, 0.32px): field labels, metadata, helper text.
 - **Numbers** (code-02, Plex Mono 14/20): every size, percentage and code.
@@ -550,16 +559,31 @@ not look heavy.
     context, the ×'s tooltip text), the body and the actions (the library's own buttons, laid along the bottom edge).
     With `onSubmit` the dialog is a form itself, so Enter in a field submits it, without reloading the page;
     `isDismissable={false}` turns Esc, the scrim and the × off together (`size` is `"sm"`, `"md"` or `"lg"`).
-- **Toasts:** dark (#161616), bottom right. They say what happened in one sentence and list only what needs
-  attention.
+- **Toasts:** dark (#131313, the shell's gray), 400px wide, 16px from the bottom right corner; on phones full width with 16px on each
+  side. They say what happened in one sentence and list only what needs attention.
+  - **Content:** 16px inside, its parts 8px apart: the title in 600 with the × at its right; optionally a value
+    between them (a percentage, in Plex Mono), a 4px progress bar (white on #3d3d3d), a detail line in #c9c9c9 at
+    12px, a list of only what needs attention, and actions as white links underlined 3px below the text.
+  - **Kind:** a 3px bar on the left, the dark theme's support colours: red (#fa4d56) for errors, yellow (#f1c21b) for
+    warnings, green (#42be65) for successes, none for information. No icon. They are not our light ones (#d11b41…):
+    those are tuned for white and turn dull on the dark gray.
   - **Stays or leaves:** by default errors and warnings stay until closed and the others leave by themselves; a prop
     changes it per toast.
   - **Duration:** a leaving toast goes after 8 seconds by default; a prop sets the seconds.
   - **Several at once:** up to three stacked, the newest nearest the corner; past three the oldest fold into one
-    "+N more" line that shows them again.
+    "+N more" line that shows them all; they fold again when a new toast comes. The line sits above the toasts, on
+    #3d3d3d in 12px type.
+  - **Behaviour:** the app creates one queue and shows the region once, with the ×'s tooltip text and the "+N more"
+    text. Showing a toast returns its id; the app can update a shown toast (the progress of a ZIP) or close it. The
+    × closes it at once. Hovering or focusing the toasts pauses their time.
 - **Notifications:** inline, full width of their area, with a coloured left bar and tinted background per status.
   Actions are links right after the text. The × is optional by prop: a notification that must stay while its state
   lasts, such as "Storage unreachable", has none.
+  - **Content:** the icon of its kind (warning for errors and warnings, info for information, check for successes)
+    in the status colour, except the warning icon, in the text colour because yellow does not read on the tint; the
+    title in 600, then the text on the same line, then the actions.
+  - **Behaviour:** the app shows and hides it; the × appears only when the app gives it an `onClose`, with the ×'s
+    tooltip text. `kind` is `"error"`, `"warning"`, `"success"` or `"info"`, and it is required.
 - **Save bar:** settings pages save on request, not on every key press. When something changes, a full-width bar
   appears at the bottom with Discard and Save changes side by side (phones too). Four states: "Unsaved changes: …";
   "Saving…" (Save pending with its spinner, Discard disabled); "✓ Changes saved" on the success tint, after which

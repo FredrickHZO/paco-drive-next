@@ -47,6 +47,9 @@ export interface DataAttributes {
   [key: `data-${string}`]: string | number | undefined;
 }
 
+/** What a control sits on: a light surface, or a dark one such as a toast. */
+export type Surface = "light" | "dark";
+
 /** A field's errors: one message, or one per line; "" and [] are none. */
 export type FieldErrors = string | string[];
 

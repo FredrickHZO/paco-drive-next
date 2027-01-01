@@ -116,9 +116,10 @@ Each file exists only when the component has props or styles of its own. There i
 other files import the component file directly, and `ui/src/index.ts` is the only public entry, its exports grouped by
 component with a blank line between groups. The library declares no enums: its variant values are string unions in
 the props file (see the public API conventions), which the styles import as types. The only other files a component
-may have are the data it draws, `Icon.paths.ts`, and a context: one the patterns around it provide,
+may have are the data it draws, `Icon.paths.ts`; a context, either one the patterns around it provide,
 `Button.context.ts` (a dialog's pending action disables its other buttons), or one a compound component gives its
-parts, `Dialog.context.ts`.
+parts, `Dialog.context.ts`; and the state it keeps outside React, `Toast.state.ts` (the queue an app makes once and
+shows toasts from).
 
 **Private building blocks** (`ui/src/components/internal/`) follow the same recipe. Such a block owns the root element
 and every class it styles, and receives the rest as children, so no class crosses from one folder to another. It is
