@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import type { LayoutElement } from "../../foundations/layout";
 import type { DataAttributes } from "../../foundations/props";
 import type { Space } from "../../foundations/space";
 
@@ -9,23 +10,6 @@ export type StackAlign = "start" | "center" | "end" | "stretch" | "baseline";
 
 /** How the children share the room along the direction. */
 export type StackJustify = "start" | "center" | "end" | "between";
-
-/**
- * The element the stack renders as: a plain box, a landmark of the page, a list, or a list item that lays out its own
- * content (a row of a list).
- */
-export type StackElement =
-  | "div"
-  | "section"
-  | "article"
-  | "aside"
-  | "header"
-  | "footer"
-  | "nav"
-  | "main"
-  | "ul"
-  | "ol"
-  | "li";
 
 export interface StackProps extends DataAttributes {
   /** The space between children, from the spacing scale. Required: whoever lays out the page chooses it. */
@@ -39,7 +23,7 @@ export interface StackProps extends DataAttributes {
   /** Children that do not fit go on to a new line, the same gap apart. Off by default. */
   isWrapping?: boolean;
   /** "div" by default. */
-  as?: StackElement;
+  as?: LayoutElement;
   children: ReactNode;
   ref?: Ref<HTMLElement>;
 }

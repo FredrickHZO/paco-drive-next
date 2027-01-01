@@ -316,7 +316,12 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
 
 ## Layout
 
-- **Grid:** 16 columns, 2x grid. Spacing comes only from the spacing scale (2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96).
+- **Grid:** 16 columns from lg, 8 on md, 4 on sm, 32px apart, on the 2x grid. Spacing comes only from the spacing scale
+  (2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96). `Grid` lays out equal columns, at every width or per breakpoint
+  (`columns={{ sm: 1, md: 3, lg: 4 }}`, a breakpoint left out takes the next smaller one's), a step of the scale apart
+  or a `"hairline"` (1px, so gray tiles are parted by a white line); `Grid.Item` takes several columns
+  (`span={{ sm: "full", lg: 3 }}`) or is a list item. On the desktop the side column takes 3 columns and the content
+  13. Folder tiles are 1, 3 and 4 per row (sm, md, lg); the file grid 2, 4, 5 and, from xlg, 6.
 - **Stack:** children in a column (the default) or a row, a step of the spacing scale apart (`gap={6}` is 24px).
   `align` places them across the direction (start, center, end, stretch by default, baseline), `justify` shares the
   room along it (start by default, center, end, between), and `isWrapping` lets a row go on to new lines with the same

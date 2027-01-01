@@ -9,16 +9,22 @@ import "./foundations/theme.css";
 import "./foundations/base.css";
 
 export { breakpoint, media } from "./foundations/breakpoints";
+export type { Breakpoint, BreakpointValues, Responsive } from "./foundations/breakpoints";
 export { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, DEFAULT_ACCENT } from "./foundations/accent";
 export type { Accent, AccentSwatch } from "./foundations/accent";
 export type { Color } from "./foundations/color";
+export type { LayoutElement, LayoutItemElement } from "./foundations/layout";
 export type { DataAttributes, FieldErrors, FieldProps, LabelText, Surface } from "./foundations/props";
 export type { Space } from "./foundations/space";
 export { vars } from "./foundations/theme.css";
 
 export { Stack } from "./layout/stack/Stack";
-export type { StackAlign, StackDirection, StackElement, StackJustify, StackProps } from "./layout/stack/Stack.props";
-export type { StackItemElement, StackItemProps } from "./layout/stack/StackItem.props";
+export type { StackAlign, StackDirection, StackJustify, StackProps } from "./layout/stack/Stack.props";
+export type { StackItemProps } from "./layout/stack/StackItem.props";
+
+export { Grid } from "./layout/grid/Grid";
+export type { GridColumns, GridGap, GridProps } from "./layout/grid/Grid.props";
+export type { GridItemProps, GridSpan } from "./layout/grid/GridItem.props";
 
 export { Button } from "./components/button/Button";
 export type { ButtonKind, ButtonProps, ButtonSize } from "./components/button/Button.props";

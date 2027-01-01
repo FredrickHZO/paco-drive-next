@@ -1,8 +1,6 @@
 import type { ReactNode, Ref } from "react";
+import type { LayoutItemElement } from "../../foundations/layout";
 import type { DataAttributes } from "../../foundations/props";
-
-/** "li" inside a stack rendered as "ul" or "ol". */
-export type StackItemElement = "div" | "li";
 
 export interface StackItemProps extends DataAttributes {
   /**
@@ -11,8 +9,11 @@ export interface StackItemProps extends DataAttributes {
    * scrolls instead of pushing the others out. Off by default.
    */
   isGrowing?: boolean;
-  /** "div" by default. */
-  as?: StackItemElement;
+  /**
+   * By default an "li" by itself inside a stack rendered as a list, a "div" otherwise; or a landmark such as
+   * "aside".
+   */
+  as?: LayoutItemElement;
   children: ReactNode;
   ref?: Ref<HTMLElement>;
 }

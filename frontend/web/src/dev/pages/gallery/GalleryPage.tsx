@@ -5,6 +5,7 @@ import { Chips } from "../../components/gallery/chips/Chips";
 import { Dialogs } from "../../components/gallery/dialogs/Dialogs";
 import { Colours } from "../../components/gallery/colours/Colours";
 import { Menus } from "../../components/gallery/menus/Menus";
+import { Grids } from "../../components/gallery/grids/Grids";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { Notifications } from "../../components/gallery/notifications/Notifications";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
@@ -33,6 +34,8 @@ export const GalleryPage = () => (
       <Type />
 
       <Spacing />
+
+      <Grids />
 
       <Icons />
 

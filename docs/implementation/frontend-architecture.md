@@ -25,13 +25,13 @@ check: if a component's name or props mention a file, it belongs to the app.
 ```
 ui/src/
   foundations/   the style foundation: theme.css.ts (tokens), type.css.ts, interaction.ts, breakpoints.ts,
-                 accents, base.css.ts
+                 accents, base.css.ts; and what Stack and Grid share (layout.ts, layout.css.ts, layout.context.ts)
   primitives/    what everything draws with, using only the foundations: Icon, Spinner, Heading, Text
   components/    single-purpose controls: Button, TextField, Checkbox…
     internal/    private building blocks of the components, never exported: the tooltip, the field frame…
   patterns/      compositions of components: Dialog, Menu, Toast, Notification, PageHeader, SettingsRow, LinkTile,
                  Table, SaveBar, EmptyState, StatusPage, AppFrame, AppHeader, SideNav
-  layout/        Stack; Grid added with the first page that needs it, not before
+  layout/        Stack, Grid
   index.ts       the only public entry
 ```
 
@@ -175,8 +175,8 @@ A pattern with several regions exposes them as parts, so the caller composes it 
 ```
 
 The same goes for `PageHeader` (`.Crumbs`, `.Title`, `.Meta`, `.Actions`), `SettingsRow` (`.Text`, `.Controls`),
-`AppFrame` (`.Header`, `.Side`, `.Content`) and `Table`, and for the layout component `Stack` (`.Item`). Parts live
-in the component's folder, one file each, and are attached to the component in its own file.
+`AppFrame` (`.Header`, `.Side`, `.Content`) and `Table`, and for the layout components `Stack` and `Grid`
+(`.Item`). Parts live in the component's folder, one file each, and are attached to the component in its own file.
 
 ### Pages compose, they do not style
 
@@ -246,6 +246,14 @@ follows them from the start. Each rule says the problem it solves.
 - **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `isWrapping` and `gap` from the scale;
   `as` makes it a landmark, a list or a list item, and `Stack.Item` wraps a child that takes the room left or is an
   `li`. A grid is its own component.
+- **One `Grid` lays out equal columns:** `columns` and `gap` are required, as a Stack's gap is; `columns` and a
+  `Grid.Item`'s `span` take one value or one per breakpoint (`Responsive`, mobile first, `sm` required), and the
+  component writes all five breakpoints, so a grid inside a cell never inherits the outer one's columns. `gap="hairline"` is 1px.
+  Start lines, offsets and columns with a minimum width wait for a page that needs them. A Stack's `direction` or `gap`
+  that changes with the width would take the same path, breakpoint variables in place of a recipe variant, when a
+  page first needs it. A `Stack.Item` or `Grid.Item` in a layout rendered as `ul` or `ol` is an `li` by itself, and
+  either may be a landmark (`aside`). A cell never spans more than its grid's columns at that width: the grid tells
+  its cells its count.
 - **A dialog that holds a form makes the form itself:** `<Dialog onSubmit={…}>` wraps its parts in a form, so Enter
   submits, the page does not reload and the body still scrolls, with no form written by the caller. While its action
   runs, `isPending` keeps it open, disables its other buttons and ignores a second submit.
