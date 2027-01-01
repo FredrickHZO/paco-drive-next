@@ -33,7 +33,8 @@ export const textOf = (node: ReactNode) => {
 // label is only text and numbers, so it always has one.
 export const plainText = (text: LabelText) => textOf(text) ?? "";
 
-// data-* attributes, for tests and analytics; a component forwards them to the element its ref reaches.
+// data-* attributes, for tests and analytics; a component forwards them to the element a person presses or types
+// in.
 export type DataAttributes = {
   [key: `data-${string}`]: string | undefined;
 };
@@ -60,4 +61,25 @@ export interface FieldProps<Target extends Element = Element> {
 }
 
 // The one rule for a field's error state: it has at least one message.
-export const isInError = (errors: string[] | undefined): errors is string[] => errors !== undefined && errors.length > 0;
+export const isInError = (errors: string[] | undefined): errors is string[] => {
+  return errors !== undefined && errors.length > 0;
+};
+
+// A choice among options, as React Aria holds it: by value. undefined leaves the control on its own, null is no
+// choice; a value that is not among the options counts as no choice, so what shows is what a form sends.
+export const choiceKey = (choice: { value: string } | null | undefined, options: { value: string }[]) => {
+  if (choice === undefined) {
+    return undefined;
+  }
+  const isOffered = choice !== null && options.some((option) => option.value === choice.value);
+  return isOffered ? choice.value : null;
+};
+
+// Several choices, as React Aria holds them: by value, leaving out those that are not among the options.
+export const choiceKeys = (choices: { value: string }[] | undefined, options: { value: string }[]) => {
+  if (choices === undefined) {
+    return undefined;
+  }
+  const values = choices.map((choice) => choice.value);
+  return values.filter((value) => options.some((option) => option.value === value));
+};

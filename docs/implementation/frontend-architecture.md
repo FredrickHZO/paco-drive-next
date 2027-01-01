@@ -233,8 +233,11 @@ follows them from the start. Each rule says the problem it solves.
 - **Accents are public by name, private by value.** The library exports the `Accent` type, the attribute that sets
   it and, for each accent, the two colours a picker shows (`ACCENT_SWATCHES`); the full palettes stay inside.
 - **Every component forwards `data-*` attributes to the element its `ref` reaches,** for tests and analytics, and
-  nothing else of the DOM: the surface stays closed. A test then finds the very element it presses or reads, even
-  when the component wraps it (the button inside an icon-only button's tooltip).
+  nothing else of the DOM: the surface stays closed. A test finds the very element it presses or types in, even when
+  the component wraps it (the button inside an icon-only button's tooltip). Two exceptions: a checkbox's or a
+  switch's `ref` reaches its hidden input, for focus and form libraries, while its `data-*` go to the row a person
+  presses; a group (checkbox group, segmented control, swatch picker) takes both on the group, since its choices are
+  its own options.
 - **No `className` and no `style` from outside.** Placement and spacing come from the layout components, on the
   spacing scale, so every screen stays coherent; what they cannot do is the caller's own element.
 - **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `isWrapping` and `gap` from the scale;
@@ -251,8 +254,8 @@ follows them from the start. Each rule says the problem it solves.
   React 19 `ref` is a plain prop. A caller needs it to focus the first wrong field or to plug in a form library.
 - **Every control that can sit in a form shares one contract,** the exported `FieldProps`: `label`, `helpText`,
   `errors`, `isRequired`, `hasAsterisk`, `optionalText`, `isDisabled`, `name`, `onBlur`, `onFocus`. Text field, number
-  field, select, multiselect and checkbox group take it; checkbox, switch, segmented control and swatch picker take it
-  in step 8 of the conventions plan. So a new field cannot drift from its neighbours.
+  field, select, multiselect, checkbox, checkbox group, switch, segmented control and swatch picker all take it (a
+  checkbox's label is its children), so a new field cannot drift from its neighbours.
 - **An error is written once:** a field is in error when `errors` holds at least one message, one per line. There
   is no separate `isInvalid` to keep in step with it.
 - **"Required" is written once:** `isRequired` makes the field required and shows the asterisk. `hasAsterisk` and

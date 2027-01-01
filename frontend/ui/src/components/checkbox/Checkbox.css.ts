@@ -5,6 +5,12 @@ import { disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
+// The row and, under it, the checkbox's own messages.
+export const field = style({
+  display: "flex",
+  flexDirection: "column",
+});
+
 // The whole row: box and label. On phones it is 48px tall, so it is easy to tap.
 export const root = style({
   ...type.bodyCompact01,

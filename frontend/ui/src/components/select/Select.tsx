@@ -1,19 +1,9 @@
 import type { Key } from "react-aria-components";
 import { Select as AriaSelect } from "react-aria-components";
-import { isInError } from "../../foundations/props";
+import { choiceKey, isInError } from "../../foundations/props";
 import type { SelectOption } from "../select/Select.props";
 import { SelectFrame } from "../internal/select-frame/SelectFrame";
 import type { SelectProps } from "./Select.props";
-
-// React Aria holds the chosen option by its value: undefined leaves the select on its own, null is no choice. A
-// value that is not among the options counts as no choice, so what the box shows is what a form sends.
-const keyOf = (option: SelectOption | null | undefined, options: SelectOption[]) => {
-  if (option === undefined) {
-    return undefined;
-  }
-  const isOffered = option !== null && options.some((offered) => offered.value === option.value);
-  return isOffered ? option.value : null;
-};
 
 export const Select = <T extends SelectOption>({
   label,
@@ -50,8 +40,8 @@ export const Select = <T extends SelectOption>({
   return (
     <AriaSelect
       name={name}
-      value={keyOf(value, options)}
-      defaultValue={keyOf(defaultValue, options)}
+      value={choiceKey(value, options)}
+      defaultValue={choiceKey(defaultValue, options)}
       onChange={changeValue}
       onFocus={onFocus}
       onBlur={onBlur}

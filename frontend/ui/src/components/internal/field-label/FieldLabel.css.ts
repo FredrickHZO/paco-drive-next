@@ -8,11 +8,3 @@ export const root = style({
   paddingBottom: vars.space["03"],
   color: vars.color.text.secondary,
 });
-
-export const asterisk = style({
-  color: vars.color.text.error,
-});
-
-export const optionalText = style({
-  color: vars.color.text.helper,
-});

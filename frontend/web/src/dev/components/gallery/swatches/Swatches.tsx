@@ -8,8 +8,12 @@ const OPTIONS = ACCENTS.map((accent) => ({
   ...ACCENT_SWATCHES[accent],
 }));
 
-const changeAccent = (accent: string) => {
-  document.documentElement.setAttribute(ACCENT_ATTRIBUTE, accent);
+type AccentOption = (typeof OPTIONS)[number];
+
+const optionOf = (accent: Accent) => OPTIONS.find((option) => option.value === accent) ?? null;
+
+const changeAccent = (option: AccentOption) => {
+  document.documentElement.setAttribute(ACCENT_ATTRIBUTE, option.value);
 };
 
 export const Swatches = () => (
@@ -22,14 +26,14 @@ export const Swatches = () => (
       label="Colour"
       helpText="Choosing one recolours the whole page"
       options={OPTIONS}
-      defaultValue={DEFAULT_ACCENT}
+      defaultValue={optionOf(DEFAULT_ACCENT)}
       onChange={changeAccent}
     />
 
     <SwatchPicker
       label="Disabled"
       options={OPTIONS}
-      defaultValue="plum"
+      defaultValue={optionOf("plum")}
       isDisabled
     />
   </Stack>

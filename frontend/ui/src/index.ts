@@ -27,7 +27,7 @@ export { Checkbox } from "./components/checkbox/Checkbox";
 export type { CheckboxProps } from "./components/checkbox/Checkbox.props";
 
 export { CheckboxGroup } from "./components/checkbox-group/CheckboxGroup";
-export type { CheckboxGroupProps } from "./components/checkbox-group/CheckboxGroup.props";
+export type { CheckboxGroupProps, CheckboxOption } from "./components/checkbox-group/CheckboxGroup.props";
 
 export { Chip } from "./components/chip/Chip";
 export type { ChipProps } from "./components/chip/Chip.props";

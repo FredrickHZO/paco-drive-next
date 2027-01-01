@@ -2,11 +2,22 @@ import { useState } from "react";
 import { Checkbox, CheckboxGroup, Heading, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
-const FRUITS = ["Apples", "Pears", "Plums"];
+const FRUITS = [
+  { value: "apples", label: "Apples" },
+  { value: "pears", label: "Pears" },
+  { value: "plums", label: "Plums" },
+];
+
+const DAYS = [
+  { value: "mon", label: "Monday" },
+  { value: "tue", label: "Tuesday" },
+];
+
+type Option = { value: string; label: string };
 
 export const Checkboxes = () => {
-  const [fruits, setFruits] = useState<string[]>(["Apples"]);
-  const [days, setDays] = useState<string[]>([]);
+  const [fruits, setFruits] = useState<Option[]>(FRUITS.slice(0, 1));
+  const [days, setDays] = useState<Option[]>([]);
 
   const allFruits = fruits.length === FRUITS.length;
   const someFruits = fruits.length > 0 && !allFruits;
@@ -32,19 +43,11 @@ export const Checkboxes = () => {
             label="Fruits"
             value={fruits}
             onChange={setFruits}
-          >
-            {FRUITS.map((fruit) =>
-              <Checkbox
-                key={fruit}
-                value={fruit}
-              >
-                {fruit}
-              </Checkbox>
-            )}
-          </CheckboxGroup>
+            options={FRUITS}
+          />
 
           <Text>
-            {`Chosen: ${fruits.join(", ") || "none"}`}
+            {`Chosen: ${fruits.map((fruit) => fruit.label).join(", ") || "none"}`}
           </Text>
         </Stack>
 
@@ -55,15 +58,16 @@ export const Checkboxes = () => {
           onChange={setDays}
           errors={daysErrors}
           helpText="Tick one to clear the error"
-        >
-          <Checkbox value="mon">
-            Monday
-          </Checkbox>
+          options={DAYS}
+        />
 
-          <Checkbox value="tue">
-            Tuesday
-          </Checkbox>
-        </CheckboxGroup>
+        <Checkbox
+          isRequired
+          errors={["Accept the terms to go on"]}
+          data-testid="terms"
+        >
+          I accept the <a href="#terms">terms</a>
+        </Checkbox>
 
         <Stack gap={3}>
           <Checkbox defaultSelected>

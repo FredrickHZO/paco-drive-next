@@ -1,12 +1,13 @@
 import { CheckboxGroup as AriaCheckboxGroup } from "react-aria-components";
-import { isInError } from "../../foundations/props";
+import { choiceKeys, isInError } from "../../foundations/props";
+import { Checkbox } from "../checkbox/Checkbox";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import { FieldMessages } from "../internal/field-messages/FieldMessages";
 import * as styles from "./CheckboxGroup.css";
-import type { CheckboxGroupProps } from "./CheckboxGroup.props";
+import type { CheckboxGroupProps, CheckboxOption } from "./CheckboxGroup.props";
 
-// A label over several checkboxes and one line under them. Its value is the list of the checked boxes' values.
-export const CheckboxGroup = ({
+// A label over several checkboxes and one line under them. Its value is the list of the checked options.
+export const CheckboxGroup = <T extends CheckboxOption>({
   label,
   helpText,
   errors,
@@ -17,42 +18,62 @@ export const CheckboxGroup = ({
   name,
   onFocus,
   onBlur,
+  options,
   value,
   defaultValue,
   onChange,
   isReadOnly,
-  children,
-}: CheckboxGroupProps) => (
-  <AriaCheckboxGroup
-    name={name}
-    value={value}
-    defaultValue={defaultValue}
-    onChange={onChange}
-    onFocus={onFocus}
-    onBlur={onBlur}
-    isDisabled={isDisabled}
-    isReadOnly={isReadOnly}
-    isRequired={isRequired}
-    isInvalid={isInError(errors)}
-    validationBehavior="aria"
-    className={styles.root}
-  >
-    {label !== undefined &&
-      <FieldLabel
-        label={label}
-        isRequired={isRequired}
-        hasAsterisk={hasAsterisk}
-        optionalText={optionalText}
+  ref,
+  ...data
+}: CheckboxGroupProps<T>) => {
+  // The caller's own objects for the values React Aria hands back, in the group's order.
+  const changeValues = (values: string[]) => {
+    const checked = options.filter((option) => values.includes(option.value));
+    onChange?.(checked);
+  };
+
+  return (
+    <AriaCheckboxGroup
+      {...data}
+      ref={ref}
+      name={name}
+      value={choiceKeys(value, options)}
+      defaultValue={choiceKeys(defaultValue, options)}
+      onChange={changeValues}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      isDisabled={isDisabled}
+      isReadOnly={isReadOnly}
+      isRequired={isRequired}
+      isInvalid={isInError(errors)}
+      validationBehavior="aria"
+      className={styles.root}
+    >
+      {label !== undefined &&
+        <FieldLabel
+          label={label}
+          isRequired={isRequired}
+          hasAsterisk={hasAsterisk}
+          optionalText={optionalText}
+        />
+      }
+
+      <div className={styles.items}>
+        {options.map((option) =>
+          <Checkbox
+            key={option.value}
+            value={option.value}
+            isDisabled={option.isDisabled}
+          >
+            {option.label}
+          </Checkbox>
+        )}
+      </div>
+
+      <FieldMessages
+        helpText={helpText}
+        errors={errors}
       />
-    }
-
-    <div className={styles.items}>
-      {children}
-    </div>
-
-    <FieldMessages
-      helpText={helpText}
-      errors={errors}
-    />
-  </AriaCheckboxGroup>
-);
+    </AriaCheckboxGroup>
+  );
+};

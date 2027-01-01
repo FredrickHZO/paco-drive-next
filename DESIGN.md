@@ -430,7 +430,9 @@ not look heavy.
   (crimson border and a message under the group). On phones the row is 48px tall. Behaviour: a click anywhere on the
   row or Space turns it on or off; "mixed" is set by the caller, and a click on a mixed box turns it on. Read only: the box looks as
   usual but reacts to nothing, with the normal cursor and no hover. On phones the rows of a group touch. A group has a
-  label with its asterisk or optional text, the checkboxes, and its help or errors under them; its value is the list of checked values.
+  label with its asterisk or optional text, the checkboxes, and its help or errors under them; the caller passes its own objects as options (value, label,
+  optionally disabled) and gets the checked ones back. A checkbox on its own is a field too: its label (any text,
+  a link included), its mark, and its help or errors under it.
 - **Switch:** as in Carbon. The label sits above, like a field's label (12px, 8px above the switch); under it the
   48 × 24px track and, after it, the optional state text ("On"/"Off", passed by the caller); the help under them, 4px
   down. Off: gray 50 track; on: the accent; the white 16px knob sits 4px inside and moves 24px in 110ms. Hover takes
@@ -444,12 +446,14 @@ not look heavy.
 - **Segmented control:** two to four segments, 40px (48px on phones), 1px gray 50 border. The chosen segment is filled
   with ink (#131313) and white text, so the accent stays for actions. Hover: half-step gray; focus: 2px accent inside;
   arrow keys move the choice. A segment shows text, or an icon alone whose name shows as a tooltip, as on icon-only
-  buttons. An optional label sits above and help under, as on fields. Behaviour: one segment is always chosen; a click
-  or the arrow keys change it; disabled and read only change nothing.
+  buttons. An optional label with its asterisk or optional text sits above, help or errors under, as on fields.
+  Behaviour: the caller passes its own objects as options (value, label, optional icon) and gets the chosen one
+  back; none is chosen until the first choice, then one always is; a click or the arrow keys change it; disabled and
+  read only change nothing.
 - **Colour choice:** a radio group of tiles: swatch (the colour and its highlight), name, and a tick when chosen.
   Chosen: 2px accent ring and highlight fill; hover: half-step gray. Tiles wrap when narrow; the tick keeps its column.
-  The caller passes the options (value, name, colour, highlight); the library knows no palette. An optional label sits
-  above and help under. Disabled: gray names, and the chosen tile keeps a gray ring without the highlight. Behaviour:
+  The caller passes its own objects as options (value, label, color, highlight) and gets the chosen one back; the
+  library knows no palette. An optional label with its asterisk or optional text sits above, help or errors under. Disabled: gray names, and the chosen tile keeps a gray ring without the highlight. Behaviour:
   a click or the arrow keys change the choice; disabled and read only change nothing.
 - **Select and multiselect:** closed, the field frame with a chevron. Open, a flat list right under the field on every
   screen, phones included: white, 1px gray 50 border, no shadow, 40px items (48px on phones), the chosen item bold with

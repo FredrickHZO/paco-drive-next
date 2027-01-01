@@ -19,8 +19,10 @@ const PERIOD = [
   { value: "year", label: "Year" },
 ];
 
+const optionOf = <T extends { value: string }>(options: T[], value: string) => options.find((option) => option.value === value) ?? null;
+
 export const Segmented = () => {
-  const [density, setDensity] = useState("comfortable");
+  const [density, setDensity] = useState(DENSITY[0] ?? null);
 
   return (
     <Stack gap={6}>
@@ -39,33 +41,33 @@ export const Segmented = () => {
           />
 
           <Text>
-            {`Held by the page: ${density}`}
+            {`Held by the page: ${density?.value ?? "none"}`}
           </Text>
         </Stack>
 
         <SegmentedControl
           label="View"
           options={VIEW}
-          defaultValue="grid"
+          defaultValue={optionOf(VIEW, "grid")}
         />
 
         <SegmentedControl
           label="Period"
           options={PERIOD}
-          defaultValue="week"
+          defaultValue={optionOf(PERIOD, "week")}
         />
 
         <SegmentedControl
           label="Disabled"
           options={DENSITY}
-          defaultValue="compact"
+          defaultValue={optionOf(DENSITY, "compact")}
           isDisabled
         />
 
         <SegmentedControl
           label="Disabled icons"
           options={VIEW}
-          defaultValue="list"
+          defaultValue={optionOf(VIEW, "list")}
           isDisabled
         />
       </div>

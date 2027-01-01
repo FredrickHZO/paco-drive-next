@@ -1,22 +1,12 @@
 import type { Key } from "react-aria-components";
 import { Select as AriaSelect } from "react-aria-components";
-import { isInError } from "../../foundations/props";
+import { choiceKeys, isInError } from "../../foundations/props";
 import type { SelectOption } from "../select/Select.props";
 import { SelectFrame } from "../internal/select-frame/SelectFrame";
 import { SelectionTags } from "../internal/selection-tags/SelectionTags";
 import type { MultiselectProps } from "./Multiselect.props";
 
 const DEFAULT_CHIP_LIMIT = 2;
-
-// React Aria holds the chosen options by their values: undefined leaves the field on its own. Values that are not
-// among the options are left out, so what the box shows is what a form sends.
-const keysOf = (chosen: SelectOption[] | undefined, options: SelectOption[]) => {
-  if (chosen === undefined) {
-    return undefined;
-  }
-  const values = chosen.map((option) => option.value);
-  return values.filter((value) => options.some((offered) => offered.value === value));
-};
 
 // Several choices from a list that stays open while the person ticks.
 export const Multiselect = <T extends SelectOption>({
@@ -65,8 +55,8 @@ export const Multiselect = <T extends SelectOption>({
     <AriaSelect
       selectionMode="multiple"
       name={name}
-      value={keysOf(value, options)}
-      defaultValue={keysOf(defaultValue, options)}
+      value={choiceKeys(value, options)}
+      defaultValue={choiceKeys(defaultValue, options)}
       onChange={changeValues}
       onFocus={onFocus}
       onBlur={onBlur}
