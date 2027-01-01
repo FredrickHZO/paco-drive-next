@@ -3,7 +3,7 @@ import type { ButtonProps as AriaButtonProps } from "react-aria-components";
 import type { DataAttributes, LabelText } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
-// Danger is for actions that cannot be undone; warning for ones that stop or pause something the person started.
+/** Danger is for actions that cannot be undone; warning for ones that stop or pause something the person started. */
 export type ButtonKind = "primary" | "secondary" | "tertiary" | "ghost" | "danger" | "warning";
 
 export type ButtonSize = "sm" | "md" | "lg";
@@ -12,9 +12,9 @@ export type ButtonSize = "sm" | "md" | "lg";
 type AriaPickedButtonProps = Pick<AriaButtonProps, "onPress" | "isDisabled" | "isPending" | "type" | "form" | "autoFocus">;
 
 interface CommonButtonProps extends AriaPickedButtonProps, DataAttributes {
-  // "primary" by default.
+  /** "primary" by default. */
   kind?: ButtonKind;
-  // "lg" by default, the size phones always use.
+  /** "lg" by default, the size phones always use. */
   size?: ButtonSize;
   ref?: Ref<HTMLButtonElement>;
 }

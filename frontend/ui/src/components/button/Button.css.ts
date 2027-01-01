@@ -4,8 +4,10 @@ import { colorTransition, disabledCursor, focusRing, pendingCursor, stateSelecto
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
-// The label sits left at the same distance whatever the size; the right side keeps room for the icon, so the width
-// does not change when the spinner replaces it.
+/**
+ * The label sits left at the same distance whatever the size; the right side keeps room for the icon, so the width
+ * does not change when the spinner replaces it.
+ */
 export const root = recipe({
   base: {
     ...type.bodyCompact01,
@@ -160,8 +162,10 @@ export const root = recipe({
   ],
 });
 
-// The icon or the spinner. Next to a label it is pinned 16px from the outer right edge (the position starts inside the
-// border) and centred on the height; alone it sits in the middle of the square.
+/**
+ * The icon or the spinner. Next to a label it is pinned 16px from the outer right edge (the position starts inside the
+ * border) and centred on the height; alone it sits in the middle of the square.
+ */
 export const icon = recipe({
   base: {
     display: "flex",

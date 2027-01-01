@@ -4,7 +4,7 @@ import { Icon } from "../../primitives/icon/Icon";
 import * as styles from "./MenuItem.css";
 import type { MenuItemProps } from "./MenuItem.props";
 
-// One action: an optional icon, the text, an optional shortcut. Choosing it runs onAction and closes the menu.
+/** One action: an optional icon, the text, an optional shortcut. Choosing it runs onAction and closes the menu. */
 export const MenuItem = ({ children, icon, shortcut, kind = "default", ref, ...props }: MenuItemProps) => (
   <AriaMenuItem
     {...props}

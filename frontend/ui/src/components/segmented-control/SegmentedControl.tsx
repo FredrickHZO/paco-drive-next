@@ -6,7 +6,7 @@ import { Segment } from "../internal/segment/Segment";
 import * as styles from "./SegmentedControl.css";
 import type { SegmentedControlProps, SegmentedOption } from "./SegmentedControl.props";
 
-// One choice out of two to four. A radio group underneath, so the arrow keys move the choice.
+/** One choice out of two to four. A radio group underneath, so the arrow keys move the choice. */
 export const SegmentedControl = <T extends SegmentedOption>({
   label,
   helpText,

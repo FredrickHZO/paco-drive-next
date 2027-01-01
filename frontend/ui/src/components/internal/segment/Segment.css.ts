@@ -4,7 +4,7 @@ import { colorTransition, disabledCursor } from "../../../foundations/interactio
 import { vars } from "../../../foundations/theme.css";
 import { type } from "../../../foundations/type.css";
 
-// 40px, 48px on phones. The chosen one is filled with ink, so the accent stays for actions.
+/** 40px, 48px on phones. The chosen one is filled with ink, so the accent stays for actions. */
 export const root = style({
   ...type.bodyCompact01,
   ...colorTransition,

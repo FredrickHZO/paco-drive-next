@@ -1,12 +1,15 @@
-// The personal accents a person can choose. Each redefines vars.color.accent under the root element's attribute:
-// <html data-accent="plum">.
+/**
+ * The personal accents a person can choose. Each redefines vars.color.accent under the root element's attribute:
+ * <html data-accent="plum">.
+ */
 export type Accent = "evergreen" | "persimmon" | "rust" | "plum" | "petrol" | "moss";
 
 export const DEFAULT_ACCENT: Accent = "evergreen";
 
-// The attribute on the root element that selects the accent.
+/** The attribute on the root element that selects the accent. */
 export const ACCENT_ATTRIBUTE = "data-accent";
 
+// A type, not an interface: the theme's token tree needs its index signature.
 type AccentRoles = {
   interactive: string;
   hover: string;
@@ -16,8 +19,10 @@ type AccentRoles = {
   transfer: string;
 };
 
-// The personal palette of DESIGN.md: the same six roles for each accent, contrast checked to WCAG AA. theme.css.ts
-// turns them into vars.color.accent. Private: the library exports only the swatches below.
+/**
+ * The personal palette of DESIGN.md: the same six roles for each accent, contrast checked to WCAG AA. theme.css.ts
+ * turns them into vars.color.accent. Private: the library exports only the swatches below.
+ */
 export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
   evergreen: {
     interactive: "#004a30",
@@ -69,11 +74,11 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
   },
 };
 
-// The two colors a picker shows for each accent: its interactive role above, its highlight below.
-export type AccentSwatch = {
+/** The two colors a picker shows for each accent: its interactive role above, its highlight below. */
+export interface AccentSwatch {
   color: string;
   highlight: string;
-};
+}
 
 export const ACCENT_SWATCHES: Record<Accent, AccentSwatch> = {
   evergreen: { color: ACCENT_PALETTES.evergreen.interactive, highlight: ACCENT_PALETTES.evergreen.highlight },

@@ -5,7 +5,7 @@ import { ICON_PATHS } from "./Icon.paths";
 // The drawing grid of every icon; the line width per size lives in Icon.css.ts.
 const VIEW_BOX = "0 0 24 24";
 
-// Decorative: the control around the icon carries the accessible name. It takes the color of its text.
+/** Decorative: the control around the icon carries the accessible name. It takes the color of its text. */
 export const Icon = ({ name, size = "sm", ref, ...data }: IconProps) => (
   <svg
     {...data}

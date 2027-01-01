@@ -7,7 +7,7 @@ export const root = style({
   flexDirection: "column",
 });
 
-// On phones each row is already 48px tall, so the rows touch.
+/** On phones each row is already 48px tall, so the rows touch. */
 export const items = style({
   display: "flex",
   flexDirection: "column",

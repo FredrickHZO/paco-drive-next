@@ -10,7 +10,7 @@ export const root = style({
   alignItems: "flex-start",
 });
 
-// What the person clicks: the label, the track and the state text, no wider than they are.
+/** What the person clicks: the label, the track and the state text, no wider than they are. */
 export const toggle = style({
   display: "inline-flex",
   flexDirection: "column",
@@ -26,7 +26,7 @@ export const toggle = style({
   },
 });
 
-// On phones the row is 48px tall, so it is easy to tap.
+/** On phones the row is 48px tall, so it is easy to tap. */
 export const control = style({
   ...type.bodyCompact01,
   display: "flex",
@@ -43,7 +43,7 @@ export const control = style({
   },
 });
 
-// The 16px knob sits 4px inside and travels 24px.
+/** The 16px knob sits 4px inside and travels 24px. */
 export const track = style({
   ...colorTransition,
   position: "relative",
@@ -90,7 +90,7 @@ export const knob = style({
   },
 });
 
-// Both texts share one cell and the hidden one keeps its room, so flipping never moves anything.
+/** Both texts share one cell and the hidden one keeps its room, so flipping never moves anything. */
 export const stateTexts = style({
   display: "grid",
 });

@@ -12,7 +12,7 @@ const LINE = type.bodyCompact01.lineHeight;
 // its first line.
 const paddingFor = (height: string) => `calc((${height} - ${LINE}) / 2)`;
 
-// A danger item is crimson; under the pointer or the keyboard it fills crimson with white text, as in Carbon.
+/** A danger item is crimson; under the pointer or the keyboard it fills crimson with white text, as in Carbon. */
 export const root = recipe({
   base: [
     listItemStyle.item,
@@ -47,8 +47,10 @@ export const icon = style({
   height: LINE,
 });
 
-// Takes the room left, so the shortcut sits at the right edge. A long text wraps, never cut: an action must be read
-// whole, on phones too, where no tooltip could show it.
+/**
+ * Takes the room left, so the shortcut sits at the right edge. A long text wraps, never cut: an action must be read
+ * whole, on phones too, where no tooltip could show it.
+ */
 export const label = style({
   flex: 1,
   minWidth: 0,
@@ -57,7 +59,7 @@ export const label = style({
 
 const danger = root.classNames.variants.kind.danger;
 
-// Gray like the rest of a disabled item; white with the rest of the text when a danger item fills crimson.
+/** Gray like the rest of a disabled item; white with the rest of the text when a danger item fills crimson. */
 export const shortcut = style({
   flex: "none",
   color: vars.color.text.secondary,

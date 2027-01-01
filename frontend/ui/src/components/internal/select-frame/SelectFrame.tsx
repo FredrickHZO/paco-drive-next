@@ -17,8 +17,10 @@ const valuesOf = (value: Key | null | readonly Key[]) => {
   return [String(value)];
 };
 
-// What a select and a multiselect share, inside React Aria's Select: the field frame with a button over the whole
-// box, the chevron after the warning, and the flat list under the field.
+/**
+ * What a select and a multiselect share, inside React Aria's Select: the field frame with a button over the whole
+ * box, the chevron after the warning, and the flat list under the field.
+ */
 export const SelectFrame = ({
   label,
   isRequired,

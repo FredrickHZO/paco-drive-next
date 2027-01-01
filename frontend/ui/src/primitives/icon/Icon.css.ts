@@ -1,7 +1,7 @@
 import { recipe } from "@vanilla-extract/recipes";
 import { vars } from "../../foundations/theme.css";
 
-// Lines get thinner on the large sizes, so those do not look heavy. In units of the drawing grid.
+/** Lines get thinner on the large sizes, so those do not look heavy. In units of the drawing grid. */
 export const root = recipe({
   base: {
     flex: "none",

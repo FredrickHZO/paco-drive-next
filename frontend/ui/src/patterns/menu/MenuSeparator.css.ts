@@ -1,7 +1,7 @@
 import { style } from "@vanilla-extract/css";
 import { vars } from "../../foundations/theme.css";
 
-// 1px gray 20, edge to edge.
+/** 1px gray 20, edge to edge. */
 export const root = style({
   height: vars.border.width,
   margin: 0,

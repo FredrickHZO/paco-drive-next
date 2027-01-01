@@ -4,8 +4,10 @@ import type { MenuProps } from "./Menu.props";
 import { MenuItem } from "./MenuItem";
 import { MenuSeparator } from "./MenuSeparator";
 
-// A list of actions under the button that opens it, the library's Button passed as trigger. React Aria keeps that
-// button pressed while the menu is open.
+/**
+ * A list of actions under the button that opens it, the library's Button passed as trigger. React Aria keeps that
+ * button pressed while the menu is open.
+ */
 export const Menu = ({ trigger, children, ref, ...data }: MenuProps) => (
   <MenuTrigger>
     {trigger}

@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-// The buttons share the bottom edge equally.
+/** The buttons share the bottom edge equally. */
 export const root = style({
   display: "grid",
   gridAutoFlow: "column",

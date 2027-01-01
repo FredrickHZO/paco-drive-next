@@ -3,7 +3,7 @@ import { vars } from "./theme.css";
 // The type scale of DESIGN.md: one piece per level, with every property, so none is ever paired by hand. Library
 // styles spread one (`...type.bodyCompact01`); pages use Heading and Text instead.
 
-// The weights loaded in index.ts; components use them for emphasis inside a text, such as a chosen item.
+/** The weights loaded in index.ts; components use them for emphasis inside a text, such as a chosen item. */
 export const weight = {
   light: 300,
   regular: 400,

@@ -11,8 +11,10 @@ const OFFSET = 8;
 const OPEN_DELAY_MS = 100;
 const CLOSE_DELAY_MS = 0;
 
-// React Aria's TooltipTrigger, with the trigger moved onto a wrapper around the control: the control's pointer and
-// focus events reach it, so it works for any control, a button or a radio segment alike.
+/**
+ * React Aria's TooltipTrigger, with the trigger moved onto a wrapper around the control: the control's pointer and
+ * focus events reach it, so it works for any control, a button or a radio segment alike.
+ */
 export const Tooltip = ({ label, isDisabled = false, children }: TooltipProps) => {
   const triggerOptions = { delay: OPEN_DELAY_MS, closeDelay: CLOSE_DELAY_MS, isDisabled };
 

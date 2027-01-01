@@ -2,8 +2,10 @@ import type { FocusEvent, ReactNode } from "react";
 
 // The props every component shares.
 
-// A label's text: plain text and numbers, and the mix JSX makes of `Invite {n}`. Never elements: a label stays a
-// label.
+/**
+ * A label's text: plain text and numbers, and the mix JSX makes of `Invite {n}`. Never elements: a label stays a
+ * label.
+ */
 export type LabelText = string | number | (string | number)[];
 
 const isTextPart = (part: unknown) => typeof part === "string" || typeof part === "number";
@@ -11,8 +13,10 @@ const isTextPart = (part: unknown) => typeof part === "string" || typeof part ==
 // What React draws nothing for, such as the false of `{isNew && "new"}`.
 const isEmptyPart = (part: unknown) => part === null || part === undefined || typeof part === "boolean";
 
-// The plain text of running text when it is only text and numbers (`{n} books`, nested lists and conditional parts
-// included), undefined when it holds elements.
+/**
+ * The plain text of running text when it is only text and numbers (`{n} books`, nested lists and conditional parts
+ * included), undefined when it holds elements.
+ */
 export const textOf = (node: ReactNode) => {
   if (isTextPart(node)) {
     return String(node);
@@ -29,44 +33,64 @@ export const textOf = (node: ReactNode) => {
   return shown.join("");
 };
 
-// The plain text of a label, for whatever needs it as one string (typing a letter to jump to an item, a tooltip). A
-// label is only text and numbers, so it always has one.
+/**
+ * The plain text of a label, for whatever needs it as one string (typing a letter to jump to an item, a tooltip). A
+ * label is only text and numbers, so it always has one.
+ */
 export const plainText = (text: LabelText) => textOf(text) ?? "";
 
-// data-* attributes, for tests and analytics; a component forwards them to the element its ref reaches, or to the
-// row a person presses where that element is hidden (the public API conventions say which).
-export type DataAttributes = {
-  [key: `data-${string}`]: string | undefined;
-};
-
-// What every control that can sit in a form takes, so a new field cannot drift from its neighbours. Target is the
-// element the focus events come from, such as the input of a text field.
-export interface FieldProps<Target extends Element = Element> {
-  label?: string;
-  // Under the field, in place of the errors while there are none.
-  helpText?: string;
-  // One message per line; the field is in error while there is at least one.
-  errors?: string[];
-  // Off by default.
-  isRequired?: boolean;
-  // How the product marks its fields, whatever this one's state: whether a required field shows the asterisk (on by
-  // default) and what a field that is not required shows beside its label, such as "(optional)". So a field whose
-  // requirement changes shows the right mark by itself.
-  hasAsterisk?: boolean;
-  optionalText?: string;
-  isDisabled?: boolean;
-  name?: string;
-  onFocus?: (event: FocusEvent<Target>) => void;
-  onBlur?: (event: FocusEvent<Target>) => void;
+/**
+ * data-* attributes, for tests and analytics; a component forwards them to the element its ref reaches, or to the
+ * row a person presses where that element is hidden (the public API conventions say which).
+ */
+export interface DataAttributes {
+  [key: `data-${string}`]: string | number | undefined;
 }
 
-// The one rule for a field's error state: it has at least one message.
-export const isInError = (errors: string[] | undefined): errors is string[] => {
-  return errors !== undefined && errors.length > 0;
+/** A field's errors: one message, or one per line; "" and [] are none. */
+export type FieldErrors = string | string[];
+
+/** What every control that can sit in a form takes, so a new field cannot drift from its neighbours. */
+export interface FieldProps {
+  label?: string;
+  /** Under the field, in place of the errors while there are none. */
+  helpText?: string;
+  /** The field is in error while there is at least one message. */
+  errors?: FieldErrors;
+  /** Off by default. */
+  isRequired?: boolean;
+  /**
+   * How the product marks its required fields, whatever this one's state: whether they show the asterisk. So a field
+   * whose requirement changes shows the right mark by itself. On by default.
+   */
+  hasAsterisk?: boolean;
+  /** What the product shows beside the label of a field that is not required, such as "(optional)"; none by default. */
+  optionalText?: string;
+  /** Off by default. */
+  isDisabled?: boolean;
+  name?: string;
+  onFocus?: (event: FocusEvent) => void;
+  onBlur?: (event: FocusEvent) => void;
+}
+
+/** A field's errors as the lines to show. */
+export const errorLines = (errors: FieldErrors | undefined) => {
+  if (errors === undefined || errors === "") {
+    return [];
+  }
+  if (typeof errors === "string") {
+    return [errors];
+  }
+  return errors;
 };
 
-// A choice among options, as React Aria holds it: by value. undefined leaves the control on its own, null is no
-// choice; a value that is not among the options counts as no choice, so what shows is what a form sends.
+/** The one rule for a field's error state: it has at least one message. */
+export const isInError = (errors: FieldErrors | undefined) => errorLines(errors).length > 0;
+
+/**
+ * A choice among options, as React Aria holds it: by value. undefined leaves the control on its own, null is no
+ * choice; a value that is not among the options counts as no choice, so what shows is what a form sends.
+ */
 export const choiceKey = (choice: { value: string } | null | undefined, options: { value: string }[]) => {
   if (choice === undefined) {
     return undefined;
@@ -75,7 +99,7 @@ export const choiceKey = (choice: { value: string } | null | undefined, options:
   return isOffered ? choice.value : null;
 };
 
-// Several choices, as React Aria holds them: by value, leaving out those that are not among the options.
+/** Several choices, as React Aria holds them: by value, leaving out those that are not among the options. */
 export const choiceKeys = (choices: { value: string }[] | undefined, options: { value: string }[]) => {
   if (choices === undefined) {
     return undefined;

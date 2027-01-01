@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_ROOTS = ["ui/src", "core/src", "web/src"];
 const COMPONENT_ANCESTORS = ["primitives", "components", "patterns", "layout", "internal", "dialogs", "frame"];
-const COMPONENT_SUFFIXES = [".tsx", ".props.ts", ".enums.ts", ".css.ts", ".paths.ts"];
+const COMPONENT_SUFFIXES = [".tsx", ".props.ts", ".enums.ts", ".css.ts", ".paths.ts", ".context.ts"];
 const PART_SUFFIXES = [".tsx", ".props.ts", ".css.ts"];
 const PAGE_SUFFIXES = ["Page.tsx", "Page.props.ts", "Page.enums.ts", "Page.css.ts"];
 const PACKAGE_ENTRIES = ["ui/src/index.ts", "core/src/index.ts"];
@@ -218,9 +218,16 @@ const checkImports = (file, code) => {
   }
 };
 
+// The library's props take string unions, never enums (the public API conventions); the apps keep their enums.
+const NO_ENUMS_ROOT = "ui/src/";
+
 const checkEnums = (file, code) => {
   for (const match of code.matchAll(ENUM_DECLARATION)) {
     const { isConst, name } = match.groups;
+    if (projectPath(file).startsWith(NO_ENUMS_ROOT)) {
+      report(file, `enum ${name} in the library: use a string union`);
+      continue;
+    }
     if (!file.endsWith(".enums.ts")) {
       report(file, `enum ${name} outside an .enums.ts file`);
     }

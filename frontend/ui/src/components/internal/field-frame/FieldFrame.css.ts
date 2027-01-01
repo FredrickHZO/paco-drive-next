@@ -5,20 +5,20 @@ import { colorTransition, disabledCursor, focusRing } from "../../../foundations
 import { vars } from "../../../foundations/theme.css";
 import { type } from "../../../foundations/type.css";
 
-// The label and the line under the box bring their own space.
+/** The label and the line under the box bring their own space. */
 export const root = style({
   display: "flex",
   flexDirection: "column",
 });
 
-// The box and, after it, the field's unit.
+/** The box and, after it, the field's unit. */
 export const boxRow = style({
   display: "flex",
   alignItems: "center",
   gap: vars.space["03"],
 });
 
-// Never wraps or shrinks: on a narrow screen the box gives way instead.
+/** Never wraps or shrinks: on a narrow screen the box gives way instead. */
 export const unit = style({
   ...type.bodyCompact01,
   flexShrink: 0,
@@ -26,8 +26,10 @@ export const unit = style({
   color: vars.color.text.secondary,
 });
 
-// The gray box with its bottom rule. The border runs all round, transparent except at the bottom, so the shared focus
-// ring can take it over.
+/**
+ * The gray box with its bottom rule. The border runs all round, transparent except at the bottom, so the shared focus
+ * ring can take it over.
+ */
 export const box = recipe({
   base: {
     ...colorTransition,
@@ -82,7 +84,7 @@ export const box = recipe({
   ],
 });
 
-// The input every field types into, the first thing in the box.
+/** The input every field types into, the first thing in the box. */
 export const input = style({
   ...type.bodyCompact01,
   flex: 1,
@@ -117,7 +119,7 @@ export const input = style({
   },
 });
 
-// The warning, then the field's own controls, always at the end of the box.
+/** The warning, then the field's own controls, always at the end of the box. */
 export const end = style({
   display: "flex",
   alignItems: "center",

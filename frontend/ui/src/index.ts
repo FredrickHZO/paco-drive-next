@@ -12,7 +12,7 @@ export { breakpoint, media } from "./foundations/breakpoints";
 export { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, DEFAULT_ACCENT } from "./foundations/accent";
 export type { Accent, AccentSwatch } from "./foundations/accent";
 export type { Color } from "./foundations/color";
-export type { DataAttributes, FieldProps, LabelText } from "./foundations/props";
+export type { DataAttributes, FieldErrors, FieldProps, LabelText } from "./foundations/props";
 export type { Space } from "./foundations/space";
 export { vars } from "./foundations/theme.css";
 

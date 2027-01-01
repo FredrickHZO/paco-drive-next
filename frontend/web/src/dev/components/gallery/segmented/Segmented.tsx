@@ -9,14 +9,14 @@ const DENSITY = [
 
 const VIEW: SegmentedOption[] = [
   { value: "list", label: "List", icon: "list" },
-  { value: "grid", label: "Grid", icon: "grid" },
+  { value: "grid", label: "Grid", icon: "grid", isDisabled: true },
 ];
 
 const PERIOD = [
   { value: "day", label: "Day" },
   { value: "week", label: "Week" },
   { value: "month", label: "Month" },
-  { value: "year", label: "Year" },
+  { value: "year", label: "Year", isDisabled: true },
 ];
 
 const optionOf = <T extends { value: string }>(options: T[], value: string) => options.find((option) => option.value === value) ?? null;

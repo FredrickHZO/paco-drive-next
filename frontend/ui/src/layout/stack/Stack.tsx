@@ -3,7 +3,7 @@ import * as styles from "./Stack.css";
 import type { StackProps } from "./Stack.props";
 import { StackItem } from "./StackItem";
 
-// Children in a column or a row, a step of the spacing scale apart.
+/** Children in a column or a row, a step of the spacing scale apart. */
 export const Stack = ({
   gap,
   direction = "column",

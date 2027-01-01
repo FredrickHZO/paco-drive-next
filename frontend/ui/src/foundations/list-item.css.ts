@@ -4,8 +4,10 @@ import { colorTransition, disabledCursor } from "./interaction";
 import { vars } from "./theme.css";
 import { type } from "./type.css";
 
-// An item of a floating list, as plain styles: a select's list and a menu share it. 40px, 48px on phones. The mouse
-// gives the hover gray; the keyboard adds a 2px accent ring, so the two never look alike.
+/**
+ * An item of a floating list, as plain styles: a select's list and a menu share it. 40px, 48px on phones. The mouse
+ * gives the hover gray; the keyboard adds a 2px accent ring, so the two never look alike.
+ */
 export const listItemStyle = {
   item: {
     ...type.bodyCompact01,

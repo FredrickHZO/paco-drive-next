@@ -33,7 +33,7 @@ export const focusRing = {
   warning: ring(vars.color.state.focusWarning),
 };
 
-// Hover and press change colours in 110ms on the one curve; zero with reduced motion.
+/** Hover and press change colours in 110ms on the one curve; zero with reduced motion. */
 export const colorTransition = {
   transitionProperty: "background-color, border-color, color",
   transitionDuration: vars.motion.fast,

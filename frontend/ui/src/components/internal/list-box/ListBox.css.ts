@@ -18,7 +18,7 @@ export const root = style({
   },
 });
 
-// With one choice the chosen item is bold with a tick; with several, a checkbox comes first.
+/** With one choice the chosen item is bold with a tick; with several, a checkbox comes first. */
 export const item = recipe({
   base: listItemStyle.item,
   variants: {

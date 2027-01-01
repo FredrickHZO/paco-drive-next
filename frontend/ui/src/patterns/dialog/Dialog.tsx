@@ -1,17 +1,20 @@
 import type { FormEvent } from "react";
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components";
+import { ActionPendingContext } from "../../components/button/Button.context";
 import * as styles from "./Dialog.css";
 import type { DialogProps } from "./Dialog.props";
+import { DialogStateContext } from "./Dialog.context";
 import { DialogActions } from "./DialogActions";
 import { DialogBody } from "./DialogBody";
 import { DialogHeader } from "./DialogHeader";
-import { DialogStateContext } from "./DialogStateContext";
 
-// A decision that needs attention, over a scrim. Esc, the × and a click on the scrim close it without changes, unless
-// isDismissable is off or the dialog is pending. The caller puts autoFocus on the first field, or in a danger dialog on
-// the secondary button. While the main button waits (isPending, which already blocks it and keeps the focus), the
-// caller disables the secondary one and sets the dialog pending. A form's state held by a component outside the dialog
-// outlives a close: give that component a `key` to start fresh.
+/**
+ * A decision that needs attention, over a scrim. Esc, the × and a click on the scrim close it without changes, unless
+ * isDismissable is off or the dialog is pending. The caller puts autoFocus on the first field, or in a danger dialog on
+ * the secondary button. While the main button waits, the caller sets the dialog pending too: its other buttons wait,
+ * disabled. A form's state held by a component outside the dialog outlives a close: give that component a `key` to
+ * start fresh.
+ */
 export const Dialog = ({
   isOpen,
   onClose,
@@ -33,9 +36,11 @@ export const Dialog = ({
     onClose();
   };
 
-  // No page reload, and no second request while the first runs.
+  // No page reload, no second request while the first runs, and no submit of a form around the dialog: React events
+  // cross the portal.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    event.stopPropagation();
     if (isPending) {
       return;
     }
@@ -66,7 +71,9 @@ export const Dialog = ({
           className={styles.dialog}
         >
           <DialogStateContext value={{ isDismissable: canDismiss }}>
-            {content}
+            <ActionPendingContext value={isPending}>
+              {content}
+            </ActionPendingContext>
           </DialogStateContext>
         </AriaDialog>
       </Modal>

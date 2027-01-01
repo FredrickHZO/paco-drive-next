@@ -2,7 +2,7 @@ import { style } from "@vanilla-extract/css";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
-// The × in the very corner.
+/** The × in the very corner. */
 export const root = style({
   display: "flex",
   alignItems: "flex-start",
@@ -10,7 +10,7 @@ export const root = style({
   gap: vars.space["05"],
 });
 
-// Context and title 16px from the top and the left.
+/** Context and title 16px from the top and the left. */
 export const titles = style({
   display: "flex",
   flexDirection: "column",

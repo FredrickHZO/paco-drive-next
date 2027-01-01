@@ -4,7 +4,7 @@ import { colorFill } from "../../foundations/color.css";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
-// A 24px pill in one of the shared colours.
+/** A 24px pill in one of the shared colours. */
 export const root = recipe({
   base: {
     ...type.label01,

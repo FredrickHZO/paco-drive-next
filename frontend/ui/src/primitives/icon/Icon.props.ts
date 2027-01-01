@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { DataAttributes } from "../../foundations/props";
 
-// The icons of the design system.
+/** The icons of the design system. */
 export type IconName =
   | "archive"
   | "arrow-down"
@@ -49,12 +49,12 @@ export type IconName =
   | "video"
   | "warning";
 
-// The four sizes of DESIGN.md › Icons; their values are vars.size.icon.
+/** The four sizes of DESIGN.md › Icons; their values are vars.size.icon. */
 export type IconSize = "sm" | "md" | "lg" | "xl";
 
 export interface IconProps extends DataAttributes {
   name: IconName;
-  // "sm" by default.
+  /** "sm" by default. */
   size?: IconSize;
   ref?: Ref<SVGSVGElement>;
 }

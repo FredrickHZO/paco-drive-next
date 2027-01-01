@@ -3,7 +3,7 @@ import { Icon } from "../../primitives/icon/Icon";
 import * as styles from "./Chip.css";
 import type { ChipProps } from "./Chip.props";
 
-// A choice the person turns on and off, such as a filter.
+/** A choice the person turns on and off, such as a filter. */
 export const Chip = ({ color = "accent", children, ...props }: ChipProps) => (
   <ToggleButton
     {...props}

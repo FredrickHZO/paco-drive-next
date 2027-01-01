@@ -7,7 +7,7 @@ const fadeIn = keyframes({
   to: { opacity: 1 },
 });
 
-// Takes no room of its own: the control inside sets the size.
+/** Takes no room of its own: the control inside sets the size. */
 export const trigger = style({
   display: "inline-flex",
 });

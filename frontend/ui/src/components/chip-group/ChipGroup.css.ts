@@ -15,15 +15,17 @@ export const root = style({
   flexDirection: "column",
 });
 
-// Side by side, wrapping onto new lines.
+/** Side by side, wrapping onto new lines. */
 export const list = style({
   display: "flex",
   flexWrap: "wrap",
   gap: vars.space["03"],
 });
 
-// A 24px pill in its colour; only the × is a control. Focus on the chip itself (the arrows move between chips) is an
-// outline outside the pill.
+/**
+ * A 24px pill in its colour; only the × is a control. Focus on the chip itself (the arrows move between chips) is an
+ * outline outside the pill.
+ */
 export const chip = recipe({
   base: {
     ...type.label01,
@@ -60,7 +62,7 @@ export const label = style({
   whiteSpace: "nowrap",
 });
 
-// A 16px circle around the ×: hover, pressed, focus ring, disabled.
+/** A 16px circle around the ×: hover, pressed, focus ring, disabled. */
 export const remove = style({
   ...colorTransition,
   display: "flex",

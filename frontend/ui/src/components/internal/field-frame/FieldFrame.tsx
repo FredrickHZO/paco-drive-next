@@ -6,8 +6,10 @@ import { FieldMessages } from "../field-messages/FieldMessages";
 import * as styles from "./FieldFrame.css";
 import type { FieldFrameProps } from "./FieldFrame.props";
 
-// The label, the box with its input, and the line under it, shared by every field. It lives inside the field's React
-// Aria element, which ties the label, the input and the texts together.
+/**
+ * The label, the box with its input, and the line under it, shared by every field. It lives inside the field's React
+ * Aria element, which ties the label, the input and the texts together.
+ */
 export const FieldFrame = ({
   label,
   isRequired,

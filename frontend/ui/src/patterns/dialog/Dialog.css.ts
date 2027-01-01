@@ -17,8 +17,10 @@ const fade = keyframes({
   to: { opacity: 1 },
 });
 
-// As tall as the visible part of the screen, which React Aria measures: a phone's keyboard shrinks it, so the dialog
-// stays above the keyboard.
+/**
+ * As tall as the visible part of the screen, which React Aria measures: a phone's keyboard shrinks it, so the dialog
+ * stays above the keyboard.
+ */
 export const overlay = style({
   position: "fixed",
   top: 0,
@@ -36,7 +38,7 @@ export const overlay = style({
   },
 });
 
-// Full width on phones, as tall as its content; only the body scrolls.
+/** Full width on phones, as tall as its content; only the body scrolls. */
 export const root = recipe({
   base: {
     display: "flex",
@@ -71,7 +73,9 @@ export const dialog = style({
   outline: "none",
 });
 
-// The form a dialog with onSubmit makes around its parts lays them out as the dialog does, so the body still scrolls.
+/**
+ * The form a dialog with onSubmit makes around its parts lays them out as the dialog does, so the body still scrolls.
+ */
 export const form = style({
   display: "flex",
   flexDirection: "column",

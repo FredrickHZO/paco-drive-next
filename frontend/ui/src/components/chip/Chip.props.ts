@@ -10,7 +10,7 @@ type AriaPickedChipProps = Pick<
 >;
 
 export interface ChipProps extends AriaPickedChipProps, DataAttributes {
-  // The color it takes when on; "accent" by default.
+  /** The color it takes when on; "accent" by default. */
   color?: Color;
   children: LabelText;
   ref?: Ref<HTMLButtonElement>;

@@ -6,7 +6,7 @@ import { FieldMessages } from "../internal/field-messages/FieldMessages";
 import * as styles from "./CheckboxGroup.css";
 import type { CheckboxGroupProps, CheckboxOption } from "./CheckboxGroup.props";
 
-// A label over several checkboxes and one line under them. Its value is the list of the checked options.
+/** A label over several checkboxes and one line under them. Its value is the list of the checked options. */
 export const CheckboxGroup = <T extends CheckboxOption>({
   label,
   helpText,

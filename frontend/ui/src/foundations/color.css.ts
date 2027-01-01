@@ -2,9 +2,11 @@ import { type StyleRule, styleVariants } from "@vanilla-extract/css";
 import type { Color } from "./color";
 import { vars } from "./theme.css";
 
-// The fill and text of each color, shared by tags and chips. Every pair keeps 13:1 contrast or more. Accent is
-// outlined on white, so it never reads as a success. Plain styles for a component to apply under a state, such as a
-// chip that is on; classes, usable as recipe variants, for one that always shows its color, such as a tag.
+/**
+ * The fill and text of each color, shared by tags and chips. Every pair keeps 13:1 contrast or more. Accent is
+ * outlined on white, so it never reads as a success. Plain styles for a component to apply under a state, such as a
+ * chip that is on; classes, usable as recipe variants, for one that always shows its color, such as a tag.
+ */
 export const colorStyle: Record<Color, StyleRule> = {
   gray: { backgroundColor: vars.color.layerAccent01, color: vars.color.text.primary },
   accent: {

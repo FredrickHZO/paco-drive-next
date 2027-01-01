@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-export type TooltipProps = {
+export interface TooltipProps {
   label: string;
-  // A disabled control has no tooltip.
+  /** A disabled control has no tooltip. */
   isDisabled?: boolean;
-  // The control the tooltip names: a button, a radio segment, any control.
+  /** The control the tooltip names: a button, a radio segment, any control. */
   children: ReactNode;
-};
+}

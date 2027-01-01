@@ -31,7 +31,7 @@ ui/src/
     internal/    private building blocks of the components, never exported: the tooltip, the field frame…
   patterns/      compositions of components: Dialog, Menu, Toast, Notification, PageHeader, SettingsRow, LinkTile,
                  Table, SaveBar, EmptyState, StatusPage, AppFrame, AppHeader, SideNav
-  layout/        Stack, Inline, Grid: added with the first page that needs them, not before
+  layout/        Stack; Grid added with the first page that needs it, not before
   index.ts       the only public entry
 ```
 
@@ -115,8 +115,10 @@ components/button/
 Each file exists only when the component has props or styles of its own. There is **no `index.ts` per folder**:
 other files import the component file directly, and `ui/src/index.ts` is the only public entry, its exports grouped by
 component with a blank line between groups. The library declares no enums: its variant values are string unions in
-the props file (see the public API conventions), which the styles import as types. The only other file a component
-may have is data it draws: `Icon.paths.ts`.
+the props file (see the public API conventions), which the styles import as types. The only other files a component
+may have are the data it draws, `Icon.paths.ts`, and a context: one the patterns around it provide,
+`Button.context.ts` (a dialog's pending action disables its other buttons), or one a compound component gives its
+parts, `Dialog.context.ts`.
 
 **Private building blocks** (`ui/src/components/internal/`) follow the same recipe. Such a block owns the root element
 and every class it styles, and receives the rest as children, so no class crosses from one folder to another. It is
@@ -245,7 +247,7 @@ follows them from the start. Each rule says the problem it solves.
   `li`. A grid is its own component.
 - **A dialog that holds a form makes the form itself:** `<Dialog onSubmit={…}>` wraps its parts in a form, so Enter
   submits, the page does not reload and the body still scrolls, with no form written by the caller. While its action
-  runs, `isPending` keeps it open and ignores a second submit.
+  runs, `isPending` keeps it open, disables its other buttons and ignores a second submit.
 - **A menu opens from the library's button,** passed as `trigger`. Only a developer can pass something else, and it
   shows at the first click, so the types do not try to forbid it.
 
@@ -257,8 +259,9 @@ follows them from the start. Each rule says the problem it solves.
   `errors`, `isRequired`, `hasAsterisk`, `optionalText`, `isDisabled`, `name`, `onBlur`, `onFocus`. Text field, number
   field, select, multiselect, checkbox, checkbox group, switch, segmented control and swatch picker all take it (a
   checkbox's label is its children), so a new field cannot drift from its neighbours.
-- **An error is written once:** a field is in error when `errors` holds at least one message, one per line. There
-  is no separate `isInvalid` to keep in step with it.
+- **An error is written once:** a field is in error when `errors` holds at least one message: one string, or a list
+  shown one per line (`FieldErrors`); `""` and `[]` are none. There is no separate `isInvalid` to keep in step with
+  it.
 - **"Required" is written once:** `isRequired` makes the field required and shows the asterisk. `hasAsterisk` and
   `optionalText` say how the product marks its fields, whatever this field's state: whether a required field shows
   the asterisk (on by default), and what a field that is not required shows beside its label, such as "(optional)".
@@ -543,7 +546,8 @@ Every rule a machine can check belongs there, so reviews spend their time on wha
   between different logical groups), then a blank line, then the logic. Constants and logic are never interleaved.
 - **One decision, one place.** A rule, a mapping or a branch exists once and is called; it is never copied.
 - **Small files:** a file past about 150 lines usually holds two components; split it.
-- **Comments say why, briefly.** No banners, no restating the code.
+- **Comments say why, briefly.** No banners, no restating the code. In the library, a comment on an export or on a
+  prop is JSDoc (`/** … */`), so the editor shows it on hover; comments inside the code stay `//`.
 - **Types are exact:** discriminated unions narrowed on their tag; no `any`, no non-null `!` without a comment why.
 - **Arrow functions everywhere:** components, helpers and handlers are `const name = (…) => …`. No `function`
   declarations.

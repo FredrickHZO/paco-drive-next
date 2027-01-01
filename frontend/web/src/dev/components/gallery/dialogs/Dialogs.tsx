@@ -11,7 +11,7 @@ export const Dialogs = () => {
   const [renamed, setRenamed] = useState(0);
   const [isRenaming, setIsRenaming] = useState(false);
   const [name, setName] = useState("Holidays 2026");
-  const [nameErrors, setNameErrors] = useState<string[]>([]);
+  const [nameErrors, setNameErrors] = useState("");
 
   const close = () => {
     setOpen(null);
@@ -26,10 +26,10 @@ export const Dialogs = () => {
 
   const rename = () => {
     if (name === "") {
-      setNameErrors(["Write a name"]);
+      setNameErrors("Write a name");
       return;
     }
-    setNameErrors([]);
+    setNameErrors("");
     setIsRenaming(true);
     setRenamed((count) => count + 1);
     window.setTimeout(close, WAIT_MS);
@@ -55,7 +55,7 @@ export const Dialogs = () => {
           <Text>It cannot be restored.</Text>
         </Dialog.Body>
         <Dialog.Actions>
-          <Button kind="secondary" size="lg" onPress={close} isDisabled={isDeleting} autoFocus>Cancel</Button>
+          <Button kind="secondary" size="lg" onPress={close} autoFocus>Cancel</Button>
           <Button kind="danger" size="lg" onPress={remove} isPending={isDeleting}>Delete</Button>
         </Dialog.Actions>
       </Dialog>

@@ -1,5 +1,7 @@
-// The breakpoints of DESIGN.md: the minimum width of each one, in px, and the media queries built from them, so the
-// values exist once for scripts and styles alike. sm is everything below md.
+/**
+ * The breakpoints of DESIGN.md: the minimum width of each one, in px, and the media queries built from them, so the
+ * values exist once for scripts and styles alike. sm is everything below md.
+ */
 export const breakpoint = {
   md: 672,
   lg: 1056,

@@ -6,8 +6,10 @@ const fade = keyframes({
   to: { opacity: 1 },
 });
 
-// A flat list: white, a real 1px border, no shadow. As wide as its longest item, within the menu's limits. React Aria
-// caps its height to the room on screen; the items scroll inside the border.
+/**
+ * A flat list: white, a real 1px border, no shadow. As wide as its longest item, within the menu's limits. React Aria
+ * caps its height to the room on screen; the items scroll inside the border.
+ */
 export const root = style({
   minWidth: vars.size.menu.min,
   maxWidth: vars.size.menu.max,

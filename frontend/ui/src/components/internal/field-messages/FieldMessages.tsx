@@ -1,18 +1,22 @@
 import { Text } from "react-aria-components";
-import { isInError } from "../../../foundations/props";
+import { errorLines } from "../../../foundations/props";
 import * as styles from "./FieldMessages.css";
 import type { FieldMessagesProps } from "./FieldMessages.props";
 
-// The line under a field or a group: the errors, one per line, or else the help. React Aria ties them to the control.
+/**
+ * The line under a field or a group: the errors, one per line, or else the help. React Aria ties them to the control.
+ */
 export const FieldMessages = ({ helpText, errors }: FieldMessagesProps) => {
-  if (isInError(errors)) {
+  const lines = errorLines(errors);
+
+  if (lines.length > 0) {
     return (
       <Text
         slot="errorMessage"
         elementType="div"
         className={styles.errorText}
       >
-        {errors.map((error, index) =>
+        {lines.map((error, index) =>
           // biome-ignore lint/suspicious/noArrayIndexKey: two errors may read the same, and they never reorder.
           <div key={index}>
             {error}

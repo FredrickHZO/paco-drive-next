@@ -8,9 +8,11 @@ import type { ChipGroupOption, ChipGroupProps } from "./ChipGroup.props";
 
 const NOTHING_CHOSEN: never[] = [];
 
-// The choices the person made, each removable with its × or, when focused, with Delete or Backspace. A chip has no
-// "on": being there means chosen, and removing it is the way off. A field in its value: value, defaultValue and
-// onChange.
+/**
+ * The choices the person made, each removable with its × or, when focused, with Delete or Backspace. A chip has no
+ * "on": being there means chosen, and removing it is the way off. A field in its value: value, defaultValue and
+ * onChange.
+ */
 export const ChipGroup = <T extends ChipGroupOption>({
   label,
   value,

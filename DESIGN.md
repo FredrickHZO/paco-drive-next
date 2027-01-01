@@ -544,8 +544,8 @@ not look heavy.
   - **Buttons:** 48px tall along the bottom edge, sharing its width equally, the main one on the right.
   - **Focus:** on opening, on the first field; in a danger dialog on the secondary button, so Enter never confirms by
     mistake.
-  - **Waiting:** while the main button waits (its spinner blocks it), the secondary one is disabled and the dialog is
-    pending (`isPending`): it cannot be dismissed and ignores a second submit, such as Enter pressed twice.
+  - **Waiting:** while the main button waits (its spinner blocks it), the dialog is pending (`isPending`): its other
+    buttons are disabled, it cannot be dismissed and it ignores a second submit, such as Enter pressed twice.
   - **Behaviour:** the caller opens and closes it and composes it from three parts: the header (title, optional
     context, the ×'s tooltip text), the body and the actions (the library's own buttons, laid along the bottom edge).
     With `onSubmit` the dialog is a form itself, so Enter in a field submits it, without reloading the page;

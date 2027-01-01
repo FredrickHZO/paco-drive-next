@@ -8,7 +8,7 @@ import type { MultiselectProps } from "./Multiselect.props";
 
 const DEFAULT_CHIP_LIMIT = 2;
 
-// Several choices from a list that stays open while the person ticks.
+/** Several choices from a list that stays open while the person ticks. */
 export const Multiselect = <T extends SelectOption>({
   label,
   helpText,

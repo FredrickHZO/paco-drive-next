@@ -7,7 +7,7 @@ import { FieldMessages } from "../internal/field-messages/FieldMessages";
 import * as styles from "./SwatchPicker.css";
 import type { SwatchOption, SwatchPickerProps } from "./SwatchPicker.props";
 
-// One colour out of several, as tiles. A radio group underneath, so the arrow keys move the choice.
+/** One colour out of several, as tiles. A radio group underneath, so the arrow keys move the choice. */
 export const SwatchPicker = <T extends SwatchOption>({
   label,
   helpText,

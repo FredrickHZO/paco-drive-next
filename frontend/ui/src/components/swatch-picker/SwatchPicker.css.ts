@@ -3,7 +3,7 @@ import { colorTransition, disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
-// Each tile's two colours come from the caller at runtime.
+/** Each tile's two colours come from the caller at runtime. */
 export const colorVar = createVar();
 export const highlightVar = createVar();
 
@@ -12,14 +12,14 @@ export const root = style({
   flexDirection: "column",
 });
 
-// Tiles wrap to fewer columns when the space is narrow.
+/** Tiles wrap to fewer columns when the space is narrow. */
 export const tiles = style({
   display: "grid",
   gridTemplateColumns: `repeat(auto-fill, minmax(${vars.size.swatchTile}, 1fr))`,
   gap: vars.space["03"],
 });
 
-// Swatch, name and tick; the tick keeps its own column, so names line up.
+/** Swatch, name and tick; the tick keeps its own column, so names line up. */
 export const tile = style({
   ...type.bodyCompact01,
   ...colorTransition,
@@ -59,7 +59,7 @@ export const tile = style({
   },
 });
 
-// The colour above, its highlight below.
+/** The colour above, its highlight below. */
 export const swatch = style({
   display: "grid",
   gridTemplateRows: "2fr 1fr",
@@ -75,7 +75,7 @@ export const swatchHighlight = style({
   background: highlightVar,
 });
 
-// The 16px tick, centred in its 20px column.
+/** The 16px tick, centred in its 20px column. */
 export const tick = style({
   display: "flex",
   justifyContent: "center",

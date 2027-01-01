@@ -1,26 +1,26 @@
 import type { ReactNode, Ref } from "react";
-import type { DataAttributes } from "../../../foundations/props";
+import type { DataAttributes, FieldErrors } from "../../../foundations/props";
 
 export interface FieldFrameProps {
   label?: string;
-  // Off by default.
+  /** Off by default. */
   isRequired?: boolean;
-  // On by default.
+  /** On by default. */
   hasAsterisk?: boolean;
   optionalText?: string;
   helpText?: string;
-  // Each one on its own line, in place of the help text; with any, the box shows the error.
-  errors?: string[];
+  /** Each one on its own line, in place of the help text; with any, the box shows the error. */
+  errors?: FieldErrors;
   isDisabled: boolean;
-  // The first thing in the box: a text input by default, or the field's own control, such as a select's button.
+  /** The first thing in the box: a text input by default, or the field's own control, such as a select's button. */
   control?: ReactNode;
-  // Only for the default text input.
+  /** Only for the default text input. */
   placeholder?: string;
-  // The field's ref and data-* attributes, for the default text input.
+  /** The field's ref and data-* attributes, for the default text input. */
   inputRef?: Ref<HTMLInputElement>;
   inputData?: DataAttributes;
-  // Text after the box, such as "GB" or "days".
+  /** Text after the box, such as "GB" or "days". */
   unit?: string;
-  // Controls at the end of the box, after the warning icon: the password eye, the − and + buttons.
+  /** Controls at the end of the box, after the warning icon: the password eye, the − and + buttons. */
   trailing?: ReactNode;
 }

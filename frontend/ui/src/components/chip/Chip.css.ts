@@ -5,8 +5,10 @@ import { colorTransition, disabledCursor } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
-// A 24px pill that toggles as a whole. Off it is gray whatever its colour; on it shows its colour and a tick, so on
-// never relies on colour alone.
+/**
+ * A 24px pill that toggles as a whole. Off it is gray whatever its colour; on it shows its colour and a tick, so on
+ * never relies on colour alone.
+ */
 export const root = recipe({
   base: {
     ...type.label01,

@@ -48,8 +48,8 @@ into the design document and `DESIGN.md`, and only then coded.
   options with a library default, and Paco Drive picks its own settings (`DESIGN.md` tables).
 - **Core rules:** no React, DOM, `window` or storage; `fetch` and `Intl` are allowed.
 - **Code style:** arrow functions only; one JSX prop per line when more than one, children on their own lines, blank
-  lines between sibling blocks, `{cond &&` with the element on the next line; constants first, then logic; enums for
-  every variant, in `.enums.ts`; props in `.props.ts`; no `index.ts` per folder; pages hold only the page.
+  lines between sibling blocks, `{cond &&` with the element on the next line; constants first, then logic; in the apps,
+  enums for every variant, in `.enums.ts` (the library uses string unions); props in `.props.ts`; no `index.ts` per folder; pages hold only the page.
 - **Everything in English;** user-facing text only through react-intl.
 - **Never stop a process you did not start;** ask the owner when a port is busy.
 
@@ -65,6 +65,11 @@ into the design document and `DESIGN.md`, and only then coded.
 ---
 
 ## Part 1: `@paco/ui`
+
+Steps 1 to 14 were built before the public API conventions of 2026-12-31 and brought to them by
+`2026-12-31-ui-public-api-conventions.md`; their rows below keep the names of their time. Every step from 15 on
+follows the conventions in `docs/implementation/frontend-architecture.md` from the start: string unions, no enums,
+`FieldProps` for a field, options that return the caller's objects, `ref` and `data-*` on every component.
 
 Every component step also adds its section to the gallery, so the owner can try it.
 
@@ -99,11 +104,11 @@ Every component step also adds its section to the gallery, so the owner can try 
 | 13 | `ui/src/patterns/dialog/` (Dialog, DialogHeader, DialogBody, DialogActions, each with props and css; enums), the `overlay` and `size.dialog` tokens, gallery section; `ui/src/index.ts`, `DESIGN.md` | `Dialog` S/M/L (M default) composed of `Dialog.Header` (context, title, ×), `Dialog.Body` and `Dialog.Actions`, a form around body and actions; scrolling content, opening motion, full width on phones | gallery, keyboard and mouse |
 | 14 | `ui/src/foundations/list-item.css.ts` (the item states shared with the select list), `ui/src/patterns/menu/` (Menu, MenuItem, MenuSeparator, each with props and css), gallery section; `ui/src/index.ts`, `DESIGN.md` | `Menu` opened by the caller's button: flat bordered, 160–288px, items with icon and shortcut, danger and disabled items, separators | gallery, keyboard and mouse |
 | 15 | `ui/src/patterns/toast/` (ToastRegion, toastQueue, props, css), `ui/src/patterns/notification/` (tsx, props, css), gallery section; `ui/src/index.ts` | Toasts (stack of three, "+N more", stay/leave and duration props) and inline notifications | gallery |
-| 16 | `ui/src/layout/inline/`, `ui/src/layout/grid/` (tsx, props, enums, css each), gallery; `ui/src/index.ts` | The rest of the layout, needed by the page patterns | gallery |
+| 16 | `ui/src/layout/grid/` (tsx, props, css), gallery; `ui/src/index.ts`; `DESIGN.md` | The grid, the layout the page patterns need besides the Stack (rows and columns came with the conventions plan, step 4) | gallery at three widths |
 | 17 | `ui/src/patterns/app-frame/`, `app-header/`, `side-nav/`, gallery | The frame: dark header, transfer-line slot, side column with its states | gallery at three widths |
 | 18 | `ui/src/patterns/page-header/`, `link-tile/`, gallery | Page header (crumbs or back link, title, meta, actions) and the folder tile with every state | gallery |
 | 19 | `ui/src/patterns/settings-row/`, `save-bar/`, `empty-state/`, `status-page/`, gallery | Settings rows, the save bar with its four states, empty and status pages | gallery |
-| 20 | `ui/src/patterns/table/` (Table, parts, props, enums, css), gallery | `Table`: sortable headers, row states, two-line rows on phones | gallery |
+| 20 | `ui/src/patterns/table/` (Table, parts, props, css), gallery | `Table`: sortable headers, row states, two-line rows on phones | gallery |
 
 ## Part 2: `@paco-drive/core`
 
