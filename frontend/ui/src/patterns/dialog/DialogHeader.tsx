@@ -2,13 +2,16 @@ import { useContext } from "react";
 import { OverlayTriggerStateContext } from "react-aria-components";
 import { Button } from "../../components/button/Button";
 import { Heading } from "../../primitives/heading/Heading";
+import { DialogStateContext } from "./DialogStateContext";
 import * as styles from "./DialogHeader.css";
 import type { DialogHeaderProps } from "./DialogHeader.props";
 
-// The context and the title, and the × that closes the dialog it sits in.
-export const DialogHeader = ({ title, context, closeLabel }: DialogHeaderProps) => {
+// The context and the title, and the × that closes the dialog it sits in; the × is off while the dialog may not be
+// dismissed.
+export const DialogHeader = ({ title, context, closeLabel, ref, ...data }: DialogHeaderProps) => {
   // React Aria's modal shares its open state; closing it calls the dialog's onClose.
   const state = useContext(OverlayTriggerStateContext);
+  const { isDismissable } = useContext(DialogStateContext);
 
   if (state === null) {
     throw new Error("Dialog.Header must sit inside a Dialog");
@@ -19,7 +22,11 @@ export const DialogHeader = ({ title, context, closeLabel }: DialogHeaderProps) 
   };
 
   return (
-    <div className={styles.root}>
+    <div
+      {...data}
+      ref={ref}
+      className={styles.root}
+    >
       <div className={styles.titles}>
         {context !== undefined &&
           <span className={styles.context}>
@@ -37,6 +44,7 @@ export const DialogHeader = ({ title, context, closeLabel }: DialogHeaderProps) 
         size="lg"
         icon="close"
         label={closeLabel}
+        isDisabled={!isDismissable}
         onPress={close}
       />
     </div>

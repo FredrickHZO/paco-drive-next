@@ -19,7 +19,7 @@ export const Menus = () => {
           <Menu.Item icon="move" onAction={() => setLast("Move")}>Move</Menu.Item>
           <Menu.Item icon="copy" isDisabled onAction={() => setLast("Copy")}>Copy (disabled)</Menu.Item>
           <Menu.Separator />
-          <Menu.Item icon="trash" shortcut="Del" isDanger onAction={() => setLast("Move to trash")}>Move to trash</Menu.Item>
+          <Menu.Item icon="trash" shortcut="Del" kind="danger" onAction={() => setLast("Move to trash")}>Move to trash</Menu.Item>
         </Menu>
 
         <Menu trigger={<Button kind="secondary">Long items</Button>}>

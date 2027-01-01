@@ -25,8 +25,9 @@ export const root = recipe({
     },
   ],
   variants: {
-    isDanger: {
-      true: {
+    kind: {
+      default: {},
+      danger: {
         color: vars.color.text.error,
         selectors: {
           "&[data-hovered], &[data-focused]": {
@@ -35,7 +36,6 @@ export const root = recipe({
           },
         },
       },
-      false: {},
     },
   },
 });
@@ -55,7 +55,7 @@ export const label = style({
   overflowWrap: "anywhere",
 });
 
-const danger = root.classNames.variants.isDanger.true;
+const danger = root.classNames.variants.kind.danger;
 
 // Gray like the rest of a disabled item; white with the rest of the text when a danger item fills crimson.
 export const shortcut = style({

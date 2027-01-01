@@ -243,8 +243,9 @@ follows them from the start. Each rule says the problem it solves.
 - **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `isWrapping` and `gap` from the scale;
   `as` makes it a landmark, a list or a list item, and `Stack.Item` wraps a child that takes the room left or is an
   `li`. A grid is its own component.
-- **A dialog that holds a form makes the form itself:** `<Dialog onSubmit={…}>` wraps the body and the actions, so
-  Enter submits and the body still scrolls, with no form written by the caller.
+- **A dialog that holds a form makes the form itself:** `<Dialog onSubmit={…}>` wraps its parts in a form, so Enter
+  submits, the page does not reload and the body still scrolls, with no form written by the caller. While its action
+  runs, `isPending` keeps it open and ignores a second submit.
 - **A menu opens from the library's button,** passed as `trigger`. Only a developer can pass something else, and it
   shows at the first click, so the types do not try to forbid it.
 

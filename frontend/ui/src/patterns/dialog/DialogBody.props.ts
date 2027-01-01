@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
+import type { DataAttributes } from "../../foundations/props";
 
-export type DialogBodyProps = {
+export interface DialogBodyProps extends DataAttributes {
   children: ReactNode;
-};
+  ref?: Ref<HTMLDivElement>;
+}

@@ -1,16 +1,30 @@
+import type { FormEvent } from "react";
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components";
-import { DialogSizeEnum } from "./Dialog.enums";
 import * as styles from "./Dialog.css";
 import type { DialogProps } from "./Dialog.props";
 import { DialogActions } from "./DialogActions";
 import { DialogBody } from "./DialogBody";
 import { DialogHeader } from "./DialogHeader";
+import { DialogStateContext } from "./DialogStateContext";
 
-// A decision that needs attention, over a scrim. Esc, the × and a click on the scrim close it without changes. The
-// caller puts autoFocus on the first field, or in a danger dialog on the secondary button. While the main button
-// waits (isPending, which already blocks it and keeps the focus), the caller disables only the secondary one. A
-// form's state held by a component outside the dialog outlives a close: give that component a `key` to start fresh.
-export const Dialog = ({ isOpen, onClose, size = DialogSizeEnum.Md, children }: DialogProps) => {
+// A decision that needs attention, over a scrim. Esc, the × and a click on the scrim close it without changes, unless
+// isDismissable is off or the dialog is pending. The caller puts autoFocus on the first field, or in a danger dialog on
+// the secondary button. While the main button waits (isPending, which already blocks it and keeps the focus), the
+// caller disables the secondary one and sets the dialog pending. A form's state held by a component outside the dialog
+// outlives a close: give that component a `key` to start fresh.
+export const Dialog = ({
+  isOpen,
+  onClose,
+  size = "md",
+  isDismissable = true,
+  isPending = false,
+  onSubmit,
+  children,
+  ref,
+  ...data
+}: DialogProps) => {
+  const canDismiss = isDismissable && !isPending;
+
   // React Aria reports every change; the dialog only ever asks to close.
   const changeOpen = (isNowOpen: boolean) => {
     if (isNowOpen) {
@@ -19,16 +33,41 @@ export const Dialog = ({ isOpen, onClose, size = DialogSizeEnum.Md, children }: 
     onClose();
   };
 
+  // No page reload, and no second request while the first runs.
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isPending) {
+      return;
+    }
+    onSubmit?.(event);
+  };
+
+  const content = onSubmit === undefined ? children : (
+    <form
+      onSubmit={submit}
+      className={styles.form}
+    >
+      {children}
+    </form>
+  );
+
   return (
     <ModalOverlay
       isOpen={isOpen}
       onOpenChange={changeOpen}
-      isDismissable
+      isDismissable={canDismiss}
+      isKeyboardDismissDisabled={!canDismiss}
       className={styles.overlay}
     >
       <Modal className={styles.root({ size })}>
-        <AriaDialog className={styles.dialog}>
-          {children}
+        <AriaDialog
+          {...data}
+          ref={ref}
+          className={styles.dialog}
+        >
+          <DialogStateContext value={{ isDismissable: canDismiss }}>
+            {content}
+          </DialogStateContext>
         </AriaDialog>
       </Modal>
     </ModalOverlay>

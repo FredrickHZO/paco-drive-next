@@ -1,5 +1,5 @@
-import { Button, Dialog, DialogSizeEnum, Heading, Stack, Text, TextField } from "@paco/ui";
-import { type FormEvent, useState } from "react";
+import { Button, Dialog, Heading, Stack, Text, TextField } from "@paco/ui";
+import { useState } from "react";
 import * as styles from "../buttons/Buttons.css";
 
 const WAIT_MS = 2000;
@@ -9,12 +9,14 @@ export const Dialogs = () => {
   const [open, setOpen] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [renamed, setRenamed] = useState(0);
+  const [isRenaming, setIsRenaming] = useState(false);
   const [name, setName] = useState("Holidays 2026");
   const [nameErrors, setNameErrors] = useState<string[]>([]);
 
   const close = () => {
     setOpen(null);
     setIsDeleting(false);
+    setIsRenaming(false);
   };
 
   const remove = () => {
@@ -22,15 +24,15 @@ export const Dialogs = () => {
     window.setTimeout(close, WAIT_MS);
   };
 
-  const rename = (event: FormEvent) => {
-    event.preventDefault();
+  const rename = () => {
     if (name === "") {
       setNameErrors(["Write a name"]);
       return;
     }
     setNameErrors([]);
+    setIsRenaming(true);
     setRenamed((count) => count + 1);
-    close();
+    window.setTimeout(close, WAIT_MS);
   };
 
   return (
@@ -47,7 +49,7 @@ export const Dialogs = () => {
 
       <Text>{`Renamed ${renamed} times (Enter in the field submits)`}</Text>
 
-      <Dialog isOpen={open === "sm"} onClose={close} size={DialogSizeEnum.Sm}>
+      <Dialog isOpen={open === "sm"} onClose={close} size="sm" isPending={isDeleting} data-testid="confirm">
         <Dialog.Header title="Delete for good?" context="Holidays 2026" closeLabel="Close" />
         <Dialog.Body>
           <Text>It cannot be restored.</Text>
@@ -58,20 +60,18 @@ export const Dialogs = () => {
         </Dialog.Actions>
       </Dialog>
 
-      <Dialog isOpen={open === "md"} onClose={close}>
+      <Dialog isOpen={open === "md"} onClose={close} onSubmit={rename} isPending={isRenaming}>
         <Dialog.Header title="Rename" context="Holidays 2026" closeLabel="Close" />
-        <form onSubmit={rename}>
-          <Dialog.Body>
+        <Dialog.Body>
             <TextField label="Name" value={name} onChange={setName} isRequired errors={nameErrors} autoFocus />
-          </Dialog.Body>
-          <Dialog.Actions>
+        </Dialog.Body>
+        <Dialog.Actions>
             <Button kind="secondary" size="lg" onPress={close}>Cancel</Button>
-            <Button size="lg" type="submit">Rename</Button>
-          </Dialog.Actions>
-        </form>
+            <Button size="lg" type="submit" isPending={isRenaming}>Rename</Button>
+        </Dialog.Actions>
       </Dialog>
 
-      <Dialog isOpen={open === "lg"} onClose={close} size={DialogSizeEnum.Lg}>
+      <Dialog isOpen={open === "lg"} onClose={close} size="lg">
         <Dialog.Header title="30 names were changed" closeLabel="Close" />
         <Dialog.Body>
           <Stack gap={3}>

@@ -502,8 +502,8 @@ not look heavy.
     button stays pressed while the menu is open.
   - **Opening:** fades in over 240ms without moving; with reduced motion it appears at once.
   - **Item:** an optional 16px icon on the left, the text, an optional shortcut on the right in `text-secondary`. A
-    danger item under the pointer or the keyboard fills crimson with white text, as in Carbon; the keyboard ring stays
-    the accent, as in Carbon.
+    danger item (`kind="danger"`) under the pointer or the keyboard fills crimson with white text, as in Carbon;
+    the keyboard ring stays the accent, as in Carbon.
   - **Separator:** a 1px gray 20 line (`border-subtle-01`) between two groups of items.
   - **Phones:** the same menu, with 48px items.
   - **Behaviour:** a click, Enter, Space or Down on the button opens it; the arrows move, Enter or a click runs the
@@ -533,7 +533,8 @@ not look heavy.
     Paco Drive uses S for confirmations and M for the rest. On phones every size is full width, as tall as its content.
   - **Long content:** only the content scrolls; the title and the buttons stay in place.
   - **Opening:** fades in and rises 16px in 240ms with the standard curve; with reduced motion it appears at once.
-  - **Closing:** Esc, the × and a click on the scrim close without changes.
+  - **Closing:** Esc, the × and a click on the scrim close without changes, unless the dialog is pending or must be
+    answered (`isDismissable={false}`).
   - **Context:** an optional line in label-01, gray, above the title, naming what the dialog acts on.
   - **Look:** white, not gray 10 as in Carbon, so the gray fields keep their look; the dialog shadow over a scrim of
     ink at 50% (`overlay`).
@@ -543,11 +544,12 @@ not look heavy.
   - **Buttons:** 48px tall along the bottom edge, sharing its width equally, the main one on the right.
   - **Focus:** on opening, on the first field; in a danger dialog on the secondary button, so Enter never confirms by
     mistake.
-  - **Waiting:** as in Carbon, while the main button waits it and the secondary button are disabled; Esc, the × and
-    the scrim still close.
+  - **Waiting:** while the main button waits (its spinner blocks it), the secondary one is disabled and the dialog is
+    pending (`isPending`): it cannot be dismissed and ignores a second submit, such as Enter pressed twice.
   - **Behaviour:** the caller opens and closes it and composes it from three parts: the header (title, optional
     context, the ×'s tooltip text), the body and the actions (the library's own buttons, laid along the bottom edge).
-    A form may wrap the body and the actions, so Enter submits.
+    With `onSubmit` the dialog is a form itself, so Enter in a field submits it, without reloading the page;
+    `isDismissable={false}` turns Esc, the scrim and the × off together (`size` is `"sm"`, `"md"` or `"lg"`).
 - **Toasts:** dark (#161616), bottom right. They say what happened in one sentence and list only what needs
   attention.
   - **Stays or leaves:** by default errors and warnings stay until closed and the others leave by themselves; a prop

@@ -1,15 +1,16 @@
 import { MenuItem as AriaMenuItem } from "react-aria-components";
+import { plainText } from "../../foundations/props";
 import { Icon } from "../../primitives/icon/Icon";
 import * as styles from "./MenuItem.css";
 import type { MenuItemProps } from "./MenuItem.props";
 
 // One action: an optional icon, the text, an optional shortcut. Choosing it runs onAction and closes the menu.
-export const MenuItem = ({ children, icon, shortcut, isDanger = false, ...props }: MenuItemProps) => (
+export const MenuItem = ({ children, icon, shortcut, kind = "default", ref, ...props }: MenuItemProps) => (
   <AriaMenuItem
-    textValue={children}
-    onAction={props.onAction}
-    isDisabled={props.isDisabled}
-    className={styles.root({ isDanger })}
+    {...props}
+    ref={ref}
+    textValue={plainText(children)}
+    className={styles.root({ kind })}
   >
     {icon !== undefined &&
       <span className={styles.icon}>

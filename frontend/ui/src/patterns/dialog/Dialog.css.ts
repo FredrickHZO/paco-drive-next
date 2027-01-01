@@ -1,4 +1,4 @@
-import { globalStyle, keyframes, style } from "@vanilla-extract/css";
+import { keyframes, style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 import { media } from "../../foundations/breakpoints";
 import { vars } from "../../foundations/theme.css";
@@ -71,7 +71,9 @@ export const dialog = style({
   outline: "none",
 });
 
-// A form around the body and the actions, so Enter submits, takes no box of its own: the body still scrolls.
-globalStyle(`${dialog} > form`, {
-  display: "contents",
+// The form a dialog with onSubmit makes around its parts lays them out as the dialog does, so the body still scrolls.
+export const form = style({
+  display: "flex",
+  flexDirection: "column",
+  minHeight: 0,
 });

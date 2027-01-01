@@ -33,8 +33,8 @@ export const textOf = (node: ReactNode) => {
 // label is only text and numbers, so it always has one.
 export const plainText = (text: LabelText) => textOf(text) ?? "";
 
-// data-* attributes, for tests and analytics; a component forwards them to the element a person presses or types
-// in.
+// data-* attributes, for tests and analytics; a component forwards them to the element its ref reaches, or to the
+// row a person presses where that element is hidden (the public API conventions say which).
 export type DataAttributes = {
   [key: `data-${string}`]: string | undefined;
 };

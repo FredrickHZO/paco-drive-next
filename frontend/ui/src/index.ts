@@ -57,15 +57,15 @@ export { TextField } from "./components/text-field/TextField";
 export type { TextFieldProps, TextFieldType } from "./components/text-field/TextField.props";
 
 export { Dialog } from "./patterns/dialog/Dialog";
-export { DialogSizeEnum } from "./patterns/dialog/Dialog.enums";
-export type { DialogProps } from "./patterns/dialog/Dialog.props";
+export type { DialogProps, DialogSize } from "./patterns/dialog/Dialog.props";
 export type { DialogActionsProps } from "./patterns/dialog/DialogActions.props";
 export type { DialogBodyProps } from "./patterns/dialog/DialogBody.props";
 export type { DialogHeaderProps } from "./patterns/dialog/DialogHeader.props";
 
 export { Menu } from "./patterns/menu/Menu";
 export type { MenuProps } from "./patterns/menu/Menu.props";
-export type { MenuItemProps } from "./patterns/menu/MenuItem.props";
+export type { MenuItemKind, MenuItemProps } from "./patterns/menu/MenuItem.props";
+export type { MenuSeparatorProps } from "./patterns/menu/MenuSeparator.props";
 
 export { Heading } from "./primitives/heading/Heading";
 export type { HeadingLevel, HeadingProps, HeadingSize } from "./primitives/heading/Heading.props";
