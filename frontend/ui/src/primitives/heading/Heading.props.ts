@@ -5,7 +5,7 @@ import type { DataAttributes } from "../../foundations/props";
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
- * How the heading looks, independent of its level. "large-title" is for status pages on wide screens; never a
+ * How the heading looks, independent of its level. "large-title" is for status pages, 28/36 on phones; never a
  * default.
  */
 export type HeadingSize = "display" | "page-title" | "large-title" | "section" | "subsection";

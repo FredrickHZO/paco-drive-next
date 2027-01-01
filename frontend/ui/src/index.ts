@@ -83,6 +83,9 @@ export type { DialogHeaderProps } from "./patterns/dialog/DialogHeader.props";
 export { LinkTile } from "./patterns/link-tile/LinkTile";
 export type { LinkTileProps, LinkTileSize } from "./patterns/link-tile/LinkTile.props";
 
+export { EmptyState } from "./patterns/empty-state/EmptyState";
+export type { EmptyStateProps } from "./patterns/empty-state/EmptyState.props";
+
 export { Menu } from "./patterns/menu/Menu";
 export type { MenuProps } from "./patterns/menu/Menu.props";
 export type { MenuItemKind, MenuItemProps } from "./patterns/menu/MenuItem.props";
@@ -95,6 +98,14 @@ export type { PageHeaderCrumb, PageHeaderCrumbsProps } from "./patterns/page-hea
 export type { PageHeaderMetaProps } from "./patterns/page-header/PageHeaderMeta.props";
 export type { PageHeaderTitleProps } from "./patterns/page-header/PageHeaderTitle.props";
 
+export { SaveBar } from "./patterns/save-bar/SaveBar";
+export type { SaveBarProps, SaveBarStatus } from "./patterns/save-bar/SaveBar.props";
+
+export { SettingsRow } from "./patterns/settings-row/SettingsRow";
+export type { SettingsRowProps } from "./patterns/settings-row/SettingsRow.props";
+export type { SettingsRowControlsProps } from "./patterns/settings-row/SettingsRowControls.props";
+export type { SettingsRowTextProps } from "./patterns/settings-row/SettingsRowText.props";
+
 export { SideNav } from "./patterns/side-nav/SideNav";
 export type { SideNavProps } from "./patterns/side-nav/SideNav.props";
 export type { SideNavItemProps } from "./patterns/side-nav/SideNavItem.props";
@@ -102,6 +113,9 @@ export type { SideNavItemProps } from "./patterns/side-nav/SideNavItem.props";
 export type { ActionLink } from "./components/internal/action-links/ActionLinks.props";
 export { Notification } from "./patterns/notification/Notification";
 export type { NotificationKind, NotificationProps } from "./patterns/notification/Notification.props";
+
+export { StatusPage } from "./patterns/status-page/StatusPage";
+export type { StatusPageProps } from "./patterns/status-page/StatusPage.props";
 
 export { createToastQueue } from "./patterns/toast/Toast.state";
 export { ToastRegion } from "./patterns/toast/ToastRegion";

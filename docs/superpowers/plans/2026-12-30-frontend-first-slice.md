@@ -108,6 +108,7 @@ Every component step also adds its section to the gallery, so the owner can try 
 | 17 | `ui/src/patterns/app-frame/`, `app-header/`, `side-nav/`, gallery | The frame: dark header, transfer-line slot, side column with its states | gallery at three widths |
 | 18 | `ui/src/patterns/page-header/`, `link-tile/`, gallery | Page header (crumbs or back link, title, meta, actions) and the folder tile with every state | gallery |
 | 19 | `ui/src/patterns/settings-row/`, `save-bar/`, `empty-state/`, `status-page/`, gallery | Settings rows, the save bar with its four states, empty and status pages | gallery |
+| 19b | every component with text that may not fit, `ui/src/primitives/text/`, `DESIGN.md`, the architecture doc | Wrap or cut: each such component takes `isTruncated`, one line with an ellipsis and the whole text in the library's tooltip, or else it wraps; each keeps today's look as its default; Text moves to the library's tooltip | gallery and dev pages at three widths |
 | 20 | `ui/src/patterns/table/` (Table, parts, props, css), gallery | `Table`: sortable headers, row states, two-line rows on phones | gallery |
 
 ## Part 2: `@paco-drive/core`

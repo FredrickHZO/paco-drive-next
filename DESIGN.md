@@ -297,10 +297,10 @@ titles their calm.
 in the transfer cards, support codes.
 
 ### Hierarchy
-- **Display** (heading-07, 300, 54/64): sign in, wide empty states.
+- **Display** (heading-07, 300, 54/64): sign in.
 - **Page title** (heading-06, 300, 42/50): the open folder, Transfers, Trash, Links; on phones heading-04 (28/36) on
   one line, cut with an ellipsis.
-- **Large title** (heading-05, 400, 32/40): status pages on wide screens.
+- **Large title** (heading-05, 400, 32/40): status pages; heading-04 (28/36) on phones.
 - **Section** (heading-03, 400, 20/28): "Folders", "Files", dialog titles.
 - **Compact headings** (600, 16/22 and 14/18): file names in cards. Notification and toast titles are body text in
   600, 14/20, since the text runs on after them.
@@ -398,8 +398,8 @@ not look heavy.
 |---|---|---|
 | Sm | 16px | Inside controls: buttons, fields (password eye, error warning), menu items, chips, sort arrows, table rows |
 | Md | 20px | The frame: dark header, side navigation, folder tiles, notifications and toasts |
-| Lg | 32px | Status pages and empty states on narrow screens, large tiles |
-| Xl | 48px | Status pages and empty states on wide screens |
+| Lg | 32px | Empty states, status pages on narrow screens, large tiles |
+| Xl | 48px | Status pages on wide screens |
 
 ## Components
 
@@ -623,11 +623,27 @@ not look heavy.
     title in 600, then the text on the same line, then the actions.
   - **Behaviour:** the app shows and hides it; the × appears only when the app gives it an `onClose`, with the ×'s
     tooltip text. `kind` is `"error"`, `"warning"`, `"success"` or `"info"`, and it is required.
-- **Save bar:** settings pages save on request, not on every key press. When something changes, a full-width bar
-  appears at the bottom with Discard and Save changes side by side (phones too). Four states: "Unsaved changes: …";
+- **Save bar:** settings pages save on request, not on every key press. When something changes, a bar appears at
+  the bottom with Discard and Save changes side by side (phones too). Four states: "Unsaved changes: …";
   "Saving…" (Save pending with its spinner, Discard disabled); "✓ Changes saved" on the success tint, after which
   the bar leaves in 2.5 seconds; "Not saved: <reason>" on the error tint, with Save still available. Leaving the page
   with unsaved changes asks "Discard your changes?".
+  - **Place:** the last thing in the page, held at the bottom of the screen while the page scrolls, so the page keeps
+    room for it; edge to edge on phones and tablets, as wide as the content from lg so the side column stays clear;
+    a gray line above it, a check before "Changes saved". On phones the message above and Discard and Save changes
+    under it, halves of the width.
+  - **Behaviour:** the library's `SaveBar` with `status` `"unsaved"`, `"saving"`, `"saved"` or `"error"` and the
+    app's texts; 2.5 seconds after `"saved"` it calls `onSavedDone` and the app hides it. Asking before the page is
+    left is the app's.
+- **Settings rows:** what the setting is on the left (its name in 600, 16/22, and a gray line on what it does), its
+  controls on the right, one under the other; a narrower text on tablets, the text above the controls on phones.
+  24px above and below, a gray line between two rows. The library's `SettingsRow` with `.Text` and `.Controls`.
+- **Empty states:** one 32px icon in gray, a title (heading-03, 20/28), a line on what to do and one action, flush
+  left, 80px under what is above. No illustration. The library's `EmptyState`.
+- **Status pages:** a page that is only a status (not found, an error, the server out of reach): a 48px icon (32px on
+  phones), a title (heading-05, 32/40; heading-04, 28/36, on phones), the reason and what to do, a code in Plex Mono
+  when there is one, and the way out; flush left, 80px under the top of the content. The library's `StatusPage`,
+  inside the frame's content; for the server out of reach, a frame with the header alone.
 - **Account menu:** avatar, name, username, space used, then My account, Appearance, Language, Administration
   (admin only) and Sign out.
 - **Preview:** full screen on #161616. A top bar carries name, details, position, Download, Share link, Details and
