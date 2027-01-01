@@ -1,12 +1,7 @@
-// One entry of a list to choose from.
-export type ListOption = {
-  value: string;
-  label: string;
-  isDisabled?: boolean;
-};
+import type { SelectOption } from "../../select/Select.props";
 
-export type ListBoxProps = {
-  options: ListOption[];
+export interface ListBoxProps {
+  options: SelectOption[];
   // Several choices: a checkbox before each item instead of the bold text and the tick.
   isMultiple?: boolean;
-};
+}

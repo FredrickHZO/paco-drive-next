@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Heading, Multiselect, Select, Stack, Text } from "@paco/ui";
 import * as styles from "../text-fields/TextFields.css";
 
-const LANGUAGES = [
-  { value: "en", label: "English" },
-  { value: "it", label: "Italiano" },
+type Language = { value: string; label: string; speakers: number };
+
+const LANGUAGES: Language[] = [
+  { value: "en", label: "English", speakers: 1500 },
+  { value: "it", label: "Italiano", speakers: 68 },
 ];
 
 const COUNTRIES = [
@@ -12,18 +14,24 @@ const COUNTRIES = [
   "Latvia", "Lithuania", "Malta", "Netherlands", "Portugal", "Slovakia", "Slovenia", "Spain",
 ].map((country) => ({ value: country.toLowerCase(), label: country, isDisabled: country === "Malta" }));
 
+type Country = (typeof COUNTRIES)[number];
+
 const LONG_NAMES = [
   { value: "bih", label: "Bosnia and Herzegovina" },
   { value: "mk", label: "Republic of North Macedonia" },
   { value: "gb", label: "United Kingdom of Great Britain and Northern Ireland" },
 ];
 
+const pick = (values: string[]) => COUNTRIES.filter((country) => values.includes(country.value));
+
 export const Selects = () => {
-  const [language, setLanguage] = useState<string | null>("en");
-  const [country, setCountry] = useState<string | null>(null);
-  const [visits, setVisits] = useState<string[]>(["italy", "spain", "france"]);
+  const [language, setLanguage] = useState<Language | null>(LANGUAGES[0] ?? null);
+  const [country, setCountry] = useState<Country | null>(null);
+  const [visits, setVisits] = useState<Country[]>(pick(["italy", "spain", "france"]));
 
   const countryErrors = country === null ? ["Choose a country"] : [];
+  // A choice rebuilt from elsewhere (a server, a URL): a new object with the same value is still the chosen one.
+  const rebuilt = { value: "it", label: "Italiano", speakers: 68 };
 
   return (
     <Stack gap={6}>
@@ -38,10 +46,11 @@ export const Selects = () => {
             options={LANGUAGES}
             value={language}
             onChange={setLanguage}
+            data-testid="language"
           />
 
-          <Text>
-            {`Held by the page: ${language ?? "none"}`}
+          <Text data-testid="held-language">
+            {`Held by the page: ${language === null ? "none" : `${language.label}, ${language.speakers}M speakers`}`}
           </Text>
         </Stack>
 
@@ -57,9 +66,9 @@ export const Selects = () => {
         />
 
         <Select
-          label="Disabled"
+          label="Disabled, a rebuilt object"
           options={LANGUAGES}
-          defaultValue="it"
+          defaultValue={rebuilt}
           isDisabled
         />
 
@@ -73,15 +82,15 @@ export const Selects = () => {
             helpText="Chips: two show, the rest fold into +N"
           />
 
-          <Text>
-            {`Held by the page: ${visits.join(", ") || "none"}`}
+          <Text data-testid="held-visits">
+            {`Held by the page: ${visits.map((visit) => visit.value).join(", ") || "none"}`}
           </Text>
         </Stack>
 
         <Multiselect
           label="Long names"
           options={LONG_NAMES}
-          defaultValue={["bih", "mk", "gb"]}
+          defaultValue={LONG_NAMES}
         />
 
         <Select
@@ -89,11 +98,20 @@ export const Selects = () => {
           options={LANGUAGES}
         />
 
+        <Select
+          label="Stale value"
+          name="stale"
+          options={LANGUAGES}
+          value={{ value: "fr", label: "Français", speakers: 80 }}
+          placeholder="Nothing chosen"
+          data-testid="stale"
+        />
+
         <Multiselect
           label="Count"
           placeholder="None"
           options={COUNTRIES}
-          defaultValue={["austria", "belgium"]}
+          defaultValue={pick(["austria", "belgium"])}
           display="count"
         />
       </div>

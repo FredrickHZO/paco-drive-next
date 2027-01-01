@@ -36,7 +36,7 @@ export { ChipGroup } from "./components/chip-group/ChipGroup";
 export type { ChipGroupOption, ChipGroupProps } from "./components/chip-group/ChipGroup.props";
 
 export { Multiselect } from "./components/multiselect/Multiselect";
-export type { MultiselectProps } from "./components/multiselect/Multiselect.props";
+export type { MultiselectDisplay, MultiselectProps } from "./components/multiselect/Multiselect.props";
 
 export { NumberField } from "./components/number-field/NumberField";
 export type { NumberFieldProps } from "./components/number-field/NumberField.props";
@@ -48,8 +48,7 @@ export { SwatchPicker } from "./components/swatch-picker/SwatchPicker";
 export type { SwatchOption, SwatchPickerProps } from "./components/swatch-picker/SwatchPicker.props";
 
 export { Select } from "./components/select/Select";
-export type { SelectProps } from "./components/select/Select.props";
-export type { ListOption } from "./components/internal/list-box/ListBox.props";
+export type { SelectOption, SelectProps } from "./components/select/Select.props";
 
 export { Switch } from "./components/switch/Switch";
 export type { SwitchProps } from "./components/switch/Switch.props";

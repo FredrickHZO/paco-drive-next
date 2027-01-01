@@ -1,10 +1,10 @@
-import type { ListOption } from "../list-box/ListBox.props";
+import type { MultiselectDisplay } from "../../multiselect/Multiselect.props";
+import type { SelectOption } from "../../select/Select.props";
 
-export type SelectionTagsProps = {
+export interface SelectionTagsProps {
   // The chosen options, in the list's order.
-  chosen: ListOption[];
-  // "chips": one tag per choice, past the limit a "+N"; "count": one tag with the number.
-  display: "chips" | "count";
+  chosen: SelectOption[];
+  display: MultiselectDisplay;
   chipLimit: number;
   placeholder?: string;
-};
+}

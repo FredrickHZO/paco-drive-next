@@ -458,9 +458,11 @@ not look heavy.
   taken back by unticking it): one tag per choice (the default), past a limit (2 by default) the others fold into a
   "+N" ink tag; or a single ink tag with the count. The list shows at most eight items, then scrolls; it opens above the field when there is no room
   below. In the box the warning comes before the chevron, and a click anywhere on the box opens the list. Behaviour:
-  the caller passes the options (value, text, disabled) and may hold the choice (none is allowed; a placeholder then
-  shows); a click, Enter, Space or Down opens the list; the arrows move, Enter chooses, Esc or a click outside closes;
-  typing a letter jumps to the matching item.
+  the caller passes its own objects as options (each with a value, a text and optionally disabled, plus anything
+  else) and gets the chosen objects back; it may hold the choice (none is allowed; a placeholder then shows); a
+  chosen object is recognised by its value, so one rebuilt from a server still matches, and a value that is not
+  among the options counts as no choice; a click, Enter, Space or Down opens the list; the arrows move, Enter chooses,
+  Esc or a click outside closes; typing a letter jumps to the matching item.
 - **Chip:** a 24px pill for a choice the person made. Two kinds, each with button-like states:
   - **Removable:** only the × is a control (hover, pressed, focus ring, disabled). Under the pointer its 16px circle
     takes a share of the chip's text colour, 15% on hover and 30% pressed, so the × stands out on every colour, Ink

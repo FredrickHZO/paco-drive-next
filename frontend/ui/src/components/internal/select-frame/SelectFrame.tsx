@@ -30,12 +30,18 @@ export const SelectFrame = ({
   options,
   isMultiple,
   renderValue,
+  triggerRef,
+  triggerData,
 }: SelectFrameProps) => {
   // React Aria would repeat the whole list item here; the box shows what renderValue makes of the chosen values. Its
   // function children are the one way to reach them. The fragment keeps React Aria's own "Select an item" out when
   // there is nothing to show.
   const trigger = (
-    <Button className={styles.trigger}>
+    <Button
+      {...triggerData}
+      ref={triggerRef}
+      className={styles.trigger}
+    >
       <SelectValue className={styles.value}>
         {({ state }) => <>{renderValue(valuesOf(state.value))}</>}
       </SelectValue>
