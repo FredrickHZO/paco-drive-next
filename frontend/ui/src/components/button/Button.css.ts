@@ -1,3 +1,4 @@
+import { createVar, fallbackVar } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 import { media } from "../../foundations/breakpoints";
 import {
@@ -10,6 +11,12 @@ import {
 } from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
+
+/**
+ * A ghost button's hover gray, set by a layer that is itself grayed under the pointer, such as a table's row, so the
+ * button's hover still shows on it.
+ */
+export const ghostHoverVar = createVar();
 
 /**
  * The label sits left at the same distance whatever the size; the right side keeps room for the icon, so the width
@@ -30,6 +37,8 @@ export const root = recipe({
     borderRadius: vars.radius.none,
     textAlign: "left",
     cursor: "pointer",
+    // Our own ring only, for the keyboard: not the browser's, as when focus comes back after a menu closed.
+    outline: "none",
     selectors: {
       [stateSelector.focusVisible]: focusRing.accent,
       [stateSelector.pending]: pendingCursor,
@@ -86,7 +95,7 @@ export const root = recipe({
         background: "transparent",
         color: vars.color.accent.interactive,
         selectors: {
-          [stateSelector.hovered]: { background: vars.color.state.hover },
+          [stateSelector.hovered]: { background: fallbackVar(ghostHoverVar, vars.color.state.hover) },
           [stateSelector.pressed]: { background: vars.color.layerActive01 },
           [stateSelector.disabled]: {
             background: "transparent",

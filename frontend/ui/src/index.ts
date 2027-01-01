@@ -26,6 +26,8 @@ export { Multiselect } from "./components/multiselect/Multiselect";
 export type { MultiselectDisplay, MultiselectProps } from "./components/multiselect/Multiselect.props";
 export { NumberField } from "./components/number-field/NumberField";
 export type { NumberFieldProps } from "./components/number-field/NumberField.props";
+export { ProgressBar } from "./components/progress-bar/ProgressBar";
+export type { ProgressBarProps, ProgressBarSize } from "./components/progress-bar/ProgressBar.props";
 export { SegmentedControl } from "./components/segmented-control/SegmentedControl";
 export type { SegmentedControlProps, SegmentedOption } from "./components/segmented-control/SegmentedControl.props";
 export { Select } from "./components/select/Select";
@@ -92,9 +94,19 @@ export type { SideNavItemProps } from "./patterns/side-nav/SideNavItem.props";
 export { StatusPage } from "./patterns/status-page/StatusPage";
 export type { StatusPageProps } from "./patterns/status-page/StatusPage.props";
 
-export { createToastQueue } from "./patterns/toast/Toast.state";
-export { ToastRegion } from "./patterns/toast/ToastRegion";
-export type { ToastChanges, ToastContent, ToastKind, ToastQueue, ToastRegionProps } from "./patterns/toast/ToastRegion.props";
+export { Table } from "./patterns/table/Table";
+export type {
+  TableColumn,
+  TableColumnAlign,
+  TableColumnImportance,
+  TableProps,
+  TableSelectionMode,
+  TableSort,
+  TableSortDirection,
+} from "./patterns/table/Table.props";
+export { ToastRegion } from "./patterns/toast-region/ToastRegion";
+export type { ToastChanges, ToastContent, ToastKind, ToastQueue, ToastRegionProps } from "./patterns/toast-region/ToastRegion.props";
+export { createToastQueue } from "./patterns/toast-region/ToastRegion.state";
 
 export { Heading } from "./primitives/heading/Heading";
 export type { HeadingLevel, HeadingProps, HeadingSize } from "./primitives/heading/Heading.props";

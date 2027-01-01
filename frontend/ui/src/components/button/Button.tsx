@@ -5,14 +5,14 @@ import { Icon } from "../../primitives/icon/Icon";
 import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import { Tooltip } from "../../primitives/internal/tooltip/Tooltip";
 import { Spinner } from "../../primitives/spinner/Spinner";
-import { ActionPendingContext } from "./Button.context";
+import { ActionPendingContext, ButtonSizeContext } from "./Button.context";
 import * as styles from "./Button.css";
 import type { ButtonProps } from "./Button.props";
 
 /** The ref and the data-* attributes reach the button itself, inside the tooltip of an icon-only one. */
 export const Button = ({
   kind = "primary",
-  size = "lg",
+  size,
   surface,
   isTruncated = false,
   icon,
@@ -22,6 +22,8 @@ export const Button = ({
 }: ButtonProps) => {
   const iconOnly = label !== undefined;
   const isActionPending = useContext(ActionPendingContext);
+  const placeSize = useContext(ButtonSizeContext);
+  const shownSize = size ?? placeSize;
   const shownSurface = useSurface(surface);
   // Left unset unless the pending action decides, so a React Aria parent can still disable the button.
   const isDisabled = isActionPending && !props.isPending ? true : props.isDisabled;
@@ -31,7 +33,7 @@ export const Button = ({
       {...props}
       isDisabled={isDisabled}
       aria-label={label}
-      className={styles.root({ kind, size, surface: shownSurface, iconOnly })}
+      className={styles.root({ kind, size: shownSize, surface: shownSurface, iconOnly })}
     >
       <OverflowText isTruncated={isTruncated}>
         {children}

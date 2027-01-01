@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Checkbox, Heading, Stack, Text, TextField } from "@paco/ui";
+import { useState } from "react";
 import * as styles from "./TextFields.css";
 
 const NAME_RULE = "A name cannot contain : or end with a dot";

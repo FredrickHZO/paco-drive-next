@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Heading, NumberField, Stack, Text } from "@paco/ui";
+import { useState } from "react";
 import * as styles from "../text-fields/TextFields.css";
 
 const DECIMALS = { minimumFractionDigits: 1, maximumFractionDigits: 2 };

@@ -1,5 +1,5 @@
-import { type FocusEvent, type PointerEvent, useEffect, useRef } from "react";
-import { mergeProps, useFocusWithin, useTooltipTrigger } from "react-aria";
+import { type PointerEvent, useEffect, useRef } from "react";
+import { mergeProps, useFocusRing, useFocusWithin, useTooltipTrigger } from "react-aria";
 import { Tooltip as AriaTooltip, Provider, TooltipContext, TooltipTriggerStateContext } from "react-aria-components";
 import { useTooltipTriggerState } from "react-stately";
 import * as styles from "./Tooltip.css";
@@ -42,13 +42,17 @@ export const Tooltip = ({
   const { triggerProps, tooltipProps } = useTooltipTrigger(triggerOptions, state, triggerRef);
 
   // Focus lands on the control inside the wrapper, not on the wrapper itself: watch focus anywhere within it, and open
-  // only for keyboard focus, as React Aria does. The browser says which kind of focus it is at that very moment.
-  const openOnKeyboardFocus = (event: FocusEvent) => {
-    const target = event.target;
-    if (target instanceof Element && target.matches(":focus-visible")) {
-      state.open(true);
+  // only for keyboard focus, as React Aria tells it. Focus coming back after a menu closed from a click is not. Only
+  // the wrapper that holds the focus draws again.
+  const { isFocusVisible, focusProps } = useFocusRing({ within: true });
+  // React Aria's state is a new object on every draw: read through a ref, so only focus arriving opens it.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(() => {
+    if (isFocusVisible && !isDisabled) {
+      stateRef.current.open(true);
     }
-  };
+  }, [isFocusVisible, isDisabled]);
 
   const closeOnBlur = () => {
     state.close(true);
@@ -56,7 +60,6 @@ export const Tooltip = ({
 
   const { focusWithinProps } = useFocusWithin({
     isDisabled,
-    onFocusWithin: openOnKeyboardFocus,
     onBlurWithin: closeOnBlur,
   });
   // Whether it was open when the tap began: React Aria closes it on the press, and the tap then only closes it.
@@ -95,7 +98,7 @@ export const Tooltip = ({
     };
   }, [isTapOpen, state]);
 
-  const wrapperProps = mergeProps(triggerProps, focusWithinProps, {
+  const wrapperProps = mergeProps(triggerProps, focusWithinProps, focusProps, {
     onPointerDownCapture: noteOpen,
     onPointerUp: openOnTap,
   });

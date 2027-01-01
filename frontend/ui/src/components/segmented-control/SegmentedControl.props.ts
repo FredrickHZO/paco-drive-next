@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import type { DataAttributes, FieldProps } from "../../foundations/props";
+import type { DataAttributes, FieldProps, Truncation } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 /**
@@ -28,4 +28,13 @@ export interface SegmentedControlProps<T extends SegmentedOption> extends FieldP
   isReadOnly?: boolean;
   /** The group of segments; the data-* attributes go there too. */
   ref?: Ref<HTMLDivElement>;
+}
+
+/** @internal The props of Segment, a part of the SegmentedControl only. */
+export interface SegmentProps {
+  option: SegmentedOption;
+  /** The control's choice, for a text segment. */
+  isTruncated: Truncation;
+  /** The group's: a disabled icon segment has no tooltip. */
+  isDisabled: boolean;
 }

@@ -1,4 +1,4 @@
-import { Text, Heading, Stack, Tag } from "@paco/ui";
+import { Heading, Stack, Tag, Text } from "@paco/ui";
 import * as styles from "../buttons/Buttons.css";
 
 const COUNT = 12;

@@ -1,10 +1,10 @@
 import type { Key } from "react-aria-components";
-import { Button, Popover, SelectValue } from "react-aria-components";
+import { ListBox as AriaListBox, Button, ListBoxItem, Popover, SelectValue } from "react-aria-components";
 import { Icon } from "../../../primitives/icon/Icon";
+import { OverflowText } from "../../../primitives/internal/overflow-text/OverflowText";
 import { FieldFrame } from "../field-frame/FieldFrame";
-import { ListBox } from "../list-box/ListBox";
 import * as styles from "./SelectFrame.css";
-import type { SelectFrameProps } from "./SelectFrame.props";
+import type { ListBoxProps, SelectFrameProps } from "./SelectFrame.props";
 
 // React Aria holds one key, none, or a list; the options' values are strings.
 const valuesOf = (value: Key | null | readonly Key[]) => {
@@ -16,6 +16,35 @@ const valuesOf = (value: Key | null | readonly Key[]) => {
   }
   return [String(value)];
 };
+
+/** The list a select or a multiselect opens. The field around it holds the choices; this only shows them. */
+const ListBox = ({ isTruncated, options, isMultiple = false }: ListBoxProps) => (
+  <AriaListBox className={styles.listBox}>
+    {options.map((option) =>
+      <ListBoxItem
+        key={option.value}
+        id={option.value}
+        textValue={option.label}
+        isDisabled={option.isDisabled}
+        className={styles.listBoxItem({ isMultiple })}
+      >
+        {isMultiple &&
+          <span className={styles.listBoxCheckbox} />
+        }
+
+        <OverflowText isTruncated={isTruncated}>
+          {option.label}
+        </OverflowText>
+
+        {!isMultiple &&
+          <span className={styles.listBoxTick}>
+            <Icon name="check" />
+          </span>
+        }
+      </ListBoxItem>
+    )}
+  </AriaListBox>
+);
 
 /**
  * What a select and a multiselect share, inside React Aria's Select: the field frame with a button over the whole

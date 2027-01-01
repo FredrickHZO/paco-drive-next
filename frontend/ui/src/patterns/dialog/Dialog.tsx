@@ -1,10 +1,10 @@
 import type { FormEvent } from "react";
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components";
-import { ActionPendingContext } from "../../components/button/Button.context";
+import { ActionPendingContext, ButtonSizeContext, DEFAULT_BUTTON_SIZE } from "../../components/button/Button.context";
 import { SurfaceContext } from "../../foundations/surface.context";
+import { DialogStateContext } from "./Dialog.context";
 import * as styles from "./Dialog.css";
 import type { DialogProps } from "./Dialog.props";
-import { DialogStateContext } from "./Dialog.context";
 import { DialogActions } from "./DialogActions";
 import { DialogBody } from "./DialogBody";
 import { DialogHeader } from "./DialogHeader";
@@ -74,7 +74,10 @@ export const Dialog = ({
           >
             <DialogStateContext value={{ isDismissable: canDismiss }}>
               <ActionPendingContext value={isPending}>
-                {content}
+                {/* Opened from a table's row, its buttons still take their own size. */}
+                <ButtonSizeContext value={DEFAULT_BUTTON_SIZE}>
+                  {content}
+                </ButtonSizeContext>
               </ActionPendingContext>
             </DialogStateContext>
           </AriaDialog>

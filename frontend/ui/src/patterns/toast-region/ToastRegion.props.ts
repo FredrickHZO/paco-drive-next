@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import type { QueuedToast } from "react-aria-components";
 import type { ActionLink } from "../../components/internal/action-links/ActionLinks.props";
 import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 import type { NotificationKind } from "../notification/Notification.props";
@@ -54,4 +55,18 @@ export interface ToastRegionProps extends DataAttributes {
   visibleCount?: number;
   /** The region at the bottom right; the data-* attributes go there too. */
   ref?: Ref<HTMLDivElement>;
+}
+
+/** @internal The props of Toast, a part of the ToastRegion only. */
+export interface ToastProps {
+  /** React Aria's toast, with its key and its timer. */
+  toast: QueuedToast<ToastContent>;
+  /** The toast's latest content, updates included. */
+  content: ToastContent;
+  /** Past the ones shown, until the person unfolds them. */
+  isFolded: boolean;
+  /** The ×'s tooltip and name, from the region. */
+  closeLabel: string;
+  /** The ×: closes this toast in the queue. */
+  onClose: () => void;
 }

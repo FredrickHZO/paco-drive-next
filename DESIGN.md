@@ -556,6 +556,29 @@ not look heavy.
 - **Tables:** header 48px, 600 weight, ink rule under it. Only the sorted column shows its arrow (up ascending, down
   descending); another sortable column shows a faint arrow while pointed at; a click sorts, a second click reverses.
   Rows 48px: hover gray, selected highlight, keyboard focus a 2px accent ring around the whole row.
+  - **Behaviour:** `Table` takes its columns as data (`columns`: `id`, `label`, `isRowName` for one of them,
+    `importance`, `isActions`, `isSortable`, `align`, `isNumeric` in Plex Mono at the end, `width`, `isTruncated`, cut
+    by default) and the app's own objects as rows (`rows`, in the order the app sorts them), asking for each one's id
+    (`getRowId`) and what it shows in a column (`renderCell`). `sort` and `onSortChange`; `selectionMode` `"none"`,
+    `"single"` (a round checkbox on each row) or `"multiple"` (a checkbox on each row and one for all), held by the
+    caller or by the table; ids of rows no longer shown stay chosen, as they are the app's to drop; `isRowDisabled`.
+    The first column names the rows when no column says so. A row opens with `getRowHref`, or else with
+    `onRowAction`. Column ids may be typed (`TableColumn<"name" | "size">`). A button in a cell is
+    small (32px), so it fits the row; its hover is gray 30 on a row already gray.
+  - **Details:** `renderDetail` puts what the app gives under a row, across every column: any content, such as a
+    message, tags or a progress bar. A detail is part of its row: no checkbox, not chosen, opened or hovered, no
+    padding and no rule between it and its row; it takes only the room of what it holds. The library knows nothing
+    of what a detail means.
+  - **Narrow:** nothing is lost, and the API names no screen. Below md the header becomes a bar in the header's
+    own look (48px, the accent layer gray, the ink rule): the checkbox that chooses all, with several rows to choose;
+    with sortable columns, the column sorted by with a chevron, which opens a menu of every sortable column, and the
+    arrow, which reverses the order (`sortLabel` and `reverseSortLabel` are its texts). Rows become two lines of
+    64px from what each column is: its `importance` puts "primary" values on the first line, "secondary" ones on
+    the gray second line (each line's values joined by " · "), and leaves "optional" columns out; the column with
+    `isActions`, one per table, sits at the end over both lines. By default the column that names the row
+    (`isRowName`) is primary and the others secondary.
+  - **Colours:** the hover gray only on rows not chosen; a chosen row keeps its highlight under the pointer. No row
+    has a ring but the keyboard's.
 - **Page header:** the crumbs (14px links in the accent's link colour, gray "/" between them, the page itself last
   in ink), the title, a gray line about the page, and the actions on the right, level with the bottom of the text,
   8px apart. On phones the crumbs give way to one link back to the place above ("‹ Family photos") and the actions
@@ -575,6 +598,12 @@ not look heavy.
   percentage in the size column.
 - **File grid:** square thumbnails (or type icons) with name and size below. Selected cells show an accent ring and a
   filled check.
+- **Progress bar:** a bar filled in the accent over its gray track (`progress-track`), from 0 to 100; on a dark
+  surface white over #3d3d3d. 4px (`size` `"sm"`, the default) or 8px (`"md"`). Above it, when given, a label on the
+  left (label-01, secondary) and the value on the right (Plex Mono, such as "34%"), 8px above the bar. Indeterminate,
+  a quarter of the track sweeps across in 1.4s; with reduced motion the track is filled and still. It fills the width
+  it is given: a table's detail row, a toast, a tile. `ProgressBar` with `value` or `isIndeterminate`, `label`,
+  `valueText`, `size`.
 - **Transfer line and band:** a 4px line filled with the total progress. A red tick at its end means a failure and a
   yellow fill means paused. On hover it unrolls to 28px. Opening it shows the band: a summary card (big percentage and
   facts) and white transfer cards, each 104px with the same structure, failures in the error colours. The band shows

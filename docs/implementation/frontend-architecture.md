@@ -119,14 +119,15 @@ component with a blank line between groups. The library declares no enums: its v
 the props file (see the public API conventions), which the styles import as types. The only other files a component
 may have are the data it draws, `Icon.paths.ts`; a context, either one the patterns around it provide,
 `Button.context.ts` (a dialog's pending action disables its other buttons), or one a compound component gives its
-parts, `Dialog.context.ts`; and the state it keeps outside React, `Toast.state.ts` (the queue an app makes once and
-shows toasts from).
+parts, `Dialog.context.ts`; and the state it keeps outside React, `ToastRegion.state.ts` (the queue an app makes
+once and shows toasts from).
 
 **Private building blocks** (`ui/src/components/internal/`) follow the same recipe. Such a block owns the root element
 and every class it styles, and receives the rest as children, so no class crosses from one folder to another. It is
 never exported from `index.ts`.
 
-- **One component per file, named exports only,** never `export default`.
+- **One exported component per file, named exports only,** never `export default`. A part truly internal to it,
+  used nowhere else, may live in the same file, unexported; its props, CSS and enums stay in their own files.
 - **Props live in their own file,** with every type that composes them, so the component file holds only the
   component. React Aria props are picked by name (`Pick<AriaButtonProps, "onPress" | "isDisabled" | …>`), never
   copied and never inherited wholesale: every prop a component offers is written in its props file, and a new one is
@@ -140,8 +141,8 @@ never exported from `index.ts`.
   in the public API conventions below.
 - **Placeholders never carry needed information:** their colour is the low-contrast placeholder token of `DESIGN.md`,
   so anything a person needs goes in the label or the helper text.
-- **No component is defined inside another component's file,** pages included: each has its own folder and is
-  imported.
+- **A component used by others has its own folder** and is imported, pages included; only parts internal to one
+  component share its file.
 
 ### Patterns are compound components
 
@@ -179,8 +180,12 @@ repeats are parts:
 ```
 
 The same goes for `PageHeader` (`.Crumbs`, `.Title`, `.Meta`, `.Actions`), `SettingsRow` (`.Text`, `.Controls`),
-`AppFrame` (`.Header`, `.Side`, `.Content`) and `Table`, and for the layout components `Stack` and `Grid`
-(`.Item`). Parts live in the component's folder, one file each, and are attached to the component in its own file.
+`AppFrame` (`.Header`, `.Side`, `.Content`), and for the layout components `Stack` and `Grid` (`.Item`). Public
+parts live in the component's folder, one file each, and are attached to the component in its own file.
+
+A component whose content is a list of the app's objects takes them as data, as the standard libraries do:
+`Table` takes `columns` and `rows`, asks for each row's id (`getRowId`) and draws a cell with `renderCell`. The
+component then knows every column and row itself, so nothing has to be read back from React Aria's collection.
 
 ### Pages compose, they do not style
 
@@ -525,7 +530,7 @@ export enum SortFieldEnum {
 
 - a component folder without `Name.tsx`, or with a file that does not belong to it;
 - a page outside its own folder, or not named `<Name>Page.tsx`;
-- more than one component in a file, or a `function` declaration;
+- more than one exported component in a file, or a `function` declaration;
 - an enum outside an `.enums.ts` file, or an enum not named `…Enum`;
 - a folder name that is not kebab-case;
 - in `ui/src`, an app's domain word or an app concern (routing, fetching, persistence, translation), comments

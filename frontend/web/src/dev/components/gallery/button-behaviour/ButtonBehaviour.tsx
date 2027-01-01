@@ -1,9 +1,9 @@
-import { useState } from "react";
 import {
   Button,
   Stack,
   Text,
 } from "@paco/ui";
+import { useState } from "react";
 import * as styles from "../buttons/Buttons.css";
 
 const FAKE_SERVER_MS = 2000;

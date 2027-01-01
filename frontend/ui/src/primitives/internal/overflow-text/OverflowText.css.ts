@@ -36,6 +36,10 @@ export const text = style([
     overflow: "hidden",
     textOverflow: "ellipsis",
     overflowWrap: "anywhere",
+    selectors: {
+      // Alone in its row it takes the whole of it, so the text follows the alignment around it, such as a cell's.
+      "&:only-child": { flexGrow: 1 },
+    },
   },
 ]);
 

@@ -1,7 +1,7 @@
 import {
   Heading,
-  Icon,
   type HeadingSize,
+  Icon,
   Stack,
   Text,
   type TextSize,

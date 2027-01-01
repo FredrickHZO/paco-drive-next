@@ -14,7 +14,7 @@ type AriaPickedButtonProps = Pick<AriaButtonProps, "onPress" | "isDisabled" | "i
 interface CommonButtonProps extends AriaPickedButtonProps, DataAttributes {
   /** "primary" by default. */
   kind?: ButtonKind;
-  /** "lg" by default, the size phones always use. */
+  /** "lg" by default, the size every button takes below md; "sm" in a table's rows. */
   size?: ButtonSize;
   /** Wrap or cut, as Truncation says. Wrapping by default, for its label: a label is read whole. */
   isTruncated?: Truncation;

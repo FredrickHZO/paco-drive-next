@@ -9,12 +9,14 @@ import { Grids } from "../../components/gallery/grids/Grids";
 import { Icons } from "../../components/gallery/icons/Icons";
 import { Notifications } from "../../components/gallery/notifications/Notifications";
 import { NumberFields } from "../../components/gallery/number-fields/NumberFields";
+import { ProgressBars } from "../../components/gallery/progress-bars/ProgressBars";
 import { Segmented } from "../../components/gallery/segmented/Segmented";
 import { Selects } from "../../components/gallery/selects/Selects";
 import { Spacing } from "../../components/gallery/spacing/Spacing";
 import { Spinners } from "../../components/gallery/spinners/Spinners";
 import { Swatches } from "../../components/gallery/swatches/Swatches";
 import { Switches } from "../../components/gallery/switches/Switches";
+import { Tables } from "../../components/gallery/tables/Tables";
 import { Tags } from "../../components/gallery/tags/Tags";
 import { TextFields } from "../../components/gallery/text-fields/TextFields";
 import { Toasts } from "../../components/gallery/toasts/Toasts";
@@ -40,6 +42,8 @@ export const GalleryPage = () => (
       <Icons />
 
       <Spinners />
+
+      <ProgressBars />
 
       <Buttons />
 
@@ -68,6 +72,8 @@ export const GalleryPage = () => (
       <Toasts />
 
       <Menus />
+
+      <Tables />
     </Stack>
   </main>
 );

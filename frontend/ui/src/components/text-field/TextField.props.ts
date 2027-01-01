@@ -2,7 +2,7 @@ import type { Ref } from "react";
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
 import type { DataAttributes, FieldProps } from "../../foundations/props";
 
-/** Each is the HTML input type, so phones show the matching keyboard. */
+/** Each is the HTML input type, so a touch screen shows the matching keyboard. */
 export type TextFieldType = "text" | "password" | "email" | "url" | "tel" | "search";
 
 // The React Aria props this field offers; add a name here when a new one is needed.

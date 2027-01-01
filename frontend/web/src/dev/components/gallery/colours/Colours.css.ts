@@ -1,5 +1,5 @@
-import { style, styleVariants } from "@vanilla-extract/css";
 import { vars } from "@paco/ui";
+import { style, styleVariants } from "@vanilla-extract/css";
 
 type TokenTree = { [key: string]: string | TokenTree };
 

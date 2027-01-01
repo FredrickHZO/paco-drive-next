@@ -11,7 +11,7 @@ export interface GridItemProps extends DataAttributes {
   /**
    * At every width or per breakpoint, such as `{ sm: "full", lg: 3 }`. 1 by default. A number is cut to the grid's
    * columns when it has fewer (`span={2}` on one column takes that one); "full" takes the whole row whatever the
-   * count, such as a page's side column on a phone's 4 columns.
+   * count, such as a page's side column on 4 columns below md.
    */
   span?: Responsive<GridSpan>;
   /**

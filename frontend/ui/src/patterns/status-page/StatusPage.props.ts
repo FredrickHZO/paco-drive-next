@@ -3,7 +3,7 @@ import type { DataAttributes, LabelText, Truncation } from "../../foundations/pr
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 export interface StatusPageProps extends DataAttributes {
-  /** 48px on wide screens, 32px on phones. */
+  /** 48px, 32px below md. */
   icon: IconName;
   /** What happened, the page's one h1. */
   title: LabelText;

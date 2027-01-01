@@ -298,11 +298,13 @@ const checkAgnostic = (file, source) => {
 
 const checkComponentFile = (file, code) => {
   const components = code.match(COMPONENT_DECLARATION) ?? [];
+  // A file exports one component; parts truly internal to it may live beside it, unexported.
+  const exported = components.filter((declaration) => declaration.trimStart().startsWith("export"));
   const inlineStyles = code.match(INLINE_STYLE) ?? [];
   const runtimeStyles = code.match(RUNTIME_STYLE) ?? [];
 
-  if (components.length > 1) {
-    report(file, `${components.length} components in one file: give each its own folder`);
+  if (exported.length > 1) {
+    report(file, `${exported.length} exported components in one file: give each its own folder`);
   }
   for (const match of code.matchAll(STYLE_IMPORT)) {
     const { binding } = match.groups;
@@ -419,6 +421,8 @@ const EXPORT_LIST = /export\s+(?:type\s+)?\{(?<names>[^}]+)\}\s+from\s+["'](?<sp
 // Any form: `import type { X }`, `import { type X }`, `import { a, type X }`, and an enum used as a type.
 const LIBRARY_IMPORT = /import\s+(?:type\s+)?\{(?<names>[^}]+)\}\s+from\s+["'](?<specifier>\.[^"']+)["']/g;
 const DECLARED_EXPORT = /^\s*export\s+(?:type|interface)\s+(?<name>\w+)/gm;
+// The props of a part internal to one component sit in its props file, tagged @internal in their JSDoc, unexported.
+const INTERNAL_DECLARATION = /@internal\b[^/]*\*\/\s*export\s+(?:type|interface)\s+(?<name>\w+)/g;
 const TYPE_PREFIX = /^type\s+/;
 // A private block's props file may be re-exported for one shared type; its own props stay private.
 const PRIVATE_BLOCKS = "/components/internal/";
@@ -449,14 +453,16 @@ const checkPublicTypes = () => {
     }
   }
   for (const file of propsFiles) {
-    const props = withoutComments(readFileSync(file, "utf8"));
+    const source = readFileSync(file, "utf8");
+    const props = withoutComments(source);
+    const internal = new Set([...source.matchAll(INTERNAL_DECLARATION)].map((match) => match.groups.name));
     const named = [];
     for (const match of props.matchAll(LIBRARY_IMPORT)) {
       named.push(...namesOf(match.groups.names));
     }
     const isPrivateBlock = toPosix(file).includes(PRIVATE_BLOCKS);
     for (const match of props.matchAll(DECLARED_EXPORT)) {
-      if (!isPrivateBlock) {
+      if (!isPrivateBlock && !internal.has(match.groups.name)) {
         named.push(match.groups.name);
       }
     }

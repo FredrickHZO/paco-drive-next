@@ -23,3 +23,12 @@ export interface SelectFrameProps {
   triggerRef?: Ref<HTMLButtonElement>;
   triggerData?: DataAttributes;
 }
+
+/** @internal The props of ListBox, a part of the SelectFrame only. */
+export interface ListBoxProps {
+  /** The field's choice, for each option's name. */
+  isTruncated: Truncation;
+  options: SelectOption[];
+  /** Several choices: a checkbox before each item instead of the bold text and the tick. */
+  isMultiple?: boolean;
+}

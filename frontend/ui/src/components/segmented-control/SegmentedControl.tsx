@@ -1,10 +1,47 @@
-import { RadioGroup } from "react-aria-components";
+import { Radio, RadioGroup } from "react-aria-components";
 import { choiceKey, isInError } from "../../foundations/props";
+import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
+import { Tooltip } from "../../primitives/internal/tooltip/Tooltip";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import { FieldMessages } from "../internal/field-messages/FieldMessages";
-import { Segment } from "../internal/segment/Segment";
 import * as styles from "./SegmentedControl.css";
-import type { SegmentedControlProps, SegmentedOption } from "./SegmentedControl.props";
+import type { SegmentedControlProps, SegmentedOption, SegmentProps } from "./SegmentedControl.props";
+
+/** One segment of a segmented control: its text, or its icon alone with the name as a tooltip. */
+const Segment = ({ option, isDisabled, isTruncated }: SegmentProps) => {
+  const isOptionDisabled = isDisabled || option.isDisabled === true;
+
+  if (option.icon === undefined) {
+    return (
+      <Radio
+        value={option.value}
+        isDisabled={option.isDisabled}
+        className={styles.segment}
+      >
+        <OverflowText isTruncated={isTruncated}>
+          {option.label}
+        </OverflowText>
+      </Radio>
+    );
+  }
+
+  return (
+    <Tooltip
+      label={option.label}
+      isDisabled={isOptionDisabled}
+    >
+      <Radio
+        value={option.value}
+        isDisabled={option.isDisabled}
+        aria-label={option.label}
+        className={styles.segment}
+      >
+        <Icon name={option.icon} />
+      </Radio>
+    </Tooltip>
+  );
+};
 
 /** One choice out of two to four. A radio group underneath, so the arrow keys move the choice. */
 export const SegmentedControl = <T extends SegmentedOption>({

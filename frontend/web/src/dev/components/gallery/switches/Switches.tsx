@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Heading, Stack, Switch, Text } from "@paco/ui";
+import { useState } from "react";
 import * as styles from "../text-fields/TextFields.css";
 
 export const Switches = () => {

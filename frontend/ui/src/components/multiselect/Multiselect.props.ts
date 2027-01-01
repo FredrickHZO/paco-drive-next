@@ -33,3 +33,12 @@ export interface MultiselectProps<T extends SelectOption>
   /** The button that opens the list; the data-* attributes go there too. */
   ref?: Ref<HTMLButtonElement>;
 }
+
+/** @internal The props of SelectionTags, a part of the Multiselect only. */
+export interface SelectionTagsProps {
+  /** The chosen options, in the list's order. */
+  chosen: SelectOption[];
+  display: MultiselectDisplay;
+  chipLimit: number;
+  placeholder?: string;
+}

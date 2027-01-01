@@ -1,7 +1,7 @@
 import type { FormEvent, ReactNode, Ref } from "react";
 import type { DataAttributes } from "../../foundations/props";
 
-/** S 480px for confirmations, M 600px for forms and pickers, L 800px for richer content; full width on phones. */
+/** S 480px for confirmations, M 600px for forms and pickers, L 800px for richer content; full width below md. */
 export type DialogSize = "sm" | "md" | "lg";
 
 /** Opens above the whole page, the app's frame included, wherever it sits in the tree. */

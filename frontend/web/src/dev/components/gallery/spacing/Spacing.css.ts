@@ -1,5 +1,5 @@
-import { styleVariants } from "@vanilla-extract/css";
 import { vars } from "@paco/ui";
+import { styleVariants } from "@vanilla-extract/css";
 
 // One bar per step, as wide as the step.
 export const bar = styleVariants(vars.space, (width) => ({

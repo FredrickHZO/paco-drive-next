@@ -1,5 +1,5 @@
-import { style } from "@vanilla-extract/css";
 import { vars } from "@paco/ui";
+import { style } from "@vanilla-extract/css";
 
 export const grid = style({
   display: "grid",
