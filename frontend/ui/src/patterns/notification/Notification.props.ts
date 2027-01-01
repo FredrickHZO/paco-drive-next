@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import type { ActionLink } from "../../components/internal/action-links/ActionLinks.props";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 
 /** The status a message carries: its bar, its tint and its icon. */
 export type NotificationKind = "error" | "warning" | "success" | "info";
@@ -10,6 +10,10 @@ interface CommonNotificationProps extends DataAttributes {
   kind: NotificationKind;
   /** What happened, in a few words; the text follows it on the same line. */
   title: LabelText;
+  /**
+   * Wrap or cut, as Truncation says. Wrapping by default, for the title and the text together; the links stay after them.
+   */
+  isTruncated?: Truncation;
   /** The rest of the message, running text on the title's line; a block inside it starts a line of its own. */
   children?: ReactNode;
   /** Links right after the text. */

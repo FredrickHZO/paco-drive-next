@@ -1,11 +1,20 @@
 import { MenuItem as AriaMenuItem } from "react-aria-components";
 import { plainText } from "../../foundations/props";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./MenuItem.css";
 import type { MenuItemProps } from "./MenuItem.props";
 
 /** One action: an optional icon, the text, an optional shortcut. Choosing it runs onAction and closes the menu. */
-export const MenuItem = ({ children, icon, shortcut, kind = "default", ref, ...props }: MenuItemProps) => (
+export const MenuItem = ({
+  children,
+  icon,
+  shortcut,
+  kind = "default",
+  isTruncated = false,
+  ref,
+  ...props
+}: MenuItemProps) => (
   <AriaMenuItem
     {...props}
     ref={ref}
@@ -19,7 +28,9 @@ export const MenuItem = ({ children, icon, shortcut, kind = "default", ref, ...p
     }
 
     <span className={styles.label}>
-      {children}
+      <OverflowText isTruncated={isTruncated}>
+        {children}
+      </OverflowText>
     </span>
 
     {shortcut !== undefined &&

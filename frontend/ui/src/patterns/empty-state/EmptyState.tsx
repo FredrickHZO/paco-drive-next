@@ -1,10 +1,20 @@
 import { Heading } from "../../primitives/heading/Heading";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./EmptyState.css";
 import type { EmptyStateProps } from "./EmptyState.props";
 
 /** A place with nothing in it yet: one icon, a title, what to do and an action, flush left, never centred. */
-export const EmptyState = ({ icon, title, titleLevel = 2, children, action, ref, ...data }: EmptyStateProps) => (
+export const EmptyState = ({
+  icon,
+  title,
+  titleLevel = 2,
+  isTruncated = false,
+  children,
+  action,
+  ref,
+  ...data
+}: EmptyStateProps) => (
   <div
     {...data}
     ref={ref}
@@ -20,13 +30,16 @@ export const EmptyState = ({ icon, title, titleLevel = 2, children, action, ref,
     <Heading
       level={titleLevel}
       size="section"
+      isTruncated={isTruncated}
     >
       {title}
     </Heading>
 
     {children !== undefined &&
       <div className={styles.text}>
-        {children}
+        <OverflowText isTruncated={isTruncated}>
+          {children}
+        </OverflowText>
       </div>
     }
 

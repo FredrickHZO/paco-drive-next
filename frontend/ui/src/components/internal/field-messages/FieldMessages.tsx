@@ -1,12 +1,14 @@
 import { Text } from "react-aria-components";
 import { errorLines } from "../../../foundations/props";
+import { OverflowText } from "../../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./FieldMessages.css";
 import type { FieldMessagesProps } from "./FieldMessages.props";
 
 /**
  * The line under a field or a group: the errors, one per line, or else the help. React Aria ties them to the control.
+ * Errors always wrap: an error is read whole.
  */
-export const FieldMessages = ({ helpText, errors }: FieldMessagesProps) => {
+export const FieldMessages = ({ helpText, errors, isTruncated }: FieldMessagesProps) => {
   const lines = errorLines(errors);
 
   if (lines.length > 0) {
@@ -35,7 +37,9 @@ export const FieldMessages = ({ helpText, errors }: FieldMessagesProps) => {
       slot="description"
       className={styles.helpText}
     >
-      {helpText}
+      <OverflowText isTruncated={isTruncated}>
+        {helpText}
+      </OverflowText>
     </Text>
   );
 };

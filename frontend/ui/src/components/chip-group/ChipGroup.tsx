@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Key } from "react-aria-components";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import * as styles from "./ChipGroup.css";
 import type { ChipGroupOption, ChipGroupProps } from "./ChipGroup.props";
@@ -15,6 +16,7 @@ const NOTHING_CHOSEN: never[] = [];
  */
 export const ChipGroup = <T extends ChipGroupOption>({
   label,
+  isTruncated = true,
   value,
   defaultValue = NOTHING_CHOSEN,
   onChange,
@@ -39,7 +41,10 @@ export const ChipGroup = <T extends ChipGroupOption>({
       className={styles.root}
     >
       {label !== undefined &&
-        <FieldLabel label={label} />
+        <FieldLabel
+          label={label}
+          isTruncated={false}
+        />
       }
 
       <TagList className={styles.list}>
@@ -52,7 +57,9 @@ export const ChipGroup = <T extends ChipGroupOption>({
             className={styles.chip({ color: chip.color ?? "gray" })}
           >
             <span className={styles.label}>
-              {chip.label}
+              <OverflowText isTruncated={isTruncated}>
+                {chip.label}
+              </OverflowText>
             </span>
 
             <Button

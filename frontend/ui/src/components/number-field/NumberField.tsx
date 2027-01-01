@@ -19,6 +19,7 @@ export const NumberField = ({
   hasAsterisk,
   optionalText,
   isDisabled = false,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -91,6 +92,7 @@ export const NumberField = ({
       isWheelDisabled
     >
       <FieldFrame
+        isTruncated={isTruncated}
         label={label}
         isRequired={isRequired}
         hasAsterisk={hasAsterisk}

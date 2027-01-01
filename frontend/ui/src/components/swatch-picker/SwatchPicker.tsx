@@ -2,6 +2,7 @@ import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { Radio, RadioGroup } from "react-aria-components";
 import { choiceKey, isInError } from "../../foundations/props";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import { FieldLabel } from "../internal/field-label/FieldLabel";
 import { FieldMessages } from "../internal/field-messages/FieldMessages";
 import * as styles from "./SwatchPicker.css";
@@ -16,6 +17,7 @@ export const SwatchPicker = <T extends SwatchOption>({
   hasAsterisk,
   optionalText,
   isDisabled,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -56,6 +58,7 @@ export const SwatchPicker = <T extends SwatchOption>({
     >
       {label !== undefined &&
         <FieldLabel
+          isTruncated={isTruncated}
           label={label}
           isRequired={isRequired}
           hasAsterisk={hasAsterisk}
@@ -82,7 +85,9 @@ export const SwatchPicker = <T extends SwatchOption>({
               <span className={styles.swatchHighlight} />
             </span>
 
-            {option.label}
+            <OverflowText isTruncated={isTruncated}>
+              {option.label}
+            </OverflowText>
 
             <span className={styles.tick}>
               <Icon name="check" />
@@ -92,6 +97,7 @@ export const SwatchPicker = <T extends SwatchOption>({
       </div>
 
       <FieldMessages
+        isTruncated={isTruncated}
         helpText={helpText}
         errors={errors}
       />

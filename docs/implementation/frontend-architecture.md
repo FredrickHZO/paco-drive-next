@@ -27,8 +27,9 @@ ui/src/
   foundations/   the style foundation: theme.css.ts (tokens), type.css.ts, interaction.ts, breakpoints.ts,
                  accents, base.css.ts; and what Stack and Grid share (layout.ts, layout.css.ts, layout.context.ts)
   primitives/    what everything draws with, using only the foundations: Icon, Spinner, Heading, Text
+    internal/    their private blocks, never exported: the tooltip, the overflow text
   components/    single-purpose controls: Button, TextField, Checkbox…; and LinkProvider, which the app wraps around them
-    internal/    private building blocks of the components, never exported: the tooltip, the field frame…
+    internal/    private building blocks of the components, never exported: the field frame…
   patterns/      compositions of components: Dialog, Menu, Toast, Notification, PageHeader, SettingsRow, LinkTile,
                  Table, SaveBar, EmptyState, StatusPage, AppFrame, AppHeader, SideNav
   layout/        Stack, Grid
@@ -205,6 +206,10 @@ follows them from the start. Each rule says the problem it solves.
   lookup and no cast. The chosen option is recognised by its `value`, not by identity, so an object rebuilt from the
   server still matches. Every component that returns a choice works this way (select, multiselect, segmented control,
   swatch picker, checkbox group, chip group).
+- **A text that may not fit wraps, or is cut with its tooltip:** every such component takes `isTruncated`
+  (`Responsive<boolean>`, one prop for all its texts) with a default that reads right on its own, and draws the text
+  through the private `OverflowText`, the one owner of the rule: one line, an ellipsis, and the whole text in the
+  library's tooltip only while it is cut. A field's value is always one line, as an input's is.
 - **Empty has one meaning per kind of value,** as in the other libraries: text is `""`, never `null` (a native input
   refuses `null` and forms start from `""`); a single choice or a number is `null` (a number field never hands out
   React Aria's `NaN`); several choices are `[]`. `undefined` means "not controlled", as in React. `placeholder` is an

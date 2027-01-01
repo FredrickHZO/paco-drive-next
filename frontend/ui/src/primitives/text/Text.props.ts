@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import type { DataAttributes, Surface } from "../../foundations/props";
+import type { DataAttributes, Surface, Truncation } from "../../foundations/props";
 
 /** Plex Mono for "number": every number a person compares, such as amounts, percentages, codes. */
 export type TextSize = "body" | "body-compact" | "body-large" | "label" | "number";
@@ -23,8 +23,8 @@ export interface TextProps extends DataAttributes {
   surface?: Surface;
   /** "p" by default. */
   as?: TextElement;
-  /** One line, cut with an ellipsis; the whole text shows on hover when it is plain text. Off by default. */
-  isTruncated?: boolean;
+  /** Wrap or cut, as Truncation says. Wrapping by default. */
+  isTruncated?: Truncation;
   children: ReactNode;
   ref?: Ref<HTMLElement>;
 }

@@ -10,9 +10,10 @@ export const root = recipe({
     ...type.label01,
     display: "inline-flex",
     alignItems: "center",
-    height: vars.space["06"],
+    minHeight: vars.space["06"],
+    paddingBlock: vars.space["01"],
     paddingInline: vars.space["03"],
-    // Never wider than its column: a long text is cut with an ellipsis.
+    // Never wider than its column: a long text is cut, or wraps.
     maxWidth: "100%",
     borderRadius: vars.radius.pill,
   },
@@ -22,7 +23,5 @@ export const root = recipe({
 });
 
 export const text = style({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  minWidth: 0,
 });

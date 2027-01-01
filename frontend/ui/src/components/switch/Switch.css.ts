@@ -13,6 +13,7 @@ export const root = style({
 /** What the person clicks: the label, the track and the state text, no wider than they are. */
 export const toggle = style({
   display: "inline-flex",
+  maxWidth: "100%",
   flexDirection: "column",
   alignItems: "flex-start",
   minWidth: 0,

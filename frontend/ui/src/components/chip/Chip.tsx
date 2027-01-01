@@ -1,10 +1,11 @@
 import { ToggleButton } from "react-aria-components";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./Chip.css";
 import type { ChipProps } from "./Chip.props";
 
 /** A choice the person turns on and off, such as a filter. */
-export const Chip = ({ color = "accent", children, ...props }: ChipProps) => (
+export const Chip = ({ color = "accent", isTruncated = true, children, ...props }: ChipProps) => (
   <ToggleButton
     {...props}
     className={styles.root({ color })}
@@ -14,7 +15,9 @@ export const Chip = ({ color = "accent", children, ...props }: ChipProps) => (
     </span>
 
     <span className={styles.label}>
-      {children}
+      <OverflowText isTruncated={isTruncated}>
+        {children}
+      </OverflowText>
     </span>
   </ToggleButton>
 );

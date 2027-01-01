@@ -1,8 +1,10 @@
 import type { ReactNode, Ref } from "react";
-import type { DataAttributes, FieldErrors } from "../../../foundations/props";
+import type { DataAttributes, FieldErrors, Truncation } from "../../../foundations/props";
 
 export interface FieldFrameProps {
   label?: string;
+  /** The field's choice, for its label, help, errors and options. */
+  isTruncated: Truncation;
   /** Off by default. */
   isRequired?: boolean;
   /** On by default. */

@@ -1,9 +1,9 @@
 import type { Key } from "react-aria-components";
 import { Select as AriaSelect } from "react-aria-components";
 import { choiceKeys, isInError } from "../../foundations/props";
-import type { SelectOption } from "../select/Select.props";
 import { SelectFrame } from "../internal/select-frame/SelectFrame";
 import { SelectionTags } from "../internal/selection-tags/SelectionTags";
+import type { SelectOption } from "../select/Select.props";
 import type { MultiselectProps } from "./Multiselect.props";
 
 const DEFAULT_CHIP_LIMIT = 2;
@@ -17,6 +17,7 @@ export const Multiselect = <T extends SelectOption>({
   hasAsterisk,
   optionalText,
   isDisabled = false,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -67,6 +68,7 @@ export const Multiselect = <T extends SelectOption>({
       validationBehavior="aria"
     >
       <SelectFrame
+        isTruncated={isTruncated}
         label={label}
         isRequired={isRequired}
         hasAsterisk={hasAsterisk}

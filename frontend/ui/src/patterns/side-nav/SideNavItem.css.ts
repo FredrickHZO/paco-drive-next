@@ -21,7 +21,8 @@ export const link = recipe({
     gap: vars.space["03"],
     flexGrow: 1,
     minWidth: 0,
-    height: vars.size.navRow,
+    minHeight: vars.size.navRow,
+    paddingBlock: vars.space["03"],
     paddingInline: vars.space["05"],
     color: vars.color.text.secondary,
     textDecoration: "none",
@@ -52,13 +53,10 @@ export const link = recipe({
   },
 });
 
-/** The name gives way first: a long one ends with an ellipsis. */
+/** The name gives way first: a long one is cut, or wraps. */
 export const label = style({
   flexGrow: 1,
   minWidth: 0,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
 });
 
 /** A figure, so in Plex Mono, as every figure a person compares. */

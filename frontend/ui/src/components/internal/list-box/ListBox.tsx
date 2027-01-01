@@ -1,10 +1,11 @@
 import { ListBox as AriaListBox, ListBoxItem } from "react-aria-components";
 import { Icon } from "../../../primitives/icon/Icon";
+import { OverflowText } from "../../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./ListBox.css";
 import type { ListBoxProps } from "./ListBox.props";
 
 /** The list a select or a multiselect opens. The field around it holds the choices; this only shows them. */
-export const ListBox = ({ options, isMultiple = false }: ListBoxProps) => (
+export const ListBox = ({ isTruncated, options, isMultiple = false }: ListBoxProps) => (
   <AriaListBox className={styles.root}>
     {options.map((option) =>
       <ListBoxItem
@@ -18,7 +19,9 @@ export const ListBox = ({ options, isMultiple = false }: ListBoxProps) => (
           <span className={styles.checkbox} />
         }
 
-        {option.label}
+        <OverflowText isTruncated={isTruncated}>
+          {option.label}
+        </OverflowText>
 
         {!isMultiple &&
           <span className={styles.tick}>

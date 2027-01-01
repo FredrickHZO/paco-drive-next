@@ -16,6 +16,7 @@ export const Switch = ({
   hasAsterisk,
   optionalText,
   isDisabled,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -48,6 +49,7 @@ export const Switch = ({
     >
       {label !== undefined &&
         <FieldLabel
+          isTruncated={isTruncated}
           label={label}
           isRequired={isRequired}
           hasAsterisk={hasAsterisk}
@@ -78,6 +80,7 @@ export const Switch = ({
     </AriaSwitch>
 
     <FieldMessages
+      isTruncated={isTruncated}
       helpText={helpText}
       errors={errors}
     />

@@ -48,8 +48,7 @@ export const icon = style({
 });
 
 /**
- * Takes the room left, so the shortcut sits at the right edge. A long text wraps, never cut: an action must be read
- * whole, on phones too, where no tooltip could show it.
+ * Takes the room left, so the shortcut sits at the right edge; a long text wraps, or is cut, as the item says.
  */
 export const label = style({
   flex: 1,

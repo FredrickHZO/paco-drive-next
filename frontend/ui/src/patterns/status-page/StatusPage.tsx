@@ -1,5 +1,6 @@
 import { Heading } from "../../primitives/heading/Heading";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./StatusPage.css";
 import type { StatusPageProps } from "./StatusPage.props";
 
@@ -8,7 +9,16 @@ import type { StatusPageProps } from "./StatusPage.props";
  * way out, and a code when there is one. It fills the frame's content, flush left; a page that can show nothing
  * else is a frame with the header alone.
  */
-export const StatusPage = ({ icon, title, children, actions, detail, ref, ...data }: StatusPageProps) => (
+export const StatusPage = ({
+  icon,
+  title,
+  isTruncated = false,
+  children,
+  actions,
+  detail,
+  ref,
+  ...data
+}: StatusPageProps) => (
   <div
     {...data}
     ref={ref}
@@ -31,19 +41,24 @@ export const StatusPage = ({ icon, title, children, actions, detail, ref, ...dat
     <Heading
       level={1}
       size="large-title"
+      isTruncated={isTruncated}
     >
       {title}
     </Heading>
 
     {children !== undefined &&
       <div className={styles.text}>
-        {children}
+        <OverflowText isTruncated={isTruncated}>
+          {children}
+        </OverflowText>
       </div>
     }
 
     {detail !== undefined &&
       <p className={styles.detail}>
-        {detail}
+        <OverflowText isTruncated={isTruncated}>
+          {detail}
+        </OverflowText>
       </p>
     }
 

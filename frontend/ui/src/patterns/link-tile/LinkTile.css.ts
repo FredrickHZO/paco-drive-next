@@ -5,8 +5,8 @@ import { vars } from "../../foundations/theme.css";
 import { type, weight } from "../../foundations/type.css";
 
 /**
- * The box that takes the drag events, as large as the tile. The parts inside take no pointer, so the link is the one
- * target: a drag crossing the icon or the text neither leaves nor enters again.
+ * The box that takes the drag events, as large as the tile. The icon, the arrow and the bar take no pointer; the text
+ * takes it for its tooltip, and the tile ignores a drag moving between its own parts.
  */
 export const dropArea = style({
   display: "grid",
@@ -43,12 +43,12 @@ export const root = recipe({
   variants: {
     size: {
       compact: {
-        height: vars.size.tile.compact,
-        paddingBlock: 0,
+        minHeight: vars.size.tile.compact,
+        paddingBlock: vars.space["03"],
         gridTemplateColumns: "auto minmax(0, 1fr) auto",
       },
       large: {
-        height: vars.size.tile.large,
+        minHeight: vars.size.tile.large,
         gridTemplateColumns: "minmax(0, 1fr) auto",
         gridTemplateRows: "1fr auto",
         rowGap: vars.space["03"],
@@ -82,7 +82,6 @@ export const icon = style({
 });
 
 export const text = style({
-  pointerEvents: "none",
   display: "flex",
   flexDirection: "column",
   minWidth: 0,
@@ -96,9 +95,7 @@ export const text = style({
 
 export const label = style({
   ...type.bodyCompact01,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  minWidth: 0,
   selectors: {
     [`${root.classNames.variants.isHighlighted.true} &`]: { fontWeight: weight.semibold },
   },
@@ -106,9 +103,7 @@ export const label = style({
 
 export const description = style({
   ...type.label01,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  minWidth: 0,
   color: vars.color.text.helper,
   selectors: {
     [`${root.classNames.variants.isHighlighted.true} &`]: { color: vars.color.accent.interactive },

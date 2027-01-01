@@ -64,3 +64,8 @@ export const box = style({
     [`${root}[data-indeterminate] &::after`]: checkboxStyle.dash,
   },
 });
+
+/** The label and its mark, which may shrink, so a cut label ends in an ellipsis. */
+export const label = style({
+  minWidth: 0,
+});

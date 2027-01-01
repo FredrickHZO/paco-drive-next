@@ -1,4 +1,5 @@
 import type { FocusEvent, ReactNode } from "react";
+import type { Responsive } from "./breakpoints";
 
 // The props every component shares.
 
@@ -53,6 +54,22 @@ export type Surface = "light" | "dark";
 /** A field's errors: one message, or one per line; "" and [] are none. */
 export type FieldErrors = string | string[];
 
+/**
+ * How a text that may not fit shows: `true`, on one line cut with an ellipsis, the whole text in the library's tooltip
+ * while it is cut; `false`, wrapping. At every width or per breakpoint from sm up, such as `{ sm: true, md: false }`.
+ * Breakpoints are the window's, as everywhere in the library. Cut, a text holds inline content only: a block inside
+ * it, such as a paragraph, is clipped with no ellipsis, and the tooltip shows the words without their styles.
+ *
+ * Cut by default, being one line tall: tags, chips, side navigation items and link tiles. A select's value and
+ * placeholder are always cut, as an input's value. Everything else wraps by default: text, headings, buttons, field
+ * labels and help, menu items, dialog and page titles, notifications, toasts, empty states, status pages, settings
+ * rows, the save bar. A field's errors always wrap.
+ *
+ * The tooltip opens on hover and keyboard focus; on touch screens a tap opens it, except on a text inside a control,
+ * where the tap is the control's. A text inside a control that must be read whole on phones should wrap there.
+ */
+export type Truncation = Responsive<boolean>;
+
 /** What every control that can sit in a form takes, so a new field cannot drift from its neighbours. */
 export interface FieldProps {
   label?: string;
@@ -71,6 +88,10 @@ export interface FieldProps {
   optionalText?: string;
   /** Off by default. */
   isDisabled?: boolean;
+  /**
+   * Wrap or cut, as Truncation says. Wrapping by default, for the label, the help and the options' names.
+   */
+  isTruncated?: Truncation;
   name?: string;
   onFocus?: (event: FocusEvent) => void;
   onBlur?: (event: FocusEvent) => void;

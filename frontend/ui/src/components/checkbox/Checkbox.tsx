@@ -1,5 +1,6 @@
 import { Checkbox as AriaCheckbox } from "react-aria-components";
 import { isInError } from "../../foundations/props";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import { FieldMark } from "../internal/field-mark/FieldMark";
 import { FieldMessages } from "../internal/field-messages/FieldMessages";
 import * as styles from "./Checkbox.css";
@@ -12,6 +13,7 @@ export const Checkbox = ({
   hasAsterisk,
   optionalText,
   isDisabled,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -55,19 +57,25 @@ export const Checkbox = ({
         <span className={styles.box} />
 
         {hasLabel &&
-          <span>
-            {children}
-
-            <FieldMark
-              isRequired={isRequired}
-              hasAsterisk={hasAsterisk}
-              optionalText={optionalText}
-            />
+          <span className={styles.label}>
+            <OverflowText
+              isTruncated={isTruncated}
+              after={
+                <FieldMark
+                  isRequired={isRequired}
+                  hasAsterisk={hasAsterisk}
+                  optionalText={optionalText}
+                />
+              }
+            >
+              {children}
+            </OverflowText>
           </span>
         }
       </AriaCheckbox>
 
       <FieldMessages
+        isTruncated={isTruncated}
         helpText={helpText}
         errors={errors}
       />

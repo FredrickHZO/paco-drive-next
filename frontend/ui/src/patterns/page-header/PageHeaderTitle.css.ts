@@ -12,11 +12,6 @@ export const root = style({
   color: vars.color.text.primary,
   overflowWrap: "anywhere",
   "@media": {
-    [media.belowMd]: {
-      ...type.heading04,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      whiteSpace: "nowrap",
-    },
+    [media.belowMd]: type.heading04,
   },
 });

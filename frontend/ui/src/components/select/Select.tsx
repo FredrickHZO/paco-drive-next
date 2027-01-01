@@ -1,8 +1,9 @@
 import type { Key } from "react-aria-components";
 import { Select as AriaSelect } from "react-aria-components";
 import { choiceKey, isInError } from "../../foundations/props";
-import type { SelectOption } from "../select/Select.props";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import { SelectFrame } from "../internal/select-frame/SelectFrame";
+import type { SelectOption } from "../select/Select.props";
 import type { SelectProps } from "./Select.props";
 
 export const Select = <T extends SelectOption>({
@@ -13,6 +14,7 @@ export const Select = <T extends SelectOption>({
   hasAsterisk,
   optionalText,
   isDisabled = false,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -31,10 +33,14 @@ export const Select = <T extends SelectOption>({
     onChange?.(chosen);
   };
 
-  // The chosen option's text, or the placeholder.
+  // The chosen option's text, or the placeholder: one line, as an input's value.
   const renderValue = (values: string[]) => {
     const chosen = options.find((option) => option.value === values[0]);
-    return chosen === undefined ? placeholder : chosen.label;
+    return (
+      <OverflowText isTruncated>
+        {chosen === undefined ? placeholder : chosen.label}
+      </OverflowText>
+    );
   };
 
   return (
@@ -52,6 +58,7 @@ export const Select = <T extends SelectOption>({
       validationBehavior="aria"
     >
       <SelectFrame
+        isTruncated={isTruncated}
         label={label}
         isRequired={isRequired}
         hasAsterisk={hasAsterisk}

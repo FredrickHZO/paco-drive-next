@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 
 /**
  * Where the changes stand: not saved yet; being saved (Save waits, Discard is off); saved (on the success tint,
@@ -14,6 +14,8 @@ export interface SaveBarProps extends DataAttributes {
    * could not save.
    */
   message: LabelText;
+  /** Wrap or cut, as Truncation says. Wrapping by default. */
+  isTruncated?: Truncation;
   discardLabel: string;
   saveLabel: string;
   onDiscard: () => void;

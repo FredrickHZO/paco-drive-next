@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import type { ButtonProps as AriaButtonProps } from "react-aria-components";
-import type { DataAttributes, LabelText, Surface } from "../../foundations/props";
+import type { DataAttributes, LabelText, Surface, Truncation } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 /** Danger is for actions that cannot be undone; warning for ones that interrupt something in progress. */
@@ -16,6 +16,8 @@ interface CommonButtonProps extends AriaPickedButtonProps, DataAttributes {
   kind?: ButtonKind;
   /** "lg" by default, the size phones always use. */
   size?: ButtonSize;
+  /** Wrap or cut, as Truncation says. Wrapping by default, for its label: a label is read whole. */
+  isTruncated?: Truncation;
   /**
    * What the button sits on. On "dark", such as the header's bar, a ghost button draws in light ink with a gray hover;
    * primary, secondary, danger and warning carry their own fill and look the same; tertiary is for light surfaces.

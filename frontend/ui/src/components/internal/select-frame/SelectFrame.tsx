@@ -23,6 +23,7 @@ const valuesOf = (value: Key | null | readonly Key[]) => {
  */
 export const SelectFrame = ({
   label,
+  isTruncated,
   isRequired,
   hasAsterisk,
   optionalText,
@@ -59,6 +60,7 @@ export const SelectFrame = ({
   return (
     <>
       <FieldFrame
+        isTruncated={isTruncated}
         label={label}
         isRequired={isRequired}
         hasAsterisk={hasAsterisk}
@@ -76,6 +78,7 @@ export const SelectFrame = ({
         offset={0}
       >
         <ListBox
+          isTruncated={isTruncated}
           options={options}
           isMultiple={isMultiple}
         />

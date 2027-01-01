@@ -5,6 +5,7 @@ import { type } from "../../foundations/type.css";
 export const root = recipe({
   base: {
     textWrap: "balance",
+    minWidth: 0,
     // A long name with no spaces breaks too, instead of running past a phone's screen.
     overflowWrap: "anywhere",
   },

@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import type { MenuItemProps as AriaMenuItemProps } from "react-aria-components";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 // The React Aria props this item offers; add a name here when a new one is needed.
@@ -17,5 +17,7 @@ export interface MenuItemProps extends AriaPickedMenuItemProps, DataAttributes {
   shortcut?: string;
   /** "default" by default. */
   kind?: MenuItemKind;
+  /** Wrap or cut, as Truncation says. Wrapping by default, for its label. */
+  isTruncated?: Truncation;
   ref?: Ref<HTMLDivElement>;
 }

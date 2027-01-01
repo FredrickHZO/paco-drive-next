@@ -298,8 +298,8 @@ in the transfer cards, support codes.
 
 ### Hierarchy
 - **Display** (heading-07, 300, 54/64): sign in.
-- **Page title** (heading-06, 300, 42/50): the open folder, Transfers, Trash, Links; on phones heading-04 (28/36) on
-  one line, cut with an ellipsis.
+- **Page title** (heading-06, 300, 42/50): the open folder, Transfers, Trash, Links; on phones heading-04 (28/36).
+  A long one wraps, or is cut where the page asks (see Wrap or cut).
 - **Large title** (heading-05, 400, 32/40): status pages; heading-04 (28/36) on phones.
 - **Section** (heading-03, 400, 20/28): "Folders", "Files", dialog titles.
 - **Compact headings** (600, 16/22 and 14/18): file names in cards. Notification and toast titles are body text in
@@ -317,8 +317,15 @@ Pages never style text. Two library components carry the scale:
   3–6 subsection) and can be changed; large-title is never a default, status pages ask for it.
 - **Text:** `size` `"body"` (default), `"body-compact"`, `"body-large"`, `"label"` or `"number"` (Plex Mono); `tone`
   `"primary"` (default), `"secondary"`, `"helper"`, `"error"`, `"disabled"`; on a dark surface (by itself inside
-  the header) primary is gray 10, secondary and helper gray 30; `as` `"p"` (default) or `"span"`; `isTruncated` for
-  one line cut with an ellipsis. Its text may hold numbers and elements (`{n} items`, `<strong>`).
+  the header) primary is gray 10, secondary and helper gray 30; `as` `"p"` (default) or `"span"`; `isTruncated` (see
+  below). Its text may hold numbers and elements (`{n} items`, `<strong>`).
+
+**Wrap or cut.** Every text of the library that may not fit either wraps or stays on one line cut with an ellipsis,
+the whole text then in the library's tooltip while it is cut; never cut without it. Each component takes
+`isTruncated`, at every width or per breakpoint. By default only what is one line tall is cut: tags, chips, a
+select's value and placeholder, the side column's items and link tiles; everything else wraps, page titles and
+buttons included. What follows a text, such as a field's mark or a notification's links, stays beside the
+ellipsis.
 
 Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatted with `Intl` in the chosen language.
 
@@ -432,8 +439,8 @@ not look heavy.
     colour; the label stays and the width does not change. The button cannot be pressed again, and the pointer shows the
     progress cursor. With reduced motion
     the spinner does not turn.
-  - **Labels** are never cut: a label too long for its width wraps onto two lines and the button grows. Labels stay
-    short, one to three words.
+  - **Labels** wrap by default: a label too long for its width goes onto two lines and the button grows; cut only
+    where the page asks, with its tooltip. Labels stay short, one to three words.
   - **Behaviour:** pressing with the mouse, a finger, Enter or Space fires the button's action; a disabled or pending
     button fires nothing. Inside a form a button can submit it. What the action does is the caller's choice.
 - **Text field and number field:** library components configured field by field through props; both share one frame.
@@ -512,18 +519,18 @@ not look heavy.
     optional label above. Behaviour: the × removes its chip, and so do Delete and Backspace on a chip focused from the
     keyboard (the arrows move between chips); the group is a field in its value, handing back the list left after
     the removal (`value` and `onChange`, the caller's own objects), or holding its own list from `defaultValue`; a
-    disabled chip cannot be removed. A long label is cut with an ellipsis.
+    disabled chip cannot be removed. A long label is cut with its tooltip, or wraps.
   - **Selectable:** the whole chip toggles. Off: gray 20; hover gray 30; pressed gray 40; focus: 2px accent ring
     outside; on: its colour and a tick, so on never relies on colour alone; disabled: gray text, not-allowed cursor,
     and gray even when on. Under the pointer a chip that is on keeps its colour, one step darker; focus is an outline,
-    so it shows on every colour. A long label is cut with an ellipsis. Behaviour: a click, Space or Enter flips it; the caller may hold the state; its colour when
+    so it shows on every colour. A long label is cut with its tooltip, or wraps. Behaviour: a click, Space or Enter flips it; the caller may hold the state; its colour when
     on is a prop, Accent by default.
   - No action chip: the small ghost button does that job.
 - **Colours for tags and chips:** one prop, `color` (`"gray"`, `"accent"`…); without it a tag or chip is gray. Named by
   hue, not meaning: Gray (default; neutral), Accent (what is active; the default "on" colour of selectable chips),
   Green, Yellow, Red and Cyan (in tags they mean success, attention, error and information), Ink (counts such as
   "+N"). Every colour keeps 13:1 contrast or more for its text. A tag is never wider than its column: a long text is
-  cut with an ellipsis.
+  cut with its tooltip, or wraps and the tag grows.
 - **Interaction states, everywhere:** hover is the half-step gray (`layer-hover-01`, #e8e8e8), press is one step
   darker (gray 20, `layer-accent-01`), keyboard focus is a 2px accent ring.
 - **Side column:** rows 36px, 16px inside; the current page has a 2px accent bar on the left, bold ink text; the
@@ -532,8 +539,8 @@ not look heavy.
 - **Menus:** items 40px (48px on phones) with an optional icon and shortcut; mouse highlight is the hover gray;
   keyboard highlight is the hover gray plus a 2px accent ring, so the two never look alike; danger items are crimson;
   a disabled item is gray with the not-allowed cursor (Paco Drive hides actions the account cannot perform instead).
-  - **Width:** as wide as its longest item, from 160 to 288px; a longer text wraps onto more lines, never cut, so
-    an action is always read whole, on phones too. The icon and the shortcut stay beside its first line. A menu taller
+  - **Width:** as wide as its longest item, from 160 to 288px; a longer text wraps onto more lines by default, so
+    an action is read whole, on phones too. The icon and the shortcut stay beside its first line. A menu taller
     than the room on screen scrolls inside its border.
   - **Place:** under the button that opens it, aligned to its right edge; above it when there is no room below. The
     button stays pressed while the menu is open.

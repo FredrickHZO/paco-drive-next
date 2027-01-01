@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-aria-components";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import { AppFrameContext } from "../app-frame/AppFrame.context";
 import * as styles from "./SideNavItem.css";
 import type { SideNavItemProps } from "./SideNavItem.props";
@@ -11,6 +12,7 @@ export const SideNavItem = ({
   href,
   icon,
   isCurrent = false,
+  isTruncated = true,
   detail,
   hasAlert = false,
   ref,
@@ -32,7 +34,9 @@ export const SideNavItem = ({
         }
 
         <span className={styles.label}>
-          {children}
+          <OverflowText isTruncated={isTruncated}>
+            {children}
+          </OverflowText>
         </span>
 
         {detail !== undefined &&

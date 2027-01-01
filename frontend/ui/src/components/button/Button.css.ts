@@ -22,6 +22,7 @@ export const root = recipe({
     position: "relative",
     display: "inline-flex",
     alignItems: "center",
+    maxWidth: "100%",
     paddingBlock: vars.space["03"],
     paddingLeft: vars.space["05"],
     paddingRight: vars.space["10"],

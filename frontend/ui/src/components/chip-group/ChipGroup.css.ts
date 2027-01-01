@@ -32,7 +32,8 @@ export const chip = recipe({
     display: "inline-flex",
     alignItems: "center",
     gap: vars.space["02"],
-    height: vars.space["06"],
+    minHeight: vars.space["06"],
+    paddingBlock: vars.space["01"],
     maxWidth: "100%",
     paddingLeft: vars.space["03"],
     paddingRight: vars.space["02"],
@@ -57,9 +58,7 @@ export const chip = recipe({
 });
 
 export const label = style({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  minWidth: 0,
 });
 
 /** A 16px circle around the ×: hover, pressed, focus ring, disabled. */

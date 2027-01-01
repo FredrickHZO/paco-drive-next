@@ -1,5 +1,5 @@
 import type { DragEvent, Ref } from "react";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 /** "compact" is a 64px row; "large" a 144px block with its icon above the text. */
@@ -12,12 +12,14 @@ export interface LinkTileProps extends DataAttributes {
    */
   href: string;
   icon: IconName;
-  /** The tile's name, on one line, cut with an ellipsis. */
+  /** The tile's name. */
   label: LabelText;
   /** A short line under the name, such as what the place holds. */
   description?: LabelText;
   /** "compact" by default. */
   size?: LinkTileSize;
+  /** Wrap or cut, as Truncation says. Cut by default, for the name and the line under it. */
+  isTruncated?: Truncation;
   /**
    * The highlight fill and a 2px accent ring, with the name in bold, such as while something is dragged over it; the
    * app decides when. Off by default.

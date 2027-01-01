@@ -39,7 +39,7 @@ export type Responsive<T> = T | BreakpointValues<T>;
  * A Responsive value at each of the five breakpoints, the ones left out filled from the next smaller. Every one is
  * written, so a layout inside another never inherits the outer one's value through the CSS variables.
  */
-export const atEveryBreakpoint = <T extends string | number>(value: Responsive<T>): Record<Breakpoint, T> => {
+export const atEveryBreakpoint = <T extends string | number | boolean>(value: Responsive<T>): Record<Breakpoint, T> => {
   if (typeof value !== "object") {
     return { sm: value, md: value, lg: value, xlg: value, max: value };
   }

@@ -15,6 +15,7 @@ export const CheckboxGroup = <T extends CheckboxOption>({
   hasAsterisk,
   optionalText,
   isDisabled,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -51,6 +52,7 @@ export const CheckboxGroup = <T extends CheckboxOption>({
     >
       {label !== undefined &&
         <FieldLabel
+          isTruncated={isTruncated}
           label={label}
           isRequired={isRequired}
           hasAsterisk={hasAsterisk}
@@ -61,6 +63,7 @@ export const CheckboxGroup = <T extends CheckboxOption>({
       <div className={styles.items}>
         {options.map((option) =>
           <Checkbox
+            isTruncated={isTruncated}
             key={option.value}
             value={option.value}
             isDisabled={option.isDisabled}
@@ -71,6 +74,7 @@ export const CheckboxGroup = <T extends CheckboxOption>({
       </div>
 
       <FieldMessages
+        isTruncated={isTruncated}
         helpText={helpText}
         errors={errors}
       />

@@ -6,6 +6,8 @@ export const root = recipe({
   base: {
     // A long name with no spaces breaks too, instead of running past a phone's screen.
     overflowWrap: "anywhere",
+    // In a row it may shrink, so a cut text ends in its ellipsis instead of running past the row.
+    minWidth: 0,
   },
   variants: {
     size: {
@@ -26,15 +28,6 @@ export const root = recipe({
     surface: {
       light: {},
       dark: {},
-    },
-    isTruncated: {
-      // An ellipsis needs a block; inside a flex row the parent also needs minWidth: 0.
-      true: {
-        display: "block",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
-      },
     },
   },
   // On a dark bar the light inks turn to the shell's: gray 10, and gray 30 for what matters less.

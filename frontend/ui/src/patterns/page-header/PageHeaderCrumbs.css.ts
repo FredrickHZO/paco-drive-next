@@ -27,6 +27,7 @@ export const trail = style({
 /** Each place after the first with a gray "/" before it, 8px on each side. */
 export const crumb = style({
   display: "flex",
+  minWidth: 0,
   selectors: {
     "& + &::before": {
       content: '"/"',
@@ -48,10 +49,11 @@ const linkLook = {
   },
 };
 
-export const link = style(linkLook);
+export const link = style([linkLook, { minWidth: 0 }]);
 
 /** The page itself, in ink, not a link. */
 export const current = style({
+  minWidth: 0,
   color: vars.color.text.primary,
 });
 
@@ -59,6 +61,7 @@ export const current = style({
 export const back = style({
   ...linkLook,
   display: "none",
+  maxWidth: "100%",
   paddingBottom: vars.space["03"],
   alignItems: "center",
   gap: vars.space["02"],

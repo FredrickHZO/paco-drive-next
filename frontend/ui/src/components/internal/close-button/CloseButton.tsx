@@ -1,6 +1,6 @@
 import { Button as AriaButton } from "react-aria-components";
 import { Icon } from "../../../primitives/icon/Icon";
-import { Tooltip } from "../tooltip/Tooltip";
+import { Tooltip } from "../../../primitives/internal/tooltip/Tooltip";
 import * as styles from "./CloseButton.css";
 import type { CloseButtonProps } from "./CloseButton.props";
 

@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import type { ActionLink } from "../../components/internal/action-links/ActionLinks.props";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 import type { NotificationKind } from "../notification/Notification.props";
 
 /** The same four statuses as a notification: the bar on the left, or none for information. */
@@ -10,6 +10,8 @@ export type ToastKind = NotificationKind;
 export interface ToastContent {
   kind: ToastKind;
   title: LabelText;
+  /** Wrap or cut, as Truncation says. Wrapping by default, for the title, the description and the list's items. */
+  isTruncated?: Truncation;
   /** The gray line under the title, which explains it or introduces the list. */
   description?: LabelText;
   /** Only the items that need attention, one per line. */

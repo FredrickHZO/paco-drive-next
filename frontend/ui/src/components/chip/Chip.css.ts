@@ -16,7 +16,8 @@ export const root = recipe({
     display: "inline-flex",
     alignItems: "center",
     gap: vars.space["02"],
-    height: vars.space["06"],
+    minHeight: vars.space["06"],
+    paddingBlock: vars.space["01"],
     paddingInline: vars.space["03"],
     border: 0,
     borderRadius: vars.radius.pill,
@@ -66,7 +67,5 @@ export const tick = style({
 });
 
 export const label = style({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
+  minWidth: 0,
 });

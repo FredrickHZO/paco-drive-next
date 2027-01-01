@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import { Button } from "../../components/button/Button";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./SaveBar.css";
 import type { SaveBarProps } from "./SaveBar.props";
 
@@ -20,6 +21,7 @@ export const SaveBar = ({
   onDiscard,
   onSave,
   onSavedDone,
+  isTruncated = false,
   ref,
   ...data
 }: SaveBarProps) => {
@@ -50,7 +52,9 @@ export const SaveBar = ({
           </span>
         }
 
-        {message}
+        <OverflowText isTruncated={isTruncated}>
+          {message}
+        </OverflowText>
       </span>
 
       <div className={styles.actions}>

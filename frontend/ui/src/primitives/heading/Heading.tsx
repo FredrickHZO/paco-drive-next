@@ -1,3 +1,4 @@
+import { OverflowText } from "../internal/overflow-text/OverflowText";
 import * as styles from "./Heading.css";
 import type { HeadingLevel, HeadingProps, HeadingSize } from "./Heading.props";
 
@@ -21,7 +22,7 @@ const SIZE_BY_LEVEL: Record<HeadingLevel, HeadingSize> = {
   6: "subsection",
 };
 
-export const Heading = ({ level, size, children, ref, ...data }: HeadingProps) => {
+export const Heading = ({ level, size, isTruncated = false, children, ref, ...data }: HeadingProps) => {
   const Element = ELEMENT_BY_LEVEL[level];
   const shownSize = size ?? SIZE_BY_LEVEL[level];
 
@@ -31,7 +32,9 @@ export const Heading = ({ level, size, children, ref, ...data }: HeadingProps) =
       ref={ref}
       className={styles.root({ size: shownSize })}
     >
-      {children}
+      <OverflowText isTruncated={isTruncated}>
+        {children}
+      </OverflowText>
     </Element>
   );
 };

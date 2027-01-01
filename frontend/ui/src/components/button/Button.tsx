@@ -1,8 +1,9 @@
 import { useContext } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { Tooltip } from "../internal/tooltip/Tooltip";
-import { Icon } from "../../primitives/icon/Icon";
 import { useSurface } from "../../foundations/surface.context";
+import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
+import { Tooltip } from "../../primitives/internal/tooltip/Tooltip";
 import { Spinner } from "../../primitives/spinner/Spinner";
 import { ActionPendingContext } from "./Button.context";
 import * as styles from "./Button.css";
@@ -13,6 +14,7 @@ export const Button = ({
   kind = "primary",
   size = "lg",
   surface,
+  isTruncated = false,
   icon,
   label,
   children,
@@ -31,7 +33,9 @@ export const Button = ({
       aria-label={label}
       className={styles.root({ kind, size, surface: shownSurface, iconOnly })}
     >
-      {children}
+      <OverflowText isTruncated={isTruncated}>
+        {children}
+      </OverflowText>
 
       {props.isPending &&
         <span className={styles.icon({ iconOnly })}>

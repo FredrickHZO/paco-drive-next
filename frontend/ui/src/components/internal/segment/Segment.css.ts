@@ -11,6 +11,8 @@ export const root = style({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
+  minWidth: 0,
+  overflowWrap: "anywhere",
   minHeight: vars.size.md,
   paddingInline: vars.space["05"],
   color: vars.color.text.primary,

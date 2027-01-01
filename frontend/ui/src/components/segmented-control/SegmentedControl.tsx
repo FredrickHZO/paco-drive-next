@@ -15,6 +15,7 @@ export const SegmentedControl = <T extends SegmentedOption>({
   hasAsterisk,
   optionalText,
   isDisabled = false,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -55,6 +56,7 @@ export const SegmentedControl = <T extends SegmentedOption>({
     >
       {label !== undefined &&
         <FieldLabel
+          isTruncated={isTruncated}
           label={label}
           isRequired={isRequired}
           hasAsterisk={hasAsterisk}
@@ -65,6 +67,7 @@ export const SegmentedControl = <T extends SegmentedOption>({
       <div className={styles.segments}>
         {options.map((option) =>
           <Segment
+            isTruncated={isTruncated}
             key={option.value}
             option={option}
             isDisabled={isDisabled}
@@ -73,6 +76,7 @@ export const SegmentedControl = <T extends SegmentedOption>({
       </div>
 
       <FieldMessages
+        isTruncated={isTruncated}
         helpText={helpText}
         errors={errors}
       />

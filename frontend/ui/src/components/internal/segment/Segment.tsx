@@ -1,11 +1,12 @@
 import { Radio } from "react-aria-components";
 import { Icon } from "../../../primitives/icon/Icon";
-import { Tooltip } from "../tooltip/Tooltip";
+import { OverflowText } from "../../../primitives/internal/overflow-text/OverflowText";
+import { Tooltip } from "../../../primitives/internal/tooltip/Tooltip";
 import * as styles from "./Segment.css";
 import type { SegmentProps } from "./Segment.props";
 
 /** One segment of a segmented control: its text, or its icon alone with the name as a tooltip. */
-export const Segment = ({ option, isDisabled }: SegmentProps) => {
+export const Segment = ({ option, isDisabled, isTruncated }: SegmentProps) => {
   const isOptionDisabled = isDisabled || option.isDisabled === true;
 
   if (option.icon === undefined) {
@@ -15,7 +16,9 @@ export const Segment = ({ option, isDisabled }: SegmentProps) => {
         isDisabled={option.isDisabled}
         className={styles.root}
       >
-        {option.label}
+        <OverflowText isTruncated={isTruncated}>
+          {option.label}
+        </OverflowText>
       </Radio>
     );
   }

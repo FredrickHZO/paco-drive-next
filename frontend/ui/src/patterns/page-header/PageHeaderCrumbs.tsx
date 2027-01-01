@@ -1,5 +1,6 @@
 import { Link } from "react-aria-components";
 import { Icon } from "../../primitives/icon/Icon";
+import { OverflowText } from "../../primitives/internal/overflow-text/OverflowText";
 import * as styles from "./PageHeaderCrumbs.css";
 import type { PageHeaderCrumbsProps } from "./PageHeaderCrumbs.props";
 
@@ -7,7 +8,7 @@ import type { PageHeaderCrumbsProps } from "./PageHeaderCrumbs.props";
  * Where the page sits: the places above it as links, "/" between them, the page itself last in ink. Below md, only a
  * link back to the place above, or nothing at the top.
  */
-export const PageHeaderCrumbs = ({ parents, current, ref, ...data }: PageHeaderCrumbsProps) => {
+export const PageHeaderCrumbs = ({ parents, current, isTruncated = false, ref, ...data }: PageHeaderCrumbsProps) => {
   const parent = parents.at(-1);
 
   return (
@@ -27,14 +28,18 @@ export const PageHeaderCrumbs = ({ parents, current, ref, ...data }: PageHeaderC
               href={crumb.href}
               className={styles.link}
             >
-              {crumb.label}
+              <OverflowText isTruncated={isTruncated}>
+                {crumb.label}
+              </OverflowText>
             </Link>
           </li>
         )}
 
         <li className={styles.crumb}>
           <span className={styles.current}>
-            {current}
+            <OverflowText isTruncated={isTruncated}>
+              {current}
+            </OverflowText>
           </span>
         </li>
       </ol>
@@ -48,7 +53,9 @@ export const PageHeaderCrumbs = ({ parents, current, ref, ...data }: PageHeaderC
             name="chevron-left"
             size="sm"
           />
-          {parent.label}
+          <OverflowText isTruncated={isTruncated}>
+            {parent.label}
+          </OverflowText>
         </Link>
       }
     </nav>

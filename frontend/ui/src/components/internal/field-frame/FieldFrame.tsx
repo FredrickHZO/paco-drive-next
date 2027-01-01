@@ -12,6 +12,7 @@ import type { FieldFrameProps } from "./FieldFrame.props";
  */
 export const FieldFrame = ({
   label,
+  isTruncated,
   isRequired,
   hasAsterisk,
   optionalText,
@@ -33,6 +34,7 @@ export const FieldFrame = ({
     <div className={styles.root}>
       {label !== undefined &&
         <FieldLabel
+          isTruncated={isTruncated}
           label={label}
           isRequired={isRequired}
           hasAsterisk={hasAsterisk}
@@ -74,6 +76,7 @@ export const FieldFrame = ({
       </div>
 
       <FieldMessages
+        isTruncated={isTruncated}
         helpText={helpText}
         errors={errors}
       />

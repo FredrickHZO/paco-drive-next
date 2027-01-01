@@ -1,10 +1,12 @@
 import type { Ref } from "react";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 export interface SideNavItemProps extends DataAttributes {
   /** The item's name. */
   children: LabelText;
+  /** Wrap or cut, as Truncation says. Cut by default, for the name. */
+  isTruncated?: Truncation;
   /**
    * Where the item leads: a link, which moves the app as the LinkProvider around it says, or loads the page without
    * one. Choosing it closes the side column where it is a menu.

@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Truncation } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
 export interface StatusPageProps extends DataAttributes {
@@ -7,6 +7,8 @@ export interface StatusPageProps extends DataAttributes {
   icon: IconName;
   /** What happened, the page's one h1. */
   title: LabelText;
+  /** Wrap or cut, as Truncation says. Wrapping by default, for the title, the text and the code. */
+  isTruncated?: Truncation;
   /** Why, and what the person can do, running text. */
   children?: ReactNode;
   /** The buttons or links out of here, 8px apart. */

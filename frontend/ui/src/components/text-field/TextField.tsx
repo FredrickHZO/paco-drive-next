@@ -13,6 +13,7 @@ export const TextField = ({
   hasAsterisk,
   optionalText,
   isDisabled = false,
+  isTruncated = false,
   name,
   onFocus,
   onBlur,
@@ -63,6 +64,7 @@ export const TextField = ({
       validationBehavior="aria"
     >
       <FieldFrame
+        isTruncated={isTruncated}
         label={label}
         isRequired={isRequired}
         hasAsterisk={hasAsterisk}

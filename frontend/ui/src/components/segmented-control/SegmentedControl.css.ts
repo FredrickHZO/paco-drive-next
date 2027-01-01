@@ -9,6 +9,7 @@ export const root = style({
 
 export const segments = style({
   display: "inline-flex",
+  maxWidth: "100%",
   border: `${vars.border.width} solid ${vars.color.borderStrong01}`,
 });
 
