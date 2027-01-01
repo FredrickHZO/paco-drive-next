@@ -1,34 +1,39 @@
 import { useState } from "react";
 import { TextField as AriaTextField } from "react-aria-components";
+import { isInError } from "../../foundations/props";
 import { FieldButton } from "../internal/field-button/FieldButton";
 import { FieldFrame } from "../internal/field-frame/FieldFrame";
-import { TextFieldTypeEnum } from "./TextField.enums";
 import type { TextFieldProps } from "./TextField.props";
-
-const EMPTY = "";
 
 export const TextField = ({
   label,
-  value,
-  placeholder,
   helpText,
-  isInvalid = false,
   errors,
-  marking = "none",
-  markingText,
-  type = TextFieldTypeEnum.Text,
-  showPasswordToggle = true,
-  ...props
+  isRequired = false,
+  hasAsterisk,
+  optionalText,
+  isDisabled = false,
+  name,
+  onFocus,
+  onBlur,
+  value,
+  defaultValue,
+  onChange,
+  placeholder,
+  type = "text",
+  hasPasswordToggle = true,
+  autoFocus,
+  autoComplete,
+  maxLength,
+  isReadOnly,
+  ref,
+  ...data
 }: TextFieldProps) => {
   const [isRevealed, setIsRevealed] = useState(false);
 
-  const isPassword = type === TextFieldTypeEnum.Password;
-  const shownType = isPassword && isRevealed ? TextFieldTypeEnum.Text : type;
-  // null is an empty field the caller holds; undefined lets the field hold its own value.
-  const shownValue = value === null ? EMPTY : value;
-  const isDisabled = props.isDisabled ?? false;
-
-  const hasEye = isPassword && showPasswordToggle;
+  const isPassword = type === "password";
+  const shownType = isPassword && isRevealed ? "text" : type;
+  const hasEye = isPassword && hasPasswordToggle;
   const eyeIcon = isRevealed ? "eye-off" : "eye";
 
   const eye = hasEye ? (
@@ -41,21 +46,33 @@ export const TextField = ({
 
   return (
     <AriaTextField
-      {...props}
-      value={shownValue}
+      name={name}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={onChange}
+      onFocus={onFocus}
+      onBlur={onBlur}
       type={shownType}
-      isInvalid={isInvalid}
+      autoFocus={autoFocus}
+      autoComplete={autoComplete}
+      maxLength={maxLength}
+      isDisabled={isDisabled}
+      isReadOnly={isReadOnly}
+      isRequired={isRequired}
+      isInvalid={isInError(errors)}
       validationBehavior="aria"
     >
       <FieldFrame
         label={label}
-        marking={marking}
-        markingText={markingText}
+        isRequired={isRequired}
+        hasAsterisk={hasAsterisk}
+        optionalText={optionalText}
         helpText={helpText}
-        isInvalid={isInvalid}
         errors={errors}
         isDisabled={isDisabled}
         placeholder={placeholder}
+        inputRef={ref}
+        inputData={data}
         trailing={eye}
       />
     </AriaTextField>

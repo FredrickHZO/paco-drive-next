@@ -15,7 +15,6 @@ export const Switch = ({ label, helpText, onText, offText, ...props }: SwitchPro
       {label !== undefined &&
         <FieldLabel
           label={label}
-          marking="none"
           elementType="span"
         />
       }

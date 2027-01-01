@@ -47,12 +47,11 @@ export const Selects = () => {
 
         <Select
           label="Country"
-          marking="required"
+          isRequired
           placeholder="Choose one"
           options={COUNTRIES}
           value={country}
           onChange={setCountry}
-          isInvalid={countryErrors.length > 0}
           errors={countryErrors}
           helpText="Long list: it scrolls after eight; Malta is disabled"
         />

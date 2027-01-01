@@ -1,12 +1,11 @@
 import { Text } from "react-aria-components";
+import { isInError } from "../../../foundations/props";
 import * as styles from "./FieldMessages.css";
 import type { FieldMessagesProps } from "./FieldMessages.props";
 
 // The line under a field or a group: the errors, one per line, or else the help. React Aria ties them to the control.
 export const FieldMessages = ({ helpText, errors }: FieldMessagesProps) => {
-  const hasErrors = errors !== undefined && errors.length > 0;
-
-  if (hasErrors) {
+  if (isInError(errors)) {
     return (
       <Text
         slot="errorMessage"

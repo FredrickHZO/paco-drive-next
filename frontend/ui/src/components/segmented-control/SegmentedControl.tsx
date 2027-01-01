@@ -13,10 +13,7 @@ export const SegmentedControl = ({ label, helpText, options, ...props }: Segment
     className={styles.root}
   >
     {label !== undefined &&
-      <FieldLabel
-        label={label}
-        marking="none"
-      />
+      <FieldLabel label={label} />
     }
 
     <div className={styles.segments}>

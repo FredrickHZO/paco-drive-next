@@ -1,11 +1,11 @@
-// What the label says about filling the field: nothing, a red asterisk, or the caller's text such as "(optional)".
-export type FieldMarking = "none" | "required" | "optional";
-
-export type FieldLabelProps = {
+export interface FieldLabelProps {
   label: string;
-  marking: FieldMarking;
-  // Shown after the label when the marking is "optional".
-  markingText?: string;
+  // The red asterisk after the label, unless hasAsterisk is false. Off by default.
+  isRequired?: boolean;
+  // On by default.
+  hasAsterisk?: boolean;
+  // Shown after the label of a field that is not required, such as "(optional)".
+  optionalText?: string;
   // "span" where the control is already a <label>, such as a switch, which cannot hold another one.
   elementType?: "label" | "span";
-};
+}

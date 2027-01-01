@@ -12,7 +12,7 @@ export { breakpoint, media } from "./foundations/breakpoints";
 export { ACCENT_ATTRIBUTE, ACCENT_SWATCHES, DEFAULT_ACCENT } from "./foundations/accent";
 export type { Accent, AccentSwatch } from "./foundations/accent";
 export type { Color } from "./foundations/color";
-export type { DataAttributes, LabelText } from "./foundations/props";
+export type { DataAttributes, FieldProps, LabelText } from "./foundations/props";
 export type { Space } from "./foundations/space";
 export { vars } from "./foundations/theme.css";
 
@@ -50,14 +50,12 @@ export type { SwatchOption, SwatchPickerProps } from "./components/swatch-picker
 export { Select } from "./components/select/Select";
 export type { SelectProps } from "./components/select/Select.props";
 export type { ListOption } from "./components/internal/list-box/ListBox.props";
-export type { FieldMarking } from "./components/internal/field-label/FieldLabel.props";
 
 export { Switch } from "./components/switch/Switch";
 export type { SwitchProps } from "./components/switch/Switch.props";
 
 export { TextField } from "./components/text-field/TextField";
-export { TextFieldTypeEnum } from "./components/text-field/TextField.enums";
-export type { TextFieldProps } from "./components/text-field/TextField.props";
+export type { TextFieldProps, TextFieldType } from "./components/text-field/TextField.props";
 
 export { Dialog } from "./patterns/dialog/Dialog";
 export { DialogSizeEnum } from "./patterns/dialog/Dialog.enums";

@@ -13,6 +13,6 @@ export const asterisk = style({
   color: vars.color.text.error,
 });
 
-export const markingText = style({
+export const optionalText = style({
   color: vars.color.text.helper,
 });

@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import type { FieldMarking } from "../field-label/FieldLabel.props";
 import type { ListOption } from "../list-box/ListBox.props";
 
-export type SelectFrameProps = {
+export interface SelectFrameProps {
   label?: string;
-  marking: FieldMarking;
-  markingText?: string;
+  // Off by default.
+  isRequired?: boolean;
+  // On by default.
+  hasAsterisk?: boolean;
+  optionalText?: string;
   helpText?: string;
-  isInvalid: boolean;
   errors?: string[];
   isDisabled: boolean;
   options: ListOption[];
@@ -15,4 +16,4 @@ export type SelectFrameProps = {
   isMultiple: boolean;
   // What the box shows for the chosen values, none when nothing is chosen.
   renderValue: (values: string[]) => ReactNode;
-};
+}

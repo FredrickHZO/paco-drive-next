@@ -21,10 +21,10 @@ const valuesOf = (value: Key | null | readonly Key[]) => {
 // box, the chevron after the warning, and the flat list under the field.
 export const SelectFrame = ({
   label,
-  marking,
-  markingText,
+  isRequired,
+  hasAsterisk,
+  optionalText,
   helpText,
-  isInvalid,
   errors,
   isDisabled,
   options,
@@ -52,10 +52,10 @@ export const SelectFrame = ({
     <>
       <FieldFrame
         label={label}
-        marking={marking}
-        markingText={markingText}
+        isRequired={isRequired}
+        hasAsterisk={hasAsterisk}
+        optionalText={optionalText}
         helpText={helpText}
-        isInvalid={isInvalid}
         errors={errors}
         isDisabled={isDisabled}
         control={trigger}

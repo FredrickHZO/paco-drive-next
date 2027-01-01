@@ -1,25 +1,22 @@
+import type { Ref } from "react";
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
-import type { FieldMarking } from "../internal/field-label/FieldLabel.props";
-import type { TextFieldTypeEnum } from "./TextField.enums";
+import type { DataAttributes, FieldProps } from "../../foundations/props";
+
+// Each is the HTML input type, so phones show the matching keyboard.
+export type TextFieldType = "text" | "password" | "email" | "url" | "tel" | "search";
 
 // The React Aria props this field offers; add a name here when a new one is needed.
-type AriaPickedTextFieldProps = Pick<
-  AriaTextFieldProps,
-  "name" | "defaultValue" | "autoFocus" | "autoComplete" | "maxLength" | "isDisabled" | "isReadOnly" | "isRequired" | "onBlur"
->;
+type AriaPickedTextFieldProps = Pick<AriaTextFieldProps, "defaultValue" | "autoFocus" | "autoComplete" | "maxLength" | "isReadOnly">;
 
-export type TextFieldProps = AriaPickedTextFieldProps & {
-  label?: string;
-  // Held by the caller; null is an empty field. Leave it out to let the field hold its own value.
-  value?: string | null;
+export interface TextFieldProps extends FieldProps<HTMLInputElement>, AriaPickedTextFieldProps, DataAttributes {
+  // Held by the caller; "" is an empty field. Leave it out to let the field hold its own value.
+  value?: string;
   onChange?: (value: string) => void;
-  placeholder?: string | null;
-  helpText?: string;
-  isInvalid?: boolean;
-  errors?: string[];
-  marking?: FieldMarking;
-  markingText?: string;
-  type?: TextFieldTypeEnum;
-  // Only for passwords: the eye that shows and hides the text.
-  showPasswordToggle?: boolean;
-};
+  placeholder?: string;
+  // "text" by default.
+  type?: TextFieldType;
+  // Only for passwords: the eye that shows and hides the text. On by default.
+  hasPasswordToggle?: boolean;
+  // The input itself, to focus it or to hand it to a form library; the data-* attributes go there too.
+  ref?: Ref<HTMLInputElement>;
+}

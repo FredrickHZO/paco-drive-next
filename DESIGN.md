@@ -411,9 +411,11 @@ not look heavy.
     as typed, never rounded to the step, and one past a limit is brought back to the limit when it is confirmed (Enter,
     the arrows, − or +, or leaving the field); the mouse wheel never changes the number; an empty field
     has no value (null).
-  - **Required or optional,** a prop of each field: not shown (the default), a red asterisk after the label, or a
-    lighter text after the label such as "(optional)", passed in by the caller. **Paco Drive marks its optional
-    fields** and leaves the required ones unmarked.
+  - **Required or optional:** `isRequired` makes a field required and shows a red asterisk after the label, unless
+    `hasAsterisk={false}`; a field that is not required may show a lighter text after the label, such as
+    "(optional)", passed in by the caller (`optionalText`). **Paco Drive marks its optional fields** and leaves the
+    required ones unmarked: every field passes `hasAsterisk={false} optionalText="(optional)"`, and `isRequired`
+    follows the field's state. A field whose requirement changes shows the right mark by itself. A field is in error while it has at least one message in `errors`.
   - **Password reveal:** password fields have an eye button at the end of the box that shows and hides the text
     ("Show password", "Hide password" for screen readers). On by default; a field can turn it off.
   - **Error:** a 2px crimson ring, a warning icon at the end of the box (before the eye or the −/+ buttons), and the
@@ -428,7 +430,7 @@ not look heavy.
   (crimson border and a message under the group). On phones the row is 48px tall. Behaviour: a click anywhere on the
   row or Space turns it on or off; "mixed" is set by the caller, and a click on a mixed box turns it on. Read only: the box looks as
   usual but reacts to nothing, with the normal cursor and no hover. On phones the rows of a group touch. A group has a
-  label with its marking, the checkboxes, and its help or errors under them; its value is the list of checked values.
+  label with its asterisk or optional text, the checkboxes, and its help or errors under them; its value is the list of checked values.
 - **Switch:** as in Carbon. The label sits above, like a field's label (12px, 8px above the switch); under it the
   48 × 24px track and, after it, the optional state text ("On"/"Off", passed by the caller); the help under them, 4px
   down. Off: gray 50 track; on: the accent; the white 16px knob sits 4px inside and moves 24px in 110ms. Hover takes

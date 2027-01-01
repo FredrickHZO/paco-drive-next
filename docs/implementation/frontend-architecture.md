@@ -250,13 +250,15 @@ follows them from the start. Each rule says the problem it solves.
 - **Every component hands out its `ref`,** on its main element: the input of a field, the button of a button. In
   React 19 `ref` is a plain prop. A caller needs it to focus the first wrong field or to plug in a form library.
 - **Every control that can sit in a form shares one contract,** the exported `FieldProps`: `label`, `helpText`,
-  `errors`, `isRequired`, `isDisabled`, `name`, `onBlur`, `onFocus`. Text field, number field, select, multiselect,
-  checkbox, checkbox group, switch, segmented control and swatch picker all take it, so a new field cannot drift
-  from its neighbours.
+  `errors`, `isRequired`, `hasAsterisk`, `optionalText`, `isDisabled`, `name`, `onBlur`, `onFocus`. Text field, number
+  field, select, multiselect and checkbox group take it; checkbox, switch, segmented control and swatch picker take it
+  in step 8 of the conventions plan. So a new field cannot drift from its neighbours.
 - **An error is written once:** a field is in error when `errors` holds at least one message, one per line. There
   is no separate `isInvalid` to keep in step with it.
-- **"Required" is written once:** `isRequired` makes the field required and shows the asterisk. A field that is not
-  required may show `optionalText` (such as "(optional)") beside its label; the types refuse it on a required field.
+- **"Required" is written once:** `isRequired` makes the field required and shows the asterisk. `hasAsterisk` and
+  `optionalText` say how the product marks its fields, whatever this field's state: whether a required field shows
+  the asterisk (on by default), and what a field that is not required shows beside its label, such as "(optional)".
+  So `isRequired={b} hasAsterisk={false} optionalText="(optional)"` shows the right mark as `b` changes.
 
 ### Text
 

@@ -14,10 +14,7 @@ export const SwatchPicker = ({ label, helpText, options, ...props }: SwatchPicke
     className={styles.root}
   >
     {label !== undefined &&
-      <FieldLabel
-        label={label}
-        marking="none"
-      />
+      <FieldLabel label={label} />
     }
 
     <div className={styles.tiles}>

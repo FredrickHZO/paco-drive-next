@@ -1,4 +1,5 @@
 import { Input } from "react-aria-components";
+import { isInError } from "../../../foundations/props";
 import { Icon } from "../../../primitives/icon/Icon";
 import { FieldLabel } from "../field-label/FieldLabel";
 import { FieldMessages } from "../field-messages/FieldMessages";
@@ -9,17 +10,20 @@ import type { FieldFrameProps } from "./FieldFrame.props";
 // Aria element, which ties the label, the input and the texts together.
 export const FieldFrame = ({
   label,
-  marking,
-  markingText,
+  isRequired,
+  hasAsterisk,
+  optionalText,
   helpText,
-  isInvalid,
   errors,
   isDisabled,
   control,
   placeholder,
+  inputRef,
+  inputData,
   unit,
   trailing,
 }: FieldFrameProps) => {
+  const isInvalid = isInError(errors);
   // Only when it holds something: an empty block would still take its gap from the typing width.
   const hasEnd = isInvalid || (trailing !== undefined && trailing !== null);
 
@@ -28,8 +32,9 @@ export const FieldFrame = ({
       {label !== undefined &&
         <FieldLabel
           label={label}
-          marking={marking}
-          markingText={markingText}
+          isRequired={isRequired}
+          hasAsterisk={hasAsterisk}
+          optionalText={optionalText}
         />
       }
 
@@ -37,8 +42,10 @@ export const FieldFrame = ({
         <div className={styles.box({ isInvalid, isDisabled })}>
           {control === undefined &&
             <Input
+              {...inputData}
+              ref={inputRef}
               className={styles.input}
-              placeholder={placeholder ?? undefined}
+              placeholder={placeholder}
             />
           }
 

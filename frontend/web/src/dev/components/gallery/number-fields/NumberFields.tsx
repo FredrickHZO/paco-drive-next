@@ -25,7 +25,7 @@ export const NumberFields = () => {
           minValue={1}
           maxValue={1000}
           unit="GB"
-          showSteppers
+          hasSteppers
           helpText="1 to 1000; arrows and − + change it, the wheel never does"
         />
 
@@ -35,8 +35,7 @@ export const NumberFields = () => {
           minValue={1}
           step={1}
           unit="days"
-          marking="optional"
-          markingText="(optional)"
+          optionalText="(optional)"
         />
 
         <NumberField
@@ -51,17 +50,16 @@ export const NumberFields = () => {
           defaultValue={0.25}
           formatOptions={PERCENT}
           step={0.01}
-          showSteppers
+          hasSteppers
         />
 
         <NumberField
           label="Copies"
           value={copies}
           onChange={setCopies}
-          isInvalid={copiesErrors.length > 0}
           errors={copiesErrors}
           helpText="At least 1"
-          showSteppers
+          hasSteppers
         />
 
         <NumberField
@@ -69,7 +67,7 @@ export const NumberFields = () => {
           defaultValue={12}
           unit="GB"
           isDisabled
-          showSteppers
+          hasSteppers
         />
 
         <NumberField

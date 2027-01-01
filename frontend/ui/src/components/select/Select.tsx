@@ -1,24 +1,27 @@
 import type { Key } from "react-aria-components";
 import { Select as AriaSelect } from "react-aria-components";
+import { isInError } from "../../foundations/props";
 import { SelectFrame } from "../internal/select-frame/SelectFrame";
 import type { SelectProps } from "./Select.props";
 
 export const Select = ({
   label,
+  helpText,
+  errors,
+  isRequired = false,
+  hasAsterisk,
+  optionalText,
+  isDisabled = false,
+  name,
+  onFocus,
+  onBlur,
   value,
   defaultValue,
   onChange,
+  autoFocus,
   placeholder,
-  helpText,
-  isInvalid = false,
-  errors,
-  marking = "none",
-  markingText,
   options,
-  ...props
 }: SelectProps) => {
-  const isDisabled = props.isDisabled ?? false;
-
   // React Aria's keys can be numbers; the options' values are strings.
   const changeValue = (key: Key | null) => {
     const changed = key === null ? null : String(key);
@@ -33,19 +36,24 @@ export const Select = ({
 
   return (
     <AriaSelect
-      {...props}
+      name={name}
       value={value}
       defaultValue={defaultValue}
       onChange={changeValue}
-      isInvalid={isInvalid}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      autoFocus={autoFocus}
+      isDisabled={isDisabled}
+      isRequired={isRequired}
+      isInvalid={isInError(errors)}
       validationBehavior="aria"
     >
       <SelectFrame
         label={label}
-        marking={marking}
-        markingText={markingText}
+        isRequired={isRequired}
+        hasAsterisk={hasAsterisk}
+        optionalText={optionalText}
         helpText={helpText}
-        isInvalid={isInvalid}
         errors={errors}
         isDisabled={isDisabled}
         options={options}

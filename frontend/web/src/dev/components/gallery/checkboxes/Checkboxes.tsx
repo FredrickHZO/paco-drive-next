@@ -50,10 +50,9 @@ export const Checkboxes = () => {
 
         <CheckboxGroup
           label="Days"
-          marking="required"
+          isRequired
           value={days}
           onChange={setDays}
-          isInvalid={daysErrors.length > 0}
           errors={daysErrors}
           helpText="Tick one to clear the error"
         >

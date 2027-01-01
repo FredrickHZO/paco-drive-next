@@ -37,10 +37,7 @@ export const ChipGroup = <T extends ChipGroupOption>({
       className={styles.root}
     >
       {label !== undefined &&
-        <FieldLabel
-          label={label}
-          marking="none"
-        />
+        <FieldLabel label={label} />
       }
 
       <TagList className={styles.list}>

@@ -1,19 +1,49 @@
 import { useState } from "react";
-import { Heading, Stack, TextField, TextFieldTypeEnum } from "@paco/ui";
+import { Checkbox, Heading, Stack, Text, TextField } from "@paco/ui";
 import * as styles from "./TextFields.css";
 
 const NAME_RULE = "A name cannot contain : or end with a dot";
 
 export const TextFields = () => {
-  const [name, setName] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [blurs, setBlurs] = useState(0);
+  const [isNeeded, setIsNeeded] = useState(false);
 
-  const nameErrors = name !== null && (name.includes(":") || name.endsWith(".")) ? [NAME_RULE] : [];
+  const nameErrors = (name.includes(":") || name.endsWith(".")) ? [NAME_RULE] : [];
 
   return (
     <Stack gap={6}>
       <Heading level={2}>
         Text fields
       </Heading>
+
+      <TextField
+        label="Probe"
+        data-testid="probe-field"
+        onBlur={() => setBlurs((count) => count + 1)}
+      />
+
+      <Text data-testid="probe-blurs">{`Blurs: ${blurs}`}</Text>
+
+      <TextField
+        label="Required, no asterisk"
+        isRequired
+        hasAsterisk={false}
+      />
+
+      <Checkbox
+        isSelected={isNeeded}
+        onChange={setIsNeeded}
+      >
+        Needed
+      </Checkbox>
+
+      <TextField
+        label="Phone"
+        isRequired={isNeeded}
+        optionalText="(optional)"
+        data-testid="dynamic-field"
+      />
 
       <div className={styles.grid}>
         <TextField
@@ -22,36 +52,32 @@ export const TextFields = () => {
           onChange={setName}
           placeholder="Holidays 2026"
           helpText="Type : or end with a dot to see the error"
-          isInvalid={nameErrors.length > 0}
           errors={nameErrors}
         />
 
         <TextField
           label="Password"
-          type={TextFieldTypeEnum.Password}
-          marking="required"
+          type={"password"}
+          isRequired
           helpText="The eye shows and hides it"
         />
 
         <TextField
           label="Description"
-          marking="optional"
-          markingText="(optional)"
+          optionalText="(optional)"
         />
 
         <TextField
           label="Email"
-          type={TextFieldTypeEnum.Email}
+          type={"email"}
           defaultValue="ann@example"
-          isInvalid
           errors={["Enter a full address, such as ann@example.com", "This address is already used"]}
         />
 
         <TextField
           label="Password, invalid"
-          type={TextFieldTypeEnum.Password}
+          type={"password"}
           defaultValue="secret"
-          isInvalid
           errors={["At least 12 characters"]}
         />
 

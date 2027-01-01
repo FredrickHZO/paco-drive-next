@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { FocusEvent, ReactNode } from "react";
 
 // The props every component shares.
 
@@ -37,3 +37,27 @@ export const plainText = (text: LabelText) => textOf(text) ?? "";
 export type DataAttributes = {
   [key: `data-${string}`]: string | undefined;
 };
+
+// What every control that can sit in a form takes, so a new field cannot drift from its neighbours. Target is the
+// element the focus events come from, such as the input of a text field.
+export interface FieldProps<Target extends Element = Element> {
+  label?: string;
+  // Under the field, in place of the errors while there are none.
+  helpText?: string;
+  // One message per line; the field is in error while there is at least one.
+  errors?: string[];
+  // Off by default.
+  isRequired?: boolean;
+  // How the product marks its fields, whatever this one's state: whether a required field shows the asterisk (on by
+  // default) and what a field that is not required shows beside its label, such as "(optional)". So a field whose
+  // requirement changes shows the right mark by itself.
+  hasAsterisk?: boolean;
+  optionalText?: string;
+  isDisabled?: boolean;
+  name?: string;
+  onFocus?: (event: FocusEvent<Target>) => void;
+  onBlur?: (event: FocusEvent<Target>) => void;
+}
+
+// The one rule for a field's error state: it has at least one message.
+export const isInError = (errors: string[] | undefined): errors is string[] => errors !== undefined && errors.length > 0;

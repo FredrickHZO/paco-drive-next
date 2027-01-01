@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NumberField as AriaNumberField } from "react-aria-components";
 import type { NumberFieldStateOptions } from "react-stately";
+import { isInError } from "../../foundations/props";
 import { FieldButton } from "../internal/field-button/FieldButton";
 import { FieldFrame } from "../internal/field-frame/FieldFrame";
 import type { NumberFieldProps } from "./NumberField.props";
@@ -12,30 +13,40 @@ const KEEP_AS_TYPED: Pick<NumberFieldStateOptions, "commitBehavior"> = { commitB
 
 export const NumberField = ({
   label,
+  helpText,
+  errors,
+  isRequired = false,
+  hasAsterisk,
+  optionalText,
+  isDisabled = false,
+  name,
+  onFocus,
+  onBlur,
   value,
-  defaultValue,
+  defaultValue = null,
   onChange,
   placeholder,
-  helpText,
-  isInvalid = false,
-  errors,
-  marking = "none",
-  markingText,
   unit,
-  showSteppers = false,
-  ...props
+  hasSteppers = false,
+  minValue,
+  maxValue,
+  step,
+  formatOptions,
+  autoFocus,
+  isReadOnly,
+  ref,
+  ...data
 }: NumberFieldProps) => {
   // The field always holds the value it shows, so a number brought within the limits is the one on screen too.
-  const [ownValue, setOwnValue] = useState<number | null>(defaultValue ?? null);
+  const [ownValue, setOwnValue] = useState(defaultValue);
 
   const currentValue = value !== undefined ? value : ownValue;
   // React Aria marks an empty field with NaN; callers get and give null instead.
   const shownValue = currentValue === null ? Number.NaN : currentValue;
-  const isDisabled = props.isDisabled ?? false;
 
   const keepWithinLimits = (number: number) => {
-    const aboveMinimum = props.minValue !== undefined ? Math.max(number, props.minValue) : number;
-    return props.maxValue !== undefined ? Math.min(aboveMinimum, props.maxValue) : aboveMinimum;
+    const aboveMinimum = minValue !== undefined ? Math.max(number, minValue) : number;
+    return maxValue !== undefined ? Math.min(aboveMinimum, maxValue) : aboveMinimum;
   };
 
   const confirmValue = (number: number) => {
@@ -44,7 +55,7 @@ export const NumberField = ({
     onChange?.(confirmed);
   };
 
-  const steppers = showSteppers ? (
+  const steppers = hasSteppers ? (
     <>
       <FieldButton
         slot="decrement"
@@ -61,23 +72,35 @@ export const NumberField = ({
   // The wheel never changes the number, so scrolling the page cannot change it by mistake.
   return (
     <AriaNumberField
-      {...props}
       {...KEEP_AS_TYPED}
+      name={name}
       value={shownValue}
       onChange={confirmValue}
-      isInvalid={isInvalid}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      minValue={minValue}
+      maxValue={maxValue}
+      step={step}
+      formatOptions={formatOptions}
+      autoFocus={autoFocus}
+      isDisabled={isDisabled}
+      isReadOnly={isReadOnly}
+      isRequired={isRequired}
+      isInvalid={isInError(errors)}
       validationBehavior="aria"
       isWheelDisabled
     >
       <FieldFrame
         label={label}
-        marking={marking}
-        markingText={markingText}
+        isRequired={isRequired}
+        hasAsterisk={hasAsterisk}
+        optionalText={optionalText}
         helpText={helpText}
-        isInvalid={isInvalid}
         errors={errors}
         isDisabled={isDisabled}
         placeholder={placeholder}
+        inputRef={ref}
+        inputData={data}
         unit={unit}
         trailing={steppers}
       />
