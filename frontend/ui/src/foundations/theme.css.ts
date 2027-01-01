@@ -88,7 +88,7 @@ export const vars = createGlobalThemeContract(
       "11": null,
       "12": null,
     },
-    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null }, menu: { min: null, max: null }, toast: null, progressTrack: null, underlineOffset: null, header: null, navRow: null, page: null, dot: null },
+    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null }, menu: { min: null, max: null }, toast: null, progressTrack: null, underlineOffset: null, header: null, navRow: null, page: null, dot: null, tile: { compact: null, large: null } },
     radius: { none: null, pill: null, round: null },
     border: { width: null, focusWidth: null, spinnerWidth: null, markWidth: null, statusWidth: null },
     motion: { fast: null, moderate: null, spinner: null, easing: null },
@@ -191,7 +191,7 @@ createGlobalTheme(":root", vars, {
     "12": "96px",
   },
   // Control heights (phones always use lg), the four icon sizes and fixed component sizes.
-  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" }, menu: { min: "160px", max: "288px" }, toast: "400px", progressTrack: "4px", underlineOffset: "3px", header: "48px", navRow: "36px", page: `${breakpoint.max}px`, dot: "8px" },
+  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" }, menu: { min: "160px", max: "288px" }, toast: "400px", progressTrack: "4px", underlineOffset: "3px", header: "48px", navRow: "36px", page: `${breakpoint.max}px`, dot: "8px", tile: { compact: "64px", large: "144px" } },
   radius: { none: "0", pill: "12px", round: "50%" },
   border: { width: "1px", focusWidth: "2px", spinnerWidth: "2px", markWidth: "2px", statusWidth: "3px" },
   motion: { fast: "110ms", moderate: "240ms", spinner: "690ms", easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },

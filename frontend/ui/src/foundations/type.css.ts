@@ -36,6 +36,13 @@ export const type = {
     lineHeight: "40px",
     letterSpacing: NO_TRACKING,
   },
+  heading04: {
+    fontFamily: vars.font.sans,
+    fontSize: "28px",
+    fontWeight: weight.regular,
+    lineHeight: "36px",
+    letterSpacing: NO_TRACKING,
+  },
   heading03: {
     fontFamily: vars.font.sans,
     fontSize: "20px",

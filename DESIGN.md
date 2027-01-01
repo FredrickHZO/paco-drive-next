@@ -78,6 +78,11 @@ typography:
     fontSize: "32px"
     fontWeight: 400
     lineHeight: "40px"
+  heading-04:
+    fontFamily: "IBM Plex Sans, Helvetica Neue, Arial, sans-serif"
+    fontSize: "28px"
+    fontWeight: 400
+    lineHeight: "36px"
   heading-03:
     fontFamily: "IBM Plex Sans, Helvetica Neue, Arial, sans-serif"
     fontSize: "20px"
@@ -293,7 +298,8 @@ in the transfer cards, support codes.
 
 ### Hierarchy
 - **Display** (heading-07, 300, 54/64): sign in, wide empty states.
-- **Page title** (heading-06, 300, 42/50): the open folder, Transfers, Trash, Links.
+- **Page title** (heading-06, 300, 42/50): the open folder, Transfers, Trash, Links; on phones heading-04 (28/36) on
+  one line, cut with an ellipsis.
 - **Large title** (heading-05, 400, 32/40): status pages on wide screens.
 - **Section** (heading-03, 400, 20/28): "Folders", "Files", dialog titles.
 - **Compact headings** (600, 16/22 and 14/18): file names in cards. Notification and toast titles are body text in
@@ -354,7 +360,6 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
   inside the page and push the content down.
 - **Tablet (md):** the desktop composition with fewer columns. The transfers band keeps its summary on the left
   (220px) and one column of cards.
-- **Vertical alignment:** the first navigation indicator lines up with the cap line of the content's first text.
 - **Touch:** targets at least 44 × 44px, and nothing depends on hover. On phones every button and field is 48px
   tall (the large size); the 32px and 40px sizes exist from tablets up. No invisible enlarged touch areas: two of them
   side by side would catch each other's taps.
@@ -544,9 +549,20 @@ not look heavy.
 - **Tables:** header 48px, 600 weight, ink rule under it. Only the sorted column shows its arrow (up ascending, down
   descending); another sortable column shows a faint arrow while pointed at; a click sorts, a second click reverses.
   Rows 48px: hover gray, selected highlight, keyboard focus a 2px accent ring around the whole row.
+- **Page header:** the crumbs (14px links in the accent's link colour, gray "/" between them, the page itself last
+  in ink), the title, a gray line about the page, and the actions on the right, level with the bottom of the text,
+  8px apart. On phones the crumbs give way to one link back to the place above ("‹ Family photos") and the actions
+  to a compact version, such as a single "+" that opens them as a menu.
+  - **Behaviour:** `PageHeader` with `.Crumbs` (`parents`, the places above as links, and `current`, the page),
+    `.Title`, `.Meta` and `.Actions` (the buttons, and a `compact` version for phones); the app gives the links and
+    the actions.
 - **Folder tiles:** a compact gray tile (64px, two-row grid) with icon, name, counts ("3 folders · 1204 files") and an
-  arrow. The large variant is 144px. Hover: `layer-hover-01` (#e8e8e8); pressed: gray 20; focus: a 2px accent ring. A tile receiving a drop gets the highlight fill and the
-  accent ring. An upload into a folder shows a 3px progress bar along its bottom edge.
+  arrow. The large variant is 144px, its large icon on top. Hover: `layer-hover-01` (#e8e8e8), the arrow turning
+  to the accent; pressed: gray 20; focus: a 2px accent ring. A tile receiving a drop gets the highlight fill and
+  the accent ring, its name in bold. An upload into a folder shows a 3px progress bar along its bottom edge.
+  - **Behaviour:** the library's `LinkTile`, a link with an icon, a label, a description, `size` `"compact"` or
+    `"large"`, `isHighlighted`, `progress` and the drag events; the app decides when a tile is highlighted (while
+    something is dragged over it) and what the progress is.
 - **File list:** 48px rows (40px compact) with checkbox, type icon, name, modified and size (Mono), and a ⋯ menu.
   Folders come first. Selected rows use the highlight colour. An uploading row shows its bar under the name and the
   percentage in the size column.

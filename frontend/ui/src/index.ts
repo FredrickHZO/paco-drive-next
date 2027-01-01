@@ -41,6 +41,9 @@ export type { ChipProps } from "./components/chip/Chip.props";
 export { ChipGroup } from "./components/chip-group/ChipGroup";
 export type { ChipGroupOption, ChipGroupProps } from "./components/chip-group/ChipGroup.props";
 
+export { LinkProvider } from "./components/link-provider/LinkProvider";
+export type { LinkProviderProps } from "./components/link-provider/LinkProvider.props";
+
 export { Multiselect } from "./components/multiselect/Multiselect";
 export type { MultiselectDisplay, MultiselectProps } from "./components/multiselect/Multiselect.props";
 
@@ -77,10 +80,20 @@ export type { DialogActionsProps } from "./patterns/dialog/DialogActions.props";
 export type { DialogBodyProps } from "./patterns/dialog/DialogBody.props";
 export type { DialogHeaderProps } from "./patterns/dialog/DialogHeader.props";
 
+export { LinkTile } from "./patterns/link-tile/LinkTile";
+export type { LinkTileProps, LinkTileSize } from "./patterns/link-tile/LinkTile.props";
+
 export { Menu } from "./patterns/menu/Menu";
 export type { MenuProps } from "./patterns/menu/Menu.props";
 export type { MenuItemKind, MenuItemProps } from "./patterns/menu/MenuItem.props";
 export type { MenuSeparatorProps } from "./patterns/menu/MenuSeparator.props";
+
+export { PageHeader } from "./patterns/page-header/PageHeader";
+export type { PageHeaderProps } from "./patterns/page-header/PageHeader.props";
+export type { PageHeaderActionsProps } from "./patterns/page-header/PageHeaderActions.props";
+export type { PageHeaderCrumb, PageHeaderCrumbsProps } from "./patterns/page-header/PageHeaderCrumbs.props";
+export type { PageHeaderMetaProps } from "./patterns/page-header/PageHeaderMeta.props";
+export type { PageHeaderTitleProps } from "./patterns/page-header/PageHeaderTitle.props";
 
 export { SideNav } from "./patterns/side-nav/SideNav";
 export type { SideNavProps } from "./patterns/side-nav/SideNav.props";

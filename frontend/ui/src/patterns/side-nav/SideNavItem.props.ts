@@ -5,7 +5,10 @@ import type { IconName } from "../../primitives/icon/Icon.props";
 export interface SideNavItemProps extends DataAttributes {
   /** The item's name. */
   children: LabelText;
-  /** Where the item leads: a link, as any other on the page. Choosing it closes the side column where it is a menu. */
+  /**
+   * Where the item leads: a link, which moves the app as the LinkProvider around it says, or loads the page without
+   * one. Choosing it closes the side column where it is a menu.
+   */
   href: string;
   /** A 16px icon before the name. None by default. */
   icon?: IconName;

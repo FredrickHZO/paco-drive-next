@@ -15,7 +15,7 @@ One npm workspace in `/frontend`:
 |---|---|---|---|
 | `@paco/ui` | `frontend/ui` | The component library of the whole Paco suite: tokens, icons, components, patterns, layout | React, React Aria |
 | `@paco-drive/core` | `frontend/core` | Drive's platform-free logic: API types and client, session, rules, formatting, and later the upload engine | nothing platform-specific (no React, no DOM, no `window`, no `localStorage`) |
-| `@paco-drive/web` | `frontend/web` | The Drive web app | `@paco/ui`, `@paco-drive/core`, router, query, forms, intl, and React Aria's `RouterProvider`, so the library's links follow the router |
+| `@paco-drive/web` | `frontend/web` | The Drive web app | `@paco/ui`, `@paco-drive/core`, router, query, forms, intl; it hands its router's `navigate` to the library's `LinkProvider`, so the library's links follow it |
 
 `@paco/ui` never imports from `@paco-drive/*` and never contains Drive words (file, folder, upload, space). The
 check: if a component's name or props mention a file, it belongs to the app.
@@ -27,7 +27,7 @@ ui/src/
   foundations/   the style foundation: theme.css.ts (tokens), type.css.ts, interaction.ts, breakpoints.ts,
                  accents, base.css.ts; and what Stack and Grid share (layout.ts, layout.css.ts, layout.context.ts)
   primitives/    what everything draws with, using only the foundations: Icon, Spinner, Heading, Text
-  components/    single-purpose controls: Button, TextField, Checkbox…
+  components/    single-purpose controls: Button, TextField, Checkbox…; and LinkProvider, which the app wraps around them
     internal/    private building blocks of the components, never exported: the tooltip, the field frame…
   patterns/      compositions of components: Dialog, Menu, Toast, Notification, PageHeader, SettingsRow, LinkTile,
                  Table, SaveBar, EmptyState, StatusPage, AppFrame, AppHeader, SideNav
@@ -249,6 +249,9 @@ follows them from the start. Each rule says the problem it solves.
 - **One `Stack` lays out in a column or a row:** `direction`, `align`, `justify`, `isWrapping` and `gap` from the scale;
   `as` makes it a landmark, a list or a list item, and `Stack.Item` wraps a child that takes the room left or is an
   `li`. A grid is its own component.
+- **The library's links move the app as the app says:** every link (`SideNav.Item`, the crumbs, `LinkTile`) is a
+  React Aria link; the app hands its own `navigate` once to `LinkProvider`, as MUI or Chakra take the app's link
+  component. The library knows nothing of what is behind it; without a `LinkProvider` the links load the page.
 - **One `Grid` lays out equal columns:** `columns` and `gap` are required, as a Stack's gap is; `columns` and a
   `Grid.Item`'s `span` take one value or one per breakpoint (`Responsive`, mobile first, `sm` required), and the
   component writes all five breakpoints, so a grid inside a cell never inherits the outer one's columns. `gap="hairline"` is 1px.

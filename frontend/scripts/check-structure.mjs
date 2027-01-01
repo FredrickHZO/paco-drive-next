@@ -246,6 +246,8 @@ const checkEnums = (file, code) => {
 // is reworded, not excused.
 const AGNOSTIC_ROOT = "ui/src/";
 const AGNOSTIC_EXCEPTIONS = ["ui/src/primitives/icon/"];
+// LinkProvider hands the app's own way of moving to React Aria's links: the one file that names React Aria's provider.
+const AGNOSTIC_ALLOWED = [["ui/src/components/link-provider/LinkProvider.tsx", "RouterProvider"]];
 const APP_WORDS = [
   /\bdrive\b/i,
   /\buploads?\b/i,
@@ -286,7 +288,9 @@ const checkAgnostic = (file, source) => {
   }
   for (const concern of APP_CONCERNS) {
     const match = source.match(concern);
-    if (match !== null) {
+    const isAllowed =
+      match !== null && AGNOSTIC_ALLOWED.some(([allowedPath, word]) => allowedPath === path && match[0] === word);
+    if (match !== null && !isAllowed) {
       report(file, `"${match[0]}" in the library: routing, fetching, persistence and app state belong to the app`);
     }
   }
