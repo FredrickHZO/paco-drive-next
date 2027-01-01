@@ -19,7 +19,7 @@ export interface FieldFrameProps {
   /** The field's ref and data-* attributes, for the default text input. */
   inputRef?: Ref<HTMLInputElement>;
   inputData?: DataAttributes;
-  /** Text after the box, such as "GB" or "days". */
+  /** Text after the box, such as "kg" or "days". */
   unit?: string;
   /** Controls at the end of the box, after the warning icon: the password eye, the − and + buttons. */
   trailing?: ReactNode;

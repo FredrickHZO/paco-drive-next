@@ -12,7 +12,7 @@ export type HeadingSize = "display" | "page-title" | "large-title" | "section" |
 
 export interface HeadingProps extends DataAttributes {
   level: HeadingLevel;
-  /** Follows the level when left out (SIZE_BY_LEVEL in Heading.tsx). */
+  /** Follows the level when left out: "page-title" for 1, "section" for 2, "subsection" from 3. */
   size?: HeadingSize;
   children: ReactNode;
   ref?: Ref<HTMLHeadingElement>;

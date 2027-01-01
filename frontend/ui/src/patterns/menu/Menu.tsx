@@ -1,4 +1,5 @@
 import { Menu as AriaMenu, MenuTrigger, Popover } from "react-aria-components";
+import { SurfaceContext } from "../../foundations/surface.context";
 import * as styles from "./Menu.css";
 import type { MenuProps } from "./Menu.props";
 import { MenuItem } from "./MenuItem";
@@ -17,13 +18,15 @@ export const Menu = ({ trigger, children, ref, ...data }: MenuProps) => (
       placement="bottom end"
       offset={0}
     >
-      <AriaMenu
-        {...data}
-        ref={ref}
-        className={styles.list}
-      >
-        {children}
-      </AriaMenu>
+      <SurfaceContext value="light">
+        <AriaMenu
+          {...data}
+          ref={ref}
+          className={styles.list}
+        >
+          {children}
+        </AriaMenu>
+      </SurfaceContext>
     </Popover>
   </MenuTrigger>
 );

@@ -2,15 +2,25 @@ import { useContext } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { Tooltip } from "../internal/tooltip/Tooltip";
 import { Icon } from "../../primitives/icon/Icon";
+import { useSurface } from "../../foundations/surface.context";
 import { Spinner } from "../../primitives/spinner/Spinner";
 import { ActionPendingContext } from "./Button.context";
 import * as styles from "./Button.css";
 import type { ButtonProps } from "./Button.props";
 
 /** The ref and the data-* attributes reach the button itself, inside the tooltip of an icon-only one. */
-export const Button = ({ kind = "primary", size = "lg", icon, label, children, ...props }: ButtonProps) => {
+export const Button = ({
+  kind = "primary",
+  size = "lg",
+  surface,
+  icon,
+  label,
+  children,
+  ...props
+}: ButtonProps) => {
   const iconOnly = label !== undefined;
   const isActionPending = useContext(ActionPendingContext);
+  const shownSurface = useSurface(surface);
   // Left unset unless the pending action decides, so a React Aria parent can still disable the button.
   const isDisabled = isActionPending && !props.isPending ? true : props.isDisabled;
 
@@ -19,7 +29,7 @@ export const Button = ({ kind = "primary", size = "lg", icon, label, children, .
       {...props}
       isDisabled={isDisabled}
       aria-label={label}
-      className={styles.root({ kind, size, iconOnly })}
+      className={styles.root({ kind, size, surface: shownSurface, iconOnly })}
     >
       {children}
 

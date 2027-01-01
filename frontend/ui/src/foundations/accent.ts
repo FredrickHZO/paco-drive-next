@@ -1,5 +1,5 @@
 /**
- * The personal accents a person can choose. Each redefines vars.color.accent under the root element's attribute:
+ * The accents the theme offers. Each redefines vars.color.accent under the root element's attribute:
  * <html data-accent="plum">.
  */
 export type Accent = "evergreen" | "persimmon" | "rust" | "plum" | "petrol" | "moss";
@@ -16,7 +16,8 @@ type AccentRoles = {
   pressed: string;
   link: string;
   highlight: string;
-  transfer: string;
+  /** The accent as it reads on the dark bar: one step lighter, such as for a progress line along it. */
+  onShell: string;
 };
 
 /**
@@ -30,7 +31,7 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
     pressed: "#002a19",
     link: "#237a57",
     highlight: "#dff7ea",
-    transfer: "#237a57",
+    onShell: "#237a57",
   },
   persimmon: {
     interactive: "#b45300",
@@ -38,7 +39,7 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
     pressed: "#632a00",
     link: "#893e00",
     highlight: "#fff0e8",
-    transfer: "#e16900",
+    onShell: "#e16900",
   },
   rust: {
     interactive: "#b2532b",
@@ -46,7 +47,7 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
     pressed: "#692401",
     link: "#8d3913",
     highlight: "#fff0ea",
-    transfer: "#d4724a",
+    onShell: "#d4724a",
   },
   plum: {
     interactive: "#9356a6",
@@ -54,7 +55,7 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
     pressed: "#542761",
     link: "#733c83",
     highlight: "#fbeeff",
-    transfer: "#b374c6",
+    onShell: "#b374c6",
   },
   petrol: {
     interactive: "#1c7f9b",
@@ -62,7 +63,7 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
     pressed: "#004456",
     link: "#006178",
     highlight: "#e3f7ff",
-    transfer: "#439eba",
+    onShell: "#439eba",
   },
   moss: {
     interactive: "#6d7c18",
@@ -70,7 +71,7 @@ export const ACCENT_PALETTES: Record<Accent, AccentRoles> = {
     pressed: "#3a4200",
     link: "#525e00",
     highlight: "#f1f7e0",
-    transfer: "#8a9a3d",
+    onShell: "#8a9a3d",
   },
 };
 

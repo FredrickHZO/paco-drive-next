@@ -15,7 +15,7 @@ One npm workspace in `/frontend`:
 |---|---|---|---|
 | `@paco/ui` | `frontend/ui` | The component library of the whole Paco suite: tokens, icons, components, patterns, layout | React, React Aria |
 | `@paco-drive/core` | `frontend/core` | Drive's platform-free logic: API types and client, session, rules, formatting, and later the upload engine | nothing platform-specific (no React, no DOM, no `window`, no `localStorage`) |
-| `@paco-drive/web` | `frontend/web` | The Drive web app | `@paco/ui`, `@paco-drive/core`, router, query, forms, intl |
+| `@paco-drive/web` | `frontend/web` | The Drive web app | `@paco/ui`, `@paco-drive/core`, router, query, forms, intl, and React Aria's `RouterProvider`, so the library's links follow the router |
 
 `@paco/ui` never imports from `@paco-drive/*` and never contains Drive words (file, folder, upload, space). The
 check: if a component's name or props mention a file, it belongs to the app.
@@ -144,7 +144,10 @@ never exported from `index.ts`.
 
 ### Patterns are compound components
 
-A pattern with several regions exposes them as parts, so the caller composes it instead of passing a dozen props:
+A pattern with several regions exposes them as parts, so the caller composes it instead of passing a dozen props.
+A bar whose places are fixed, each holding at most one thing, takes them as props instead (`AppHeader`'s brand,
+search, actions and progress; `SideNav`'s footer): there is no order to get wrong. Regions the caller stacks or
+repeats are parts:
 
 ```tsx
 <Dialog>
@@ -517,6 +520,8 @@ export enum SortFieldEnum {
 - more than one component in a file, or a `function` declaration;
 - an enum outside an `.enums.ts` file, or an enum not named `…Enum`;
 - a folder name that is not kebab-case;
+- in `ui/src`, an app's domain word or an app concern (routing, fetching, persistence, translation), comments
+  included: the library is agnostic of the apps that use it (icon names excepted);
 - a `.css.ts` file imported by a component other than as `* as styles`;
 - a raw colour (`#…`, `rgb()`, `hsl()`), size (`px`, `rem`, `em`) or duration (`ms`) in a `.css.ts` file other
   than the tokens, or an inline `style` in a `.tsx` file;

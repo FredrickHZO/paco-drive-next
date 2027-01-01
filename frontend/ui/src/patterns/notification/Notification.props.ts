@@ -25,7 +25,7 @@ interface ClosableNotificationProps extends CommonNotificationProps {
   closeLabel: string;
 }
 
-/** A notification that stays while its state lasts, such as a storage that cannot be reached: no ×. */
+/** A notification that stays while its state lasts, such as a service that cannot be reached: no ×. */
 interface LastingNotificationProps extends CommonNotificationProps {
   onClose?: never;
   closeLabel?: never;

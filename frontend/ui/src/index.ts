@@ -62,6 +62,15 @@ export type { SwitchProps } from "./components/switch/Switch.props";
 export { TextField } from "./components/text-field/TextField";
 export type { TextFieldProps, TextFieldType } from "./components/text-field/TextField.props";
 
+export { AppFrame } from "./patterns/app-frame/AppFrame";
+export type { AppFrameProps, AppFrameSideColumns } from "./patterns/app-frame/AppFrame.props";
+export type { AppFrameContentProps } from "./patterns/app-frame/AppFrameContent.props";
+export type { AppFrameHeaderProps } from "./patterns/app-frame/AppFrameHeader.props";
+export type { AppFrameSideProps } from "./patterns/app-frame/AppFrameSide.props";
+
+export { AppHeader } from "./patterns/app-header/AppHeader";
+export type { AppHeaderProps } from "./patterns/app-header/AppHeader.props";
+
 export { Dialog } from "./patterns/dialog/Dialog";
 export type { DialogProps, DialogSize } from "./patterns/dialog/Dialog.props";
 export type { DialogActionsProps } from "./patterns/dialog/DialogActions.props";
@@ -72,6 +81,10 @@ export { Menu } from "./patterns/menu/Menu";
 export type { MenuProps } from "./patterns/menu/Menu.props";
 export type { MenuItemKind, MenuItemProps } from "./patterns/menu/MenuItem.props";
 export type { MenuSeparatorProps } from "./patterns/menu/MenuSeparator.props";
+
+export { SideNav } from "./patterns/side-nav/SideNav";
+export type { SideNavProps } from "./patterns/side-nav/SideNav.props";
+export type { SideNavItemProps } from "./patterns/side-nav/SideNavItem.props";
 
 export type { ActionLink } from "./components/internal/action-links/ActionLinks.props";
 export { Notification } from "./patterns/notification/Notification";

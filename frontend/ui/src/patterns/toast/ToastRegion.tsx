@@ -9,13 +9,11 @@ import { storeOf } from "./Toast.state";
 import * as styles from "./ToastRegion.css";
 import type { ToastContent, ToastRegionProps } from "./ToastRegion.props";
 
-const SHOWN = 3;
-
 /**
- * The app's toasts at the bottom right, shown once: up to three, the newest nearest the corner; past three the oldest
- * fold into one line that unfolds them, until a new toast comes.
+ * The toasts at the bottom right: a few shown, the newest nearest the corner; past them the oldest fold into one line
+ * that unfolds them, until a new toast comes.
  */
-export const ToastRegion = ({ queue, closeLabel, moreLabel, ref, ...data }: ToastRegionProps) => {
+export const ToastRegion = ({ queue, closeLabel, moreLabel, visibleCount = 3, ref, ...data }: ToastRegionProps) => {
   const store = storeOf(queue);
   const toasts = useSyncExternalStore(store.subscribeToToasts, store.visibleToasts);
   // Only to draw an update: the contents live in the store.
@@ -24,7 +22,7 @@ export const ToastRegion = ({ queue, closeLabel, moreLabel, ref, ...data }: Toas
   const [unfolded, setUnfolded] = useState<Set<string> | null>(null);
 
   const isUnfolded = unfolded !== null && toasts.every((toast) => unfolded.has(toast.key));
-  const folded = isUnfolded ? [] : toasts.slice(SHOWN);
+  const folded = isUnfolded ? [] : toasts.slice(visibleCount);
   const foldedKeys = new Set(folded.map((toast) => toast.key));
 
   const unfold = () => {

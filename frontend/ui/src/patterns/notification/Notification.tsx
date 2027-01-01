@@ -13,7 +13,16 @@ const ICONS: Record<NotificationKind, IconName> = {
 };
 
 /** A message in the page, full width of its area: the icon, the title and the text, the links, and an optional ×. */
-export const Notification = ({ kind, title, children, actions, onClose, closeLabel, ref, ...data }: NotificationProps) => (
+export const Notification = ({
+  kind,
+  title,
+  children,
+  actions,
+  onClose,
+  closeLabel,
+  ref,
+  ...data
+}: NotificationProps) => (
   <div
     {...data}
     ref={ref}

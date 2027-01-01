@@ -16,7 +16,7 @@ export interface NumberFieldProps extends FieldProps, AriaPickedNumberFieldProps
   /** Fires when the number is confirmed (Enter, the arrows, − or +, leaving the field), not on every key. */
   onChange?: (value: number | null) => void;
   placeholder?: string;
-  /** Text after the box, such as "GB" or "days". */
+  /** Text after the box, such as "kg" or "days". */
   unit?: string;
   /** The − and + buttons at the end of the box. Off by default. */
   hasSteppers?: boolean;

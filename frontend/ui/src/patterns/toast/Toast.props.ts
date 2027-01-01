@@ -6,7 +6,7 @@ export interface ToastProps {
   toast: QueuedToast<ToastContent>;
   /** The toast's latest content, updates included. */
   content: ToastContent;
-  /** Past the three shown, until the person unfolds them. */
+  /** Past the ones shown, until the person unfolds them. */
   isFolded: boolean;
   /** The ×'s tooltip and name, from the region. */
   closeLabel: string;

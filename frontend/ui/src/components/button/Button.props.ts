@@ -1,9 +1,9 @@
 import type { Ref } from "react";
 import type { ButtonProps as AriaButtonProps } from "react-aria-components";
-import type { DataAttributes, LabelText } from "../../foundations/props";
+import type { DataAttributes, LabelText, Surface } from "../../foundations/props";
 import type { IconName } from "../../primitives/icon/Icon.props";
 
-/** Danger is for actions that cannot be undone; warning for ones that stop or pause something the person started. */
+/** Danger is for actions that cannot be undone; warning for ones that interrupt something in progress. */
 export type ButtonKind = "primary" | "secondary" | "tertiary" | "ghost" | "danger" | "warning";
 
 export type ButtonSize = "sm" | "md" | "lg";
@@ -16,6 +16,12 @@ interface CommonButtonProps extends AriaPickedButtonProps, DataAttributes {
   kind?: ButtonKind;
   /** "lg" by default, the size phones always use. */
   size?: ButtonSize;
+  /**
+   * What the button sits on. On "dark", such as the header's bar, a ghost button draws in light ink with a gray hover;
+   * primary, secondary, danger and warning carry their own fill and look the same; tertiary is for light surfaces.
+   * By default the surface around it: "dark" inside an AppHeader, "light" elsewhere.
+   */
+  surface?: Surface;
   ref?: Ref<HTMLButtonElement>;
 }
 

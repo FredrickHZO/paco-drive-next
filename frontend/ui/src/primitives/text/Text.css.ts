@@ -22,6 +22,11 @@ export const root = recipe({
       error: { color: vars.color.text.error },
       disabled: { color: vars.color.state.disabledText },
     },
+    // Only the light inks change with it, in the compound variants below.
+    surface: {
+      light: {},
+      dark: {},
+    },
     isTruncated: {
       // An ellipsis needs a block; inside a flex row the parent also needs minWidth: 0.
       true: {
@@ -32,4 +37,19 @@ export const root = recipe({
       },
     },
   },
+  // On a dark bar the light inks turn to the shell's: gray 10, and gray 30 for what matters less.
+  compoundVariants: [
+    {
+      variants: { surface: "dark", tone: "primary" },
+      style: { color: vars.color.shell.text },
+    },
+    {
+      variants: { surface: "dark", tone: "secondary" },
+      style: { color: vars.color.shell.secondary },
+    },
+    {
+      variants: { surface: "dark", tone: "helper" },
+      style: { color: vars.color.shell.secondary },
+    },
+  ],
 });

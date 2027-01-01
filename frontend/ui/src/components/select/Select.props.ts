@@ -4,7 +4,7 @@ import type { DataAttributes, FieldProps } from "../../foundations/props";
 
 /**
  * One option of a select or a multiselect. The caller's objects may carry anything else besides; the chosen ones are
- * recognised by their value, so an object rebuilt from the server still matches.
+ * recognised by their value, so an equal object made anew still matches.
  */
 export interface SelectOption {
   value: string;

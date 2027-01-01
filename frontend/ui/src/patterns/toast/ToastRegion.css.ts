@@ -43,7 +43,7 @@ export const list = style({
   listStyle: "none",
 });
 
-/** The line that unfolds the toasts past three: one step lighter than a toast, in small type. */
+/** The line that unfolds the toasts past the ones shown: one step lighter than a toast, in small type. */
 export const more = style({
   ...type.label01,
   flexShrink: 0,

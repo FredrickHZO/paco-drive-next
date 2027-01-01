@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 import { media } from "../../../foundations/breakpoints";
-import { colorTransition, disabledCursor } from "../../../foundations/interaction";
+import { colorTransition, disabledCursor, insetOutline } from "../../../foundations/interaction";
 import { vars } from "../../../foundations/theme.css";
 import { type } from "../../../foundations/type.css";
 
@@ -26,10 +26,7 @@ export const root = style({
       background: vars.color.text.primary,
       color: vars.color.text.onColor,
     },
-    "&[data-focus-visible]": {
-      outline: `${vars.border.focusWidth} solid ${vars.color.state.focus}`,
-      outlineOffset: `calc(-1 * ${vars.border.focusWidth})`,
-    },
+    "&[data-focus-visible]": insetOutline(vars.color.state.focus),
     "&[data-readonly]": {
       cursor: "default",
     },

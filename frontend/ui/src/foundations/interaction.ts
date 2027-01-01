@@ -33,6 +33,15 @@ export const focusRing = {
   warning: ring(vars.color.state.focusWarning),
 };
 
+/**
+ * A 2px outline drawn inside the edge, for controls with no border of their own (rows, segments, the squares of a
+ * dark bar), so it never spills onto a neighbour.
+ */
+export const insetOutline = (color: string) => ({
+  outline: `${vars.border.focusWidth} solid ${color}`,
+  outlineOffset: `calc(-1 * ${vars.border.focusWidth})`,
+});
+
 /** Hover and press change colours in 110ms on the one curve; zero with reduced motion. */
 export const colorTransition = {
   transitionProperty: "background-color, border-color, color",

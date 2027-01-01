@@ -12,7 +12,7 @@ export interface ToastContent {
   title: LabelText;
   /** The gray line under the title, which explains it or introduces the list. */
   description?: LabelText;
-  /** Only the items that need attention, such as the names that were changed. */
+  /** Only the items that need attention, one per line. */
   list?: LabelText[];
   /** A running job's progress, from 0 to 100: the bar under the title. */
   progress?: number;
@@ -21,8 +21,8 @@ export interface ToastContent {
   /** Links after the text. */
   actions?: ActionLink[];
   /**
-   * Seconds before the toast leaves by itself, a positive number; null keeps it until it is closed. By default errors and warnings stay
-   * and the others leave after 8 seconds. Hovering or focusing the toasts pauses the time.
+   * Seconds before the toast leaves by itself, a positive number; null keeps it until it is closed. By default
+   * errors and warnings stay and the others leave after 8 seconds. Hovering or focusing the toasts pauses the time.
    */
   duration?: number | null;
 }
@@ -40,14 +40,16 @@ export interface ToastQueue {
   close: (id: string) => void;
 }
 
-/** Where the toasts of one queue show: mounted once, near the root of the app. */
+/** Where the toasts of one queue show: mounted once, near the root of the app; they open above the whole page. */
 export interface ToastRegionProps extends DataAttributes {
   /** The app's queue, from createToastQueue. */
   queue: ToastQueue;
   /** The ×'s tooltip and name. */
   closeLabel: string;
-  /** The line that unfolds the toasts past the three shown, such as `+${count} more`. */
+  /** The line that unfolds the toasts past the ones shown, such as `+${count} more`. */
   moreLabel: (count: number) => string;
+  /** How many toasts show before the older ones fold. 3 by default. */
+  visibleCount?: number;
   /** The region at the bottom right; the data-* attributes go there too. */
   ref?: Ref<HTMLDivElement>;
 }

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { Dialog as AriaDialog, Modal, ModalOverlay } from "react-aria-components";
 import { ActionPendingContext } from "../../components/button/Button.context";
+import { SurfaceContext } from "../../foundations/surface.context";
 import * as styles from "./Dialog.css";
 import type { DialogProps } from "./Dialog.props";
 import { DialogStateContext } from "./Dialog.context";
@@ -65,17 +66,19 @@ export const Dialog = ({
       className={styles.overlay}
     >
       <Modal className={styles.root({ size })}>
-        <AriaDialog
-          {...data}
-          ref={ref}
-          className={styles.dialog}
-        >
-          <DialogStateContext value={{ isDismissable: canDismiss }}>
-            <ActionPendingContext value={isPending}>
-              {content}
-            </ActionPendingContext>
-          </DialogStateContext>
-        </AriaDialog>
+        <SurfaceContext value="light">
+          <AriaDialog
+            {...data}
+            ref={ref}
+            className={styles.dialog}
+          >
+            <DialogStateContext value={{ isDismissable: canDismiss }}>
+              <ActionPendingContext value={isPending}>
+                {content}
+              </ActionPendingContext>
+            </DialogStateContext>
+          </AriaDialog>
+        </SurfaceContext>
       </Modal>
     </ModalOverlay>
   );

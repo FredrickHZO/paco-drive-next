@@ -4,6 +4,7 @@ import type { DataAttributes } from "../../foundations/props";
 /** S 480px for confirmations, M 600px for forms and pickers, L 800px for richer content; full width on phones. */
 export type DialogSize = "sm" | "md" | "lg";
 
+/** Opens above the whole page, the app's frame included, wherever it sits in the tree. */
 export interface DialogProps extends DataAttributes {
   isOpen: boolean;
   /** Esc, the × and a click on the scrim. */

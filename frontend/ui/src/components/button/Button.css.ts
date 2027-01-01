@@ -1,6 +1,13 @@
 import { recipe } from "@vanilla-extract/recipes";
 import { media } from "../../foundations/breakpoints";
-import { colorTransition, disabledCursor, focusRing, pendingCursor, stateSelector } from "../../foundations/interaction";
+import {
+  colorTransition,
+  disabledCursor,
+  focusRing,
+  insetOutline,
+  pendingCursor,
+  stateSelector,
+} from "../../foundations/interaction";
 import { vars } from "../../foundations/theme.css";
 import { type } from "../../foundations/type.css";
 
@@ -127,6 +134,11 @@ export const root = recipe({
         "@media": { [media.belowMd]: { minHeight: vars.size.lg, paddingBlock: vars.space["03"] } },
       },
     },
+    // Only a ghost button changes with it, in the compound variants below.
+    surface: {
+      light: {},
+      dark: {},
+    },
     // Square, the icon in the middle.
     iconOnly: {
       true: {
@@ -158,6 +170,23 @@ export const root = recipe({
     {
       variants: { iconOnly: true, kind: "ghost" },
       style: { color: vars.color.icon.primary },
+    },
+    // On a dark bar: light ink, the shell's grays, a light outline inside the edge for the keyboard.
+    {
+      variants: { kind: "ghost", surface: "dark" },
+      style: {
+        color: vars.color.shell.text,
+        selectors: {
+          [stateSelector.hovered]: { background: vars.color.shell.hover },
+          [stateSelector.pressed]: { background: vars.color.shell.pressed },
+          [stateSelector.focusVisible]: {
+            ...insetOutline(vars.color.shell.text),
+            borderColor: "transparent",
+            boxShadow: "none",
+          },
+          [stateSelector.disabled]: { background: "transparent", color: vars.color.shell.secondary },
+        },
+      },
     },
   ],
 });

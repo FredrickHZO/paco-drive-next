@@ -1,5 +1,6 @@
 import { assignVars, createGlobalTheme, createGlobalThemeContract, globalStyle } from "@vanilla-extract/css";
 import { ACCENT_ATTRIBUTE, ACCENT_PALETTES, type Accent, DEFAULT_ACCENT } from "./accent";
+import { breakpoint } from "./breakpoints";
 
 // The tokens of DESIGN.md. Components read them as `vars.…`, so a misspelt token does not compile; the CSS variables
 // keep readable names (--color-state-hover).
@@ -31,7 +32,7 @@ export const vars = createGlobalThemeContract(
       borderStrong01: null,
       text: { primary: null, secondary: null, helper: null, placeholder: null, onColor: null, error: null },
       icon: { primary: null, secondary: null },
-      shell: { background: null, text: null, secondary: null, hover: null },
+      shell: { background: null, text: null, secondary: null, hover: null, pressed: null },
       button: {
         secondary: null,
         secondaryHover: null,
@@ -87,7 +88,7 @@ export const vars = createGlobalThemeContract(
       "11": null,
       "12": null,
     },
-    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null }, menu: { min: null, max: null }, toast: null, progressTrack: null, underlineOffset: null },
+    size: { sm: null, md: null, lg: null, icon: { sm: null, md: null, lg: null, xl: null }, checkbox: null, switch: { width: null, height: null }, swatchTile: null, dialog: { sm: null, md: null, lg: null }, menu: { min: null, max: null }, toast: null, progressTrack: null, underlineOffset: null, header: null, navRow: null, page: null, dot: null },
     radius: { none: null, pill: null, round: null },
     border: { width: null, focusWidth: null, spinnerWidth: null, markWidth: null, statusWidth: null },
     motion: { fast: null, moderate: null, spinner: null, easing: null },
@@ -119,7 +120,8 @@ createGlobalTheme(":root", vars, {
       error: "#d11b41",
     },
     icon: { primary: "#131313", secondary: "#575757" },
-    shell: { background: "#131313", text: "#f3f3f3", secondary: "#c9c9c9", hover: "#3d3d3d" },
+    // Pressed is gray 60, one step past the hover.
+    shell: { background: "#131313", text: "#f3f3f3", secondary: "#c9c9c9", hover: "#3d3d3d", pressed: "#575757" },
     // Danger and warning rest on the fixed status colours below.
     button: {
       secondary: "#3d3d3d",
@@ -159,8 +161,7 @@ createGlobalTheme(":root", vars, {
       secondary: vars.color.shell.secondary,
       // One step lighter: the progress track, the "+N more" line, the × under the pointer.
       raised: vars.color.shell.hover,
-      // Gray 60, the × held down.
-      pressed: "#575757",
+      pressed: vars.color.shell.pressed,
       error: "#fa4d56",
       warning: "#f1c21b",
       success: "#42be65",
@@ -190,11 +191,11 @@ createGlobalTheme(":root", vars, {
     "12": "96px",
   },
   // Control heights (phones always use lg), the four icon sizes and fixed component sizes.
-  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" }, menu: { min: "160px", max: "288px" }, toast: "400px", progressTrack: "4px", underlineOffset: "3px" },
+  size: { sm: "32px", md: "40px", lg: "48px", icon: { sm: "16px", md: "20px", lg: "32px", xl: "48px" }, checkbox: "16px", switch: { width: "48px", height: "24px" }, swatchTile: "192px", dialog: { sm: "480px", md: "600px", lg: "800px" }, menu: { min: "160px", max: "288px" }, toast: "400px", progressTrack: "4px", underlineOffset: "3px", header: "48px", navRow: "36px", page: `${breakpoint.max}px`, dot: "8px" },
   radius: { none: "0", pill: "12px", round: "50%" },
   border: { width: "1px", focusWidth: "2px", spinnerWidth: "2px", markWidth: "2px", statusWidth: "3px" },
   motion: { fast: "110ms", moderate: "240ms", spinner: "690ms", easing: "cubic-bezier(0.2, 0, 0.38, 0.9)" },
-  // Dialogs, toasts and the drag label only.
+  // Dialogs and toasts only.
   shadow: { float: "0 2px 6px rgba(0, 0, 0, 0.3)" },
 });
 

@@ -26,12 +26,13 @@ colors:
   text-on-shell: "#f3f3f3"
   shell-secondary: "#c9c9c9"
   shell-hover: "#3d3d3d"
+  shell-pressed: "#575757"
   evergreen: "#004a30"
   evergreen-hover: "#003823"
   evergreen-active: "#002a19"
   evergreen-link: "#237a57"
   evergreen-highlight: "#dff7ea"
-  evergreen-transfer: "#237a57"
+  evergreen-on-shell: "#237a57"
   button-secondary: "#3d3d3d"
   button-disabled: "#c9c9c9"
   button-secondary-hover: "#262626"
@@ -309,8 +310,9 @@ Pages never style text. Two library components carry the scale:
   `"large-title"`, `"section"` or `"subsection"`. The size follows the level by default (1 page-title, 2 section,
   3–6 subsection) and can be changed; large-title is never a default, status pages ask for it.
 - **Text:** `size` `"body"` (default), `"body-compact"`, `"body-large"`, `"label"` or `"number"` (Plex Mono); `tone`
-  `"primary"` (default), `"secondary"`, `"helper"`, `"error"` or `"disabled"`; `as` `"p"` (default) or `"span"`;
-  `isTruncated` for one line cut with an ellipsis. Its text may hold numbers and elements (`{n} items`, `<strong>`).
+  `"primary"` (default), `"secondary"`, `"helper"`, `"error"`, `"disabled"`; on a dark surface (by itself inside
+  the header) primary is gray 10, secondary and helper gray 30; `as` `"p"` (default) or `"span"`; `isTruncated` for
+  one line cut with an ellipsis. Its text may hold numbers and elements (`{n} items`, `<strong>`).
 
 Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatted with `Intl` in the chosen language.
 
@@ -331,6 +333,19 @@ Sizes are binary (1 GB = 2^30 bytes) and every date, number and size is formatte
 - **Frame:** dark header (48px) and a 4px transfer line under it. Below them, a plain page list in the left column
   (My drive, Transfers with live percentage and red dot, Links, Trash, then the space used at the bottom), and the
   content. There is no folder tree and no right panel.
+  - **Place:** the header runs edge to edge and stays at the top while the page scrolls under it. The page sits
+    between margins of 16px on phones and 32px from md, and stops growing at 1584px, centred. From lg the side
+    column takes 3 of the 16 columns, as tall as the screen under the header, and the content 13; the content's
+    first text starts 24px under the header.
+  - **Below lg:** the side column is a menu. A 48px menu button at the header's left edge opens it inside the page,
+    under the header, edge to edge on the lightest gray, its rows within the page's margins, and pushes the content
+    down; the button turns into a ×, its tooltip saying so, and choosing a page closes it. The app may hold the
+    menu's state itself, to close it when the page changes some other way.
+  - **Behaviour:** `AppFrame` lays the page out from three parts (the header, the side column, the content) and holds
+    the menu's state. `AppHeader` is the dark bar with the brand, the search, the actions and a line along its bottom
+    edge, over the page; alone, it is the header of a page with no navigation. `SideNav` lists the pages as links,
+    each with an optional value at the right (`detail`, in Plex Mono) and a red dot (`hasAlert`), and a footer at
+    the bottom.
 - **Breakpoints:** sm 320–671 (phones), md 672–1055 (tablets), lg 1056–1311, xlg 1312–1583, max 1584+.
 - **Phone (sm):** menu button, the "Paco Drive" wordmark without the symbol, search and avatar. A back link to the
   parent folder replaces the breadcrumb. A single "+" opens Upload files, Upload a folder and New folder. File rows
@@ -402,6 +417,9 @@ not look heavy.
     accent; ghost: `layer-active-01`).
   - **Focus:** a 2px inset ring with a 1px white line inside it, in the accent. Danger and warning keep their own
     colour: a crimson ring (`focus-danger`) and a dark yellow one (`focus-warning`).
+  - **On the dark bar:** a ghost button on a dark surface (by itself inside the header) draws in gray 10 ink, hovers to #3d3d3d, presses to
+    gray 60 (#575757) and shows a gray 10 outline inside its edge for the keyboard; primary, secondary, danger and
+    warning carry their own fill and look the same anywhere; tertiary is for light surfaces.
   - **Disabled:** primary, secondary, danger and warning get a gray 30 fill (`button-disabled`) and gray 50 text
     (`text-on-color-disabled`). Tertiary and ghost stay transparent with gray 40 text (`text-disabled`); tertiary
     keeps a gray 30 border (`border-disabled`). No hover; on hover the pointer becomes the not-allowed cursor.
@@ -503,9 +521,9 @@ not look heavy.
   cut with an ellipsis.
 - **Interaction states, everywhere:** hover is the half-step gray (`layer-hover-01`, #e8e8e8), press is one step
   darker (gray 20, `layer-accent-01`), keyboard focus is a 2px accent ring.
-- **Side column:** rows 36px; the current page has a 2px accent bar on the left, bold ink text; the others are gray 70
-  and turn ink on hover, with the hover gray; pressed gray 20; focus a 2px accent ring inside the row. The whole row is
-  the target.
+- **Side column:** rows 36px, 16px inside; the current page has a 2px accent bar on the left, bold ink text; the
+  others are gray 70 and turn ink on hover, with the hover gray; pressed gray 20; focus a 2px accent ring inside the
+  row. The whole row is the target.
 - **Menus:** items 40px (48px on phones) with an optional icon and shortcut; mouse highlight is the hover gray;
   keyboard highlight is the hover gray plus a 2px accent ring, so the two never look alike; danger items are crimson;
   a disabled item is gray with the not-allowed cursor (Paco Drive hides actions the account cannot perform instead).

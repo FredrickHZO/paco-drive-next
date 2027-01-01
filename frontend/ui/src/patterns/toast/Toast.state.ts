@@ -38,7 +38,7 @@ const timeoutOf = (content: ToastContent) => {
   return seconds * MS_PER_SECOND;
 };
 
-/** The app's one queue of toasts, made once, outside any component, and handed to its ToastRegion. */
+/** A queue of toasts, made once, outside any component, and handed to the ToastRegion that shows them. */
 export const createToastQueue = (): ToastQueue => {
   const aria = new AriaToastQueue<ToastContent>();
   const contents = new Map<string, ToastContent>();

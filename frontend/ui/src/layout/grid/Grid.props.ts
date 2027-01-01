@@ -9,8 +9,7 @@ export type GridColumns = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 
 
 /**
  * The space between cells, from the spacing scale (1 to 12, no 0), or "hairline": 1px, the smallest. A hairline
- * draws nothing itself: it shows as a line between cells that have a background of their own, such as the
- * library's tiles.
+ * draws nothing itself: it shows as a line between cells that have a background of their own, such as cards.
  */
 export type GridGap = Space | "hairline";
 

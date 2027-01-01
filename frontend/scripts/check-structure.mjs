@@ -240,6 +240,58 @@ const checkEnums = (file, code) => {
   }
 };
 
+// The library is agnostic of the apps that use it, as MUI, Chakra or Carbon are: no app's domain words and no app
+// concern (routing, fetching, persistence, app state), comments included. The icon set is the one exception: folder,
+// upload and trash are ordinary icon names, as in any icon library. A plain word that trips it ("take into account")
+// is reworded, not excused.
+const AGNOSTIC_ROOT = "ui/src/";
+const AGNOSTIC_EXCEPTIONS = ["ui/src/primitives/icon/"];
+const APP_WORDS = [
+  /\bdrive\b/i,
+  /\buploads?\b/i,
+  /\bdownloads?\b/i,
+  /\btransfers?\b/i,
+  /\bquotas?\b/i,
+  /\btrash\b/i,
+  /\bfolders?\b/i,
+  /\baccounts?\b/i,
+  /\bhousehold\b/i,
+  /\bstorage\b/i,
+  /\bbackups?\b/i,
+];
+const APP_CONCERNS = [
+  /\brouter\b/i,
+  /RouterProvider/,
+  /\bnavigate\(/,
+  /\bfetch\(/,
+  /XMLHttpRequest|WebSocket|EventSource/,
+  /window\.location|\bhistory\.(push|replace)State\b|document\.cookie/,
+  /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b/,
+  /react-intl|\bi18n\b/,
+  /\bzustand\b|@tanstack|\bredux\b/,
+];
+
+const checkAgnostic = (file, source) => {
+  const path = projectPath(file);
+  const isLibrary = path.startsWith(AGNOSTIC_ROOT);
+  const isException = AGNOSTIC_EXCEPTIONS.some((exception) => path.startsWith(exception));
+  if (!isLibrary || isException) {
+    return;
+  }
+  for (const word of APP_WORDS) {
+    const match = source.match(word);
+    if (match !== null) {
+      report(file, `"${match[0]}" in the library: it knows no app's domain, write it in neutral terms`);
+    }
+  }
+  for (const concern of APP_CONCERNS) {
+    const match = source.match(concern);
+    if (match !== null) {
+      report(file, `"${match[0]}" in the library: routing, fetching, persistence and app state belong to the app`);
+    }
+  }
+};
+
 const checkComponentFile = (file, code) => {
   const components = code.match(COMPONENT_DECLARATION) ?? [];
   const inlineStyles = code.match(INLINE_STYLE) ?? [];
@@ -287,6 +339,7 @@ const checkSourceFile = (file) => {
   checkEnums(file, code);
   checkImports(file, code);
   checkPageFile(file);
+  checkAgnostic(file, source);
 };
 
 const checkFolders = (files, sourceRoot) => {
